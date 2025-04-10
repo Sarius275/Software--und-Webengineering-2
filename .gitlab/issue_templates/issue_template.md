@@ -1,7 +1,7 @@
-##user story:
+user story:
 
-##ticket scope:
+ticket scope:
 
-##acceptance criteria:
+acceptance criteria:
 
-##(optional) technical pointers:
+(optional) technical pointers:
