@@ -12,3 +12,30 @@ services:
       context: ./server
     ports:
       - "81:80"
+
+  mariadb:
+    image: mariadb:latest
+    container_name: mariadb_mm
+    ports:
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+      MARIADB_DATABASE: "${DB_DATABASE}"
+      MARIADB_USER: "${DB_USER}"
+      MARIADB_PASSWORD: "${DB_PASSWORD}"
+    volumes:
+      - mariadb_mm_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_interval: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512
+        reservations:
+          cpus: "0.25"
+          memory: 256M
