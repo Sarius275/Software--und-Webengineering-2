@@ -63,10 +63,23 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "requests" },
+    { name = "ultraviolet" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "requests", specifier = ">=2.32.3" }]
+requires-dist = [
+    { name = "requests", specifier = ">=2.32.3" },
+    { name = "ultraviolet", specifier = "==0.0.0" },
+]
+
+[[package]]
+name = "ultraviolet"
+version = "0.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/80/1f/8f109c3efd1d6162dc95f59fb30ec7bcf80aa12c3a419b49cb30418b8841/ultraviolet-0.0.0.tar.gz", hash = "sha256:d29bf370cc2d0f5ae3dafb2f68428e233f18dd39ad3f5d07f47ec5fe6d2559fb", size = 754 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/a2/2c425c53ca0bf96f29c847a53cb9dd2e12438c779608a7c78d81c0e0eee9/ultraviolet-0.0.0-py3-none-any.whl", hash = "sha256:d284b333b882dfe281ae7411708e83386080ae7ac43919dec0f8f025a2ac96ba", size = 1183 },
+]
 
 [[package]]
 name = "urllib3"
