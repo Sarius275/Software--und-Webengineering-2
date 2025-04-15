@@ -9,5 +9,6 @@ def create_app():
         Flask application instance"""
 
     app = Flask(__name__, template_folder='templates')
-
+    from .routes import home_routes
+    app.register_blueprint(home_routes.bp)
     return app
