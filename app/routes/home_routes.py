@@ -10,4 +10,4 @@ def index():
     Returns:
         Response: Render HTML template for home page
     """
-    return render_template('dummy.html')
+    return render_template('home.html')
