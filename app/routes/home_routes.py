@@ -5,7 +5,7 @@ bp = Blueprint('home_routes', __name__)
 @bp.route('/')
 def index():
     """
-    handes GET requests to the root URL (/).
+    Hands GET requests to the root URL (/).
 
     Returns:
         Response: Render HTML template for home page
