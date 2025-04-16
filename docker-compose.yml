@@ -1,15 +1,17 @@
 services:
-  client:
-    build:
-      context: ./client
-    ports:
-      - "80:80"
-
-  server:
-    build:
-      context: ./server
-    ports:
-      - "8080:8080"
+  app:
+      build:
+        context: .
+      ports:
+        - "8080:8080"
+      depends_on:
+        mariadb:
+            condition: service_healthy
+      environment:
+        DB_DATABASE: "${DB_DATABASE}"
+        DB_USER: "${DB_USER}"
+        DB_PASSWORD: "${DB_PASSWORD}"
+        DB_HOST: "${DB_HOST}"
 
   mariadb:
     image: mariadb:latest
