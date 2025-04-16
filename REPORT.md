@@ -7,7 +7,15 @@ In diesem Sprint habe ich...
 
 ### Reflection Team Member: Erik
 
-In diesem Sprint habe ich...
+In diesem Sprint habe ich
+
+- 2h mit Simon zusammen die Issues aus einem EPIC erstellt
+- Mich in Flask weitereingearbeitet
+- Teile der Flask Projektstruktur erstellt
+- UV implementiert als pip alternative
+- 4-5h einen Prototypen der Homepage in Figma erstellt
+
+Die Gruppenarbeit sowie der Daily Scrum liefen soweit sehr gut. Doch die Erstellung des Prototypen der Homepage in Figma hat länger gedauert, da wir/ ich keine konkreten Anforderungen an die Homepage hatten, also welche Funktionen, Informationen, etc. wir genau haben wollen. Auch viel mir nicht leicht, mich für einen Designstil zu entscheiden und klare, zusammenhängende Designs zu erstellen.
 
 ### Reflection Team Member: Fabian
 
@@ -21,15 +29,14 @@ In diesem Sprint habe ich
 -eine weitere dummy Seite erstellt, um Funktionen aus Flask zu demonstrieren  
 -eine init datei erstellt, von der aus das rendern gestartet wird  
 
-
 ### Reflection Team Member: Marvin
 
 In diesem Sprint habe ich den Docker Container erstellt um damit die
 MariaDB Datenbank im Docker Container starten zu können. Außerdem habe
-ich den Dockerfile erstellt, damit das Python Programm gebaut wird und 
-die App auch im Docker Container läuft. 
+ich den Dockerfile erstellt, damit das Python Programm gebaut wird und
+die App auch im Docker Container läuft.
 Die Datenbank kann es jetzt über SQLAlchemy erreicht werden.
-Die Gruppenarbeit lief soweit gut, der Daily Scrum lief auch gut. 
+Die Gruppenarbeit lief soweit gut, der Daily Scrum lief auch gut.
 
 # Report for 01.01.2025
 
