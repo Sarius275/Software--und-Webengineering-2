@@ -24,7 +24,12 @@ In diesem Sprint habe ich
 
 ### Reflection Team Member: Marvin
 
-In diesem Sprint habe ich...
+In diesem Sprint habe ich den Docker Container erstellt um damit die
+MariaDB Datenbank im Docker Container starten zu können. Außerdem habe
+ich den Dockerfile erstellt, damit das Python Programm gebaut wird und 
+die App auch im Docker Container läuft. 
+Die Datenbank kann es jetzt über SQLAlchemy erreicht werden.
+Die Gruppenarbeit lief soweit gut, der Daily Scrum lief auch gut. 
 
 # Report for 01.01.2025
 
