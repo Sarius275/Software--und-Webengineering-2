@@ -1,14 +1,44 @@
-version: "3.8"
-
 services:
-  client:
-    build:
-      context: ./client
-    ports:
-      - "80:80"
+  app:
+      build:
+        context: .
+      ports:
+        - "8080:8080"
+      depends_on:
+        mariadb:
+            condition: service_healthy
+      environment:
+        DB_DATABASE: "${DB_DATABASE}"
+        DB_USER: "${DB_USER}"
+        DB_PASSWORD: "${DB_PASSWORD}"
+        DB_HOST: "${DB_HOST}"
 
-  server:
-    build:
-      context: ./server
+  mariadb:
+    image: mariadb:latest
+    container_name: mariadb_mm
     ports:
-      - "81:80"
+      - "3306:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+      MARIADB_DATABASE: "${DB_DATABASE}"
+      MARIADB_USER: "${DB_USER}"
+      MARIADB_PASSWORD: "${DB_PASSWORD}"
+    volumes:
+      - mariadb_mm_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_interval: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: "512M"
+        reservations:
+          cpus: "0.25"
+          memory: "256M"
+
+volumes:
+  mariadb_mm_data:
