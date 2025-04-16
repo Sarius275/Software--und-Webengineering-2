@@ -25,7 +25,8 @@ class DatabaseConnector:
                                               f"@{self.connection.host}"
                                               f"/{self.connection.database}")
             db_connection.connect()
-        except Exception:
-            print("Please check your .env configuration and that the database is running")
+        except Exception as exception:
+            print(f"Please check your .env configuration and that the database is running"
+                  f"\n\n{exception}")
 
         print("Connection to database established")
