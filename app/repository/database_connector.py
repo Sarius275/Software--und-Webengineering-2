@@ -18,10 +18,14 @@ class DatabaseConnector:
         Returns:
             None
         """
-        db_connection = alc.create_engine(f"mariadb+mariadbconnector"
-                          f"://{self.connection.user}"
-                          f":{self.connection.password}"
-                          f"@{self.connection.host}"
-                          f"/{self.connection.database}")
-        db_connection.connect()
+        try:
+            db_connection = alc.create_engine(f"mariadb+mariadbconnector"
+                                              f"://{self.connection.user}"
+                                              f":{self.connection.password}"
+                                              f"@{self.connection.host}"
+                                              f"/{self.connection.database}")
+            db_connection.connect()
+        except Exception:
+            print("Please check your .env configuration and that the database is running")
+
         print("Connection to database established")
