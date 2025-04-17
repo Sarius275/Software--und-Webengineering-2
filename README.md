@@ -74,3 +74,9 @@ Install the pre-commit hooks:
 ```bash
 pre-commit install
 ```
+
+To uninstall the pre-commit hooks, run:
+
+```bash
+pre-commit uninstall
+```
