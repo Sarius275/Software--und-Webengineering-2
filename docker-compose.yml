@@ -1,3 +1,4 @@
+# MariaDB UV needs mariadb-connector-c, try before implementing
 services:
   app:
       build:
