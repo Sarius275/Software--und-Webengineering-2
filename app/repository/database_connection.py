@@ -1,7 +1,7 @@
 import os
 
 
-def default_connection() -> 'DatabaseConnection':
+def default_connection() -> "DatabaseConnection":
     """
     Returns the default database connection
     values from the .env file
@@ -17,7 +17,7 @@ def default_connection() -> 'DatabaseConnection':
         user=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
         host=os.getenv("DB_HOST"),
-        database=os.getenv("DB_DATABASE")
+        database=os.getenv("DB_DATABASE"),
     )
 
 
@@ -29,4 +29,3 @@ class DatabaseConnection:
         self.password = password
         self.host = host
         self.database = database
-
