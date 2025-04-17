@@ -3,7 +3,13 @@
 
 ### Reflection Team Member: Simon
 
-In diesem Sprint habe ich...
+In diesem Sprint habe ich
+
+- 2h mit Erik zusammen die Issues aus dem EPIC Project Structure ausformuliert
+- Hab mir die tmdb-api angeguckt, wie man die implementieren kann (2h)
+- Die API-Integration der tmdb-api über ein Interface implementiert
+- Mithilfe diesem habe ich Mock-Daten erstellt (6000) Filme im JSON-Format, dies beides hatte 4h 50min gedauert
+
 
 ### Reflection Team Member: Erik
 
