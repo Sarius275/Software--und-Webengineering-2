@@ -30,3 +30,47 @@ $ uv sync
 Resolved 2 packages in 0.70ms
 Audited 1 package in 0.02ms
 ```
+
+## Linting & Formatting
+
+For linting and formatting, we use ruff, wich can be installed via uv or pip.
+
+To check the codebase for linting errors, run:
+
+```bash
+uvx ruff check
+```
+
+To format the codebase, run:
+
+```bash
+uvx ruff format
+```
+
+To check the formatting of the codebase, run:
+
+```bash
+uvx ruff format --check
+```
+
+## Pre-commit
+
+To use the pre-commit hooks, run:
+
+Install pre-commit via uv or pip:
+
+```bash
+uv add pre-commit
+```
+
+or if already added to uv:
+
+```bash
+uv sync
+```
+
+Install the pre-commit hooks:
+
+```bash
+pre-commit install
+```
