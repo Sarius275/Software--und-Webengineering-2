@@ -1,51 +1,17 @@
-services:
-  - docker:dind
-
-variables:
-  DOCKER_HOST: tcp://docker:2375
-  DOCKER_DRIVER: overlay2
-  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
-
 stages:
-  - prepare
-  - build
-  - deploy
+  - lint
+  - format
 
-gitlab-registry:
-  stage: prepare
-  image: "thlmylab/swakkd:stable"
-  variables:
-    NAMESPACE: mylab-sweii
+ruff-lint:
+  image: ghcr.io/astral-sh/ruff:0.11.5-alpine
+  stage: lint
   script:
-    - kubectl delete secret gitlab-registry-secret -n $NAMESPACE || true
-    - |
-      kubectl create secret docker-registry gitlab-registry-secret \
-      --docker-server=$CI_REGISTRY \
-      --docker-username=image-registry \
-      --docker-password=$CI_REGISTRY_TOKEN -n $NAMESPACE
+    - ruff check .
+  allow_failure: false
 
-.build:
-  stage: build
+ruff-format:
+  image: ghcr.io/astral-sh/ruff:0.11.5-alpine
+  stage: format
   script:
-    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
-    - docker build -t $IMAGE:$IMAGE_TAG $IMAGE/.
-    - docker push $IMAGE:$IMAGE_TAG
-
-build-client:
-  extends: .build
-  variables:
-    IMAGE: client
-
-build-server:
-  extends: .build
-  variables:
-    IMAGE: server
-
-deploy:
-  stage: deploy
-  image: thlmylab/swakkd:stable
-  script:
-    - sed -i "s/LAST_DEPLOYED_UNDEFINED/$(date -Iseconds)/g" $CLIENT_DEPLOYMENT_YAML
-    - sed -i "s/LAST_DEPLOYED_UNDEFINED/$(date -Iseconds)/g" $SERVER_DEPLOYMENT_YAML
-    - kubectl apply -f $CLIENT_DEPLOYMENT_YAML
-    - kubectl apply -f $SERVER_DEPLOYMENT_YAML
+    - ruff format --check .
+  allow_failure: false
