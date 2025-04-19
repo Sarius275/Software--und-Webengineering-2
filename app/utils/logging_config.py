@@ -58,6 +58,10 @@ if __name__ == "__main__":
     logger.critical("Critical")
     logger.success("Success")
 
+    # This annotation is needed for displaying the entire stack trace
+    # reraise=False: is for suppressing the default python exception,
+    #  so you dont see the loguru exception and then the "less informative"
+    #  python exception
     @logger.catch(reraise=False)
     def logger_example(value: int) -> float:
         """
