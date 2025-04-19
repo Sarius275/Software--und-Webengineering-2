@@ -17,7 +17,7 @@ def setup_logging(console_level="DEBUG", file_level="DEBUG", app_name="app"):
     # Remove previous handlers
     logger.remove()
 
-    # Console logging configuration
+    # Console logging sink
     logger.add(
         sys.stderr,
         level=console_level,
@@ -28,16 +28,20 @@ def setup_logging(console_level="DEBUG", file_level="DEBUG", app_name="app"):
         colorize=True,
     )
 
-    # File logging configuration
+    # File logging sink
     logger.add(
         f"logs/{app_name}_{{time:YYYYMMDD}}.log",
         level=file_level,
-        rotation="00:00",
-        retention="10 days",
-        compression="zip",  #
+        rotation="12:00",  # New file is created each day at noon
+        retention="10 days",  # Cleanup after 10 days
+        compression="zip",  # Compress old logs
         format="{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | {name}:{function}:{line} - {message}",
+        enqueue=True,  # for async/ threaded safe logging
+        # Display the entire stack trace
         backtrace=True,
-        # TODO: Set to False in production
+        # TODO: Set diagnose to False in production
+        # includes variables values in exception tracebacks
+        # -> can leak sensitive data
         diagnose=True,
     )
 
