@@ -3,8 +3,6 @@ import time
 from app.repository.database_connection import default_connection
 from app.repository.database_connector import DatabaseConnector
 
-from app.models.user import User
-
 # Temporary main method for testing
 if __name__ == "__main__":
     connector = DatabaseConnector(connection=default_connection())

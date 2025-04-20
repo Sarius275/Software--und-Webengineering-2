@@ -2,6 +2,7 @@ from app.repository.base import Base
 from app.repository.database_connection import DatabaseConnection
 import sqlalchemy as alc
 
+
 class DatabaseConnector:
     """Class to handle the connection to mariadb"""
 
@@ -15,9 +16,6 @@ class DatabaseConnector:
     def connect(self):
         """
         Begin the mariadb connection
-
-        Args:
-            # None
 
         Returns:
             None
@@ -40,11 +38,15 @@ class DatabaseConnector:
         print("Connection to database established")
 
     def create_tables(self):
+        """
+        Create all tables in the database
+
+        Returns:
+            None
+        """
+
         try:
             Base.metadata.create_all(self.engine)
-            print(f"Created tables")
+            print("Created tables")
         except Exception as exception:
-            print(
-                f"An error has occurred while creating the tables!"
-                f"{exception}"
-            )
+            print(f"An error has occurred while creating the tables!{exception}")
