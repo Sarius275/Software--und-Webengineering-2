@@ -16,9 +16,6 @@ class DatabaseConnector:
     def connect(self):
         """
         Begin the mariadb connection
-
-        Returns:
-            None
         """
         try:
             self.engine = alc.create_engine(
@@ -40,9 +37,6 @@ class DatabaseConnector:
     def create_tables(self):
         """
         Create all tables in the database
-
-        Returns:
-            None
         """
 
         try:
