@@ -10,6 +10,7 @@ from app.repository import UserRepository, DatabaseConnector
 
 import pytest
 
+
 class TestUserRepository:
     @pytest.fixture
     def mock_db(self) -> MagicMock:
