@@ -10,20 +10,29 @@ from app.repository import UserRepository, DatabaseConnector
 
 import pytest
 
-
 class TestUserRepository:
     @pytest.fixture
     def mock_db(self) -> MagicMock:
+        """Mock the database connector"""
         mock_db = MagicMock(spec=DatabaseConnector)
         mock_db.engine = MagicMock()
         return mock_db
 
     @pytest.fixture
     def user_repository(self, mock_db: MagicMock) -> UserRepository:
+        """
+        Mock the user repository
+
+        Args:
+            mock_db: MagicMock
+        Returns:
+            UserRepository
+        """
         return UserRepository(mock_db)
 
     @pytest.fixture
-    def user_create_request(self):
+    def user_create_request(self) -> UserCreateRequestModel:
+        """Returns user create request model"""
         return UserCreateRequestModel(
             username="testuser", email="test@example.com", password="password123"
         )
@@ -33,6 +42,7 @@ class TestUserRepository:
         user_repository: UserRepository,
         user_create_request: UserCreateRequestModel,
     ):
+        """Test if the user can be successfully created"""
         mock_session = MagicMock()
         mock_user = MagicMock(spec=User)
         test_uuid = str(uuid.uuid4())
@@ -64,6 +74,7 @@ class TestUserRepository:
         user_repository: UserRepository,
         user_create_request: UserCreateRequestModel,
     ):
+        """Test if the exception in the user creates function works"""
         with patch("app.repository.user_repository.Session") as mock_session_class:
             mock_session = MagicMock()
             mock_session_class.return_value.__enter__.return_value = mock_session
