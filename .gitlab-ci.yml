@@ -21,8 +21,10 @@ repository-tests:
   image: python:3.13-alpine
   stage: test
   before_script:
-    - pip install pytest pytest-cov
-    - pip install -r requirements.txt
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install pytest pytest-cov
+    - uv pip install -r requirements.txt
   script:
     - python -m pytest tests/repository/ -v --cov=app/repository
   allow_failure: false
