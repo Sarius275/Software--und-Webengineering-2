@@ -1,0 +1,77 @@
+import uuid
+from unittest.mock import MagicMock, patch
+
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.models.requests.user_create_request_model import UserCreateRequestModel
+from app.models.responses.user_response_model import UserResponseModel
+from app.models.user import User
+from app.repository import UserRepository, DatabaseConnector
+
+import pytest
+
+
+class TestUserRepository:
+    @pytest.fixture
+    def mock_db(self) -> MagicMock:
+        mock_db = MagicMock(spec=DatabaseConnector)
+        mock_db.engine = MagicMock()
+        return mock_db
+
+    @pytest.fixture
+    def user_repository(self, mock_db: MagicMock) -> UserRepository:
+        return UserRepository(mock_db)
+
+    @pytest.fixture
+    def user_create_request(self):
+        return UserCreateRequestModel(
+            username="testuser", email="test@example.com", password="password123"
+        )
+
+    def test_create_user_success(
+        self,
+        user_repository: UserRepository,
+        user_create_request: UserCreateRequestModel,
+    ):
+        mock_session = MagicMock()
+        mock_user = MagicMock(spec=User)
+        test_uuid = str(uuid.uuid4())
+        mock_user.user_id = test_uuid
+        mock_user.username = "testuser"
+
+        with patch("app.repository.user_repository.Session") as mock_session_class:
+            mock_session_class.return_value.__enter__.return_value = mock_session
+
+            with patch("app.repository.user_repository.User") as mock_user_class:
+                mock_user_class.return_value = mock_user
+
+                result = user_repository.create_user(user_create_request)
+
+                mock_user_class.assert_called_once_with(
+                    username=user_create_request.username,
+                    email=user_create_request.email,
+                    password=user_create_request.password,
+                )
+                mock_session.add.assert_called_once_with(mock_user)
+                mock_session.commit.assert_called_once()
+
+                assert isinstance(result, UserResponseModel)
+                assert result.userId == test_uuid
+                assert result.username == "testuser"
+
+    def test_create_user_exception(
+        self,
+        user_repository: UserRepository,
+        user_create_request: UserCreateRequestModel,
+    ):
+        with patch("app.repository.user_repository.Session") as mock_session_class:
+            mock_session = MagicMock()
+            mock_session_class.return_value.__enter__.return_value = mock_session
+            mock_session.commit.side_effect = SQLAlchemyError("Test exception")
+
+            with patch("builtins.print") as mock_print:
+                result = user_repository.create_user(user_create_request)
+
+                mock_session.add.assert_called_once()
+                mock_print.assert_called_once()
+                assert result is None

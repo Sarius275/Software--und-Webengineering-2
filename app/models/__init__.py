@@ -1,3 +1,3 @@
-from .user import User
+from app.repository.base import Base
 
-__all__ = ["User"]
+__all__ = ["Base"]
