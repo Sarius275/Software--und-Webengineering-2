@@ -37,7 +37,7 @@ def fetch_popular_movies_page(page: int) -> list:
     return []
 
 
-def get_streaming_providers(movie_id: int) -> list:
+def streaming_providers(movie_id: int) -> list:
     """Fetches available streaming providers for a movie
 
     Args:
@@ -78,7 +78,7 @@ def build_movie_data(movie_id: int, details: dict) -> dict:
         "genres": [g["name"] for g in details.get("genres", [])],
         "runtime": details.get("runtime"),
         "vote_average": details.get("vote_average"),
-        "streaming_availability": get_streaming_providers(movie_id),
+        "streaming_availability": streaming_providers(movie_id),
     }
 
 
