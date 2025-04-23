@@ -2,16 +2,18 @@ import time
 
 from app.repository.database_connection import default_connection
 from app.repository.database_connector import DatabaseConnector
+from app.utils import setup_logging
 
 # Temporary main method for testing
 if __name__ == "__main__":
+    logger = setup_logging(app_name="movie-matcher")
     connector = DatabaseConnector(connection=default_connection())
     connector.connect()
 
-    print("Server is running...")
+    logger.info("Server is running...")
 
     try:
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print("Server wird beendet")
+        logger.info("Server will be stopped")

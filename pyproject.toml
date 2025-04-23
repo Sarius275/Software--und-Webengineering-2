@@ -5,6 +5,7 @@ description = "MovieMatcher is an high target, high risk movie matching service!
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "loguru>=0.7.3",
     "mariadb>=1.1.12",
     "pre-commit>=4.2.0",
     "requests>=2.32.3",
