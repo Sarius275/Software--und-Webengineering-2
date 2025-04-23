@@ -1,6 +1,7 @@
 import time
 
 from app.models.requests.user_create_request_model import UserCreateRequestModel
+from app.repository import UserRepository
 from app.repository.database_connection import default_connection
 from app.repository.database_connector import DatabaseConnector
 from app.utils import setup_logging
