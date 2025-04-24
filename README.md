@@ -30,3 +30,114 @@ $ uv sync
 Resolved 2 packages in 0.70ms
 Audited 1 package in 0.02ms
 ```
+
+## Linting & Formatting
+
+For linting and formatting, we use ruff, wich can be installed via uv or pip.
+
+To check the codebase for linting errors, run:
+
+```bash
+uvx ruff check
+```
+
+To format the codebase, run:
+
+```bash
+uvx ruff format
+```
+
+To check the formatting of the codebase, run:
+
+```bash
+uvx ruff format --check
+```
+
+## Pre-commit
+
+To use the pre-commit hooks, run:
+
+Install pre-commit via uv or pip:
+
+```bash
+uv add pre-commit
+```
+
+or if already added to uv:
+
+```bash
+uv sync
+```
+
+Install the pre-commit hooks:
+
+```bash
+pre-commit install
+```
+
+To uninstall the pre-commit hooks, run:
+
+```bash
+pre-commit uninstall
+```
+
+## Logging
+
+To implement logging, setup logging in the main module with:
+
+```python
+from logging_config import setup_logging
+
+setup_logging(console_level="DEBUG", file_level="DEBUG", app_name="app")
+```
+
+This will handle everything and when you want to log anything, just import the normal logger from logging like this:
+
+```python
+from loguru import logger
+
+logger.info("Information")
+logger.debug("Debug")
+logger.warning("Warning")
+logger.error("Error")
+logger.critical("Critical")
+logger.success("Success")
+```
+
+The logging also comes with a `@logger.catch` decorator that will help to catch errors better and speed up debugging.
+
+As an example:
+
+```python
+# This annotation is needed for displaying the entire stack trace
+# reraise=False: is for suppressing the default python exception,
+#  so you dont see the loguru exception and then the "less informative"
+#  python exception
+@logger.catch(reraise=False)
+def logger_example(value: int) -> float:
+    """
+        Example function to demonstrate logging.
+    """
+    logger.info(f"Value: {value}")
+    example_calculation = 420 / value
+    logger.success(f"Calculation successful: {example_calculation}")
+    return example_calculation
+```
+
+Returns on `logger_example(0)`
+
+```bash
+2025-04-18 21:38:10.248 | INFO     | __main__:logger_example:48 - Value: 0
+2025-04-18 21:38:10.249 | ERROR    | __main__:<module>:53 - An error has been caught in function '<module>', process 'MainProcess' (818366), thread 'MainThread' (140173461259200):
+Traceback (most recent call last):
+
+> File "/home/example/src/code/loguru_test/logging_config.py", line 53, in <module>
+    logger_example(0)
+    └ <function logger_example at 0x7f7caba3ba60>
+
+  File "/home/example/src/code/loguru_test/logging_config.py", line 49, in logger_example
+    example_calculation = 420 / value
+                                └ 0
+
+ZeroDivisionError: division by zero
+```
