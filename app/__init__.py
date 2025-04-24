@@ -1,5 +1,5 @@
 from flask import Flask
-
+from app.routes import home_routes
 
 def create_app():
     """
@@ -7,7 +7,7 @@ def create_app():
 
     Returns:
         Flask application instance"""
-    from .routes import home_routes
+
     app = Flask(__name__, template_folder='templates')
     app.register_blueprint(home_routes.bp)
     return app
