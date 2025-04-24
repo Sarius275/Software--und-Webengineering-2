@@ -1,9 +1,12 @@
 import time
 
+from app import create_app
 from app.models.requests.user_create_request_model import UserCreateRequestModel
 from app.repository import UserRepository, DatabaseConnector
 from app.repository.database_connection import default_connection
 from app.utils import setup_logging
+
+app = create_app()
 
 # Temporary main method for testing
 if __name__ == "__main__":
@@ -19,6 +22,7 @@ if __name__ == "__main__":
         )
     )
 
+    app.run(host="0.0.0.0", debug=True)
     logger.info("Server is running...")
 
     try:
