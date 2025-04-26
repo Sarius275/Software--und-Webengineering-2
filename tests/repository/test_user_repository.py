@@ -70,11 +70,10 @@ class TestUserRepository:
                 assert result.userId == test_uuid
                 assert result.username == "testuser"
 
-
     def test_create_user_exception(
-            self,
-            user_repository: UserRepository,
-            user_create_request: UserCreateRequestModel,
+        self,
+        user_repository: UserRepository,
+        user_create_request: UserCreateRequestModel,
     ):
         """Test if the exception in the user creates function works"""
         with patch("app.repository.user_repository.Session") as mock_session_class:
