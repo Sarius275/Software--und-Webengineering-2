@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 
-from app.models.user import User
-from app.models.requests.user_create_request_model import UserCreateRequestModel
-from app.models.responses.user_response_model import UserResponseModel
+from app.models.user.user import User
+from app.models.user.requests import UserCreateRequestModel
+from app.models.user.responses.user_response_model import UserResponseModel
 from app.repository import DatabaseConnector
 
 
