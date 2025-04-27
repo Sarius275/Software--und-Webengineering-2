@@ -44,6 +44,12 @@ die App auch im Docker Container läuft.
 Die Datenbank kann es jetzt über SQLAlchemy erreicht werden.
 Die Gruppenarbeit lief soweit gut, der Daily Scrum lief auch gut.
 
-# Report for 01.01.2025
+# Report for 24.04.2025
 
-...
+### Reflection Team Member: Marvin
+
+In diesem Sprint habe ich mich weiter um die Datenbank gekümmert, 
+ich habe den User Table erstellt und habe die Basic UserRepository erstellt. Das hat gut funktioniert. 
+Der Sprint war produktiv obwohl ich unser Arbeitstempo als etwas langsam betiteln würde.
+
+# Report for 01.01.2025
