@@ -2,6 +2,7 @@ import os
 import requests
 from dotenv import load_dotenv
 from typing import Optional, Dict, List
+from loguru import logger
 
 # Load environment variables from the .env file
 load_dotenv()
@@ -20,8 +21,21 @@ class TMDBInterface:
         Initializes the TMDBInterface by retrieving the API key
         from environment variables and setting the base URL.
         """
-        self.api_key: str = os.getenv("TMDB_KEY")
+        self.api_key: str = os.getenv("TMDB_API_KEY")
         self.base_url: str = "https://api.themoviedb.org/3"
+
+    def default_request(self, url: str, params: Dict[str, str]) -> Optional[Dict]:
+        """
+        Default request method for TMDB API.
+        """
+        response = requests.get(url, params=params)
+        logger.info(f"Request to {url} with params: {params}")
+        try:
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException as e:
+            logger.error(f"API request failed: {url}, {e}")
+            return None
 
     def search_movie(self, query: str) -> Optional[Dict]:
         """
@@ -40,12 +54,7 @@ class TMDBInterface:
             "query": query,
             "language": LANGUAGE,
         }
-        response = requests.get(url, params=params)
-        if response.status_code == 200:
-            return response.json()
-        else:
-            print("Error:", response.status_code)
-            return None
+        return self.default_request(url, params)
 
     def movie_details(self, movie_id: int) -> Optional[Dict]:
         """
@@ -60,12 +69,7 @@ class TMDBInterface:
         """
         url: str = f"{self.base_url}/movie/{movie_id}"
         params: Dict[str, str] = {"api_key": self.api_key, "language": LANGUAGE}
-        response = requests.get(url, params=params)
-        if response.status_code == 200:
-            return response.json()
-        else:
-            print("Error:", response.status_code)
-            return None
+        return self.default_request(url, params)
 
     def streaming_availability(self, movie_id: int) -> Optional[Dict]:
         """
@@ -80,12 +84,7 @@ class TMDBInterface:
         """
         url: str = f"{self.base_url}/movie/{movie_id}/watch/providers"
         params: Dict[str, str] = {"api_key": self.api_key}
-        response = requests.get(url, params=params)
-        if response.status_code == 200:
-            return response.json()
-        else:
-            print("Error:", response.status_code)
-            return None
+        return self.default_request(url, params)
 
     def movie_cover(self, movie_id: int) -> Optional[str]:
         """

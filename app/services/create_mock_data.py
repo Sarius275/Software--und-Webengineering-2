@@ -1,7 +1,6 @@
 import json
 import os
 import time
-import requests
 
 from app.services.tmdb_service import TMDBInterface
 
@@ -30,11 +29,7 @@ def fetch_popular_movies_page(page: int) -> list:
         "page": page,
     }
 
-    response = requests.get(url, params=params)
-    if response.status_code == 200:  # HTTP-Request successful
-        return response.json().get("results", [])
-    print(f"Failed to fetch page {page}: {response.status_code}")
-    return []
+    return tmdb.default_request(url, params).get("results", [])
 
 
 def streaming_providers(movie_id: int) -> list:
@@ -68,10 +63,8 @@ def build_movie_data(movie_id: int, details: dict) -> dict:
     return {
         "id": movie_id,
         "title": details.get("title"),
-        "searches": 0,
         "description": details.get("overview"),
         "release_date": details.get("release_date"),
-        "overview": details.get("overview"),
         "poster_path": f"https://image.tmdb.org/t/p/w500{details.get('poster_path')}"
         if details.get("poster_path")
         else None,
