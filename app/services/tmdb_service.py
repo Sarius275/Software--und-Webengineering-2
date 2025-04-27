@@ -31,7 +31,7 @@ class TMDBInterface:
         response = requests.get(url, params=params)
         logger.info(f"Request to {url} with params: {params}")
         try:
-            logger.success(f"API request successful: {response.json()}")
+            response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
             logger.error(f"API request failed: {url}, {e}")
