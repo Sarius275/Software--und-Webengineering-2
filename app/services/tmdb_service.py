@@ -2,6 +2,7 @@ import os
 import requests
 from dotenv import load_dotenv
 from typing import Optional, Dict, List
+from loguru import logger
 
 # Load environment variables from the .env file
 load_dotenv()
@@ -28,8 +29,13 @@ class TMDBInterface:
         Default request method for TMDB API.
         """
         response = requests.get(url, params=params)
-        response.raise_for_status()
-        return response.json()
+        logger.info(f"Request to {url} with params: {params}")
+        try:
+            logger.success(f"API request successful: {response.json()}")
+            return response.json()
+        except requests.RequestException as e:
+            logger.error(f"API request failed: {url}, {e}")
+            return None
 
     def search_movie(self, query: str) -> Optional[Dict]:
         """
