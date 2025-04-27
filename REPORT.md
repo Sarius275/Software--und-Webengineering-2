@@ -10,7 +10,6 @@ In diesem Sprint habe ich
 - Die API-Integration der tmdb-api über ein Interface implementiert
 - Mithilfe diesem habe ich Mock-Daten erstellt (6000) Filme im JSON-Format, dies beides hatte 4h 50min gedauert
 
-
 ### Reflection Team Member: Erik
 
 In diesem Sprint habe ich
@@ -48,8 +47,13 @@ Die Gruppenarbeit lief soweit gut, der Daily Scrum lief auch gut.
 
 ### Reflection Team Member: Marvin
 
-In diesem Sprint habe ich mich weiter um die Datenbank gekümmert, 
-ich habe den User Table erstellt und habe die Basic UserRepository erstellt. Das hat gut funktioniert. 
+In diesem Sprint habe ich mich weiter um die Datenbank gekümmert,
+ich habe den User Table erstellt und habe die Basic UserRepository erstellt. Das hat gut funktioniert.
 Der Sprint war produktiv obwohl ich unser Arbeitstempo als etwas langsam betiteln würde.
+
+### Reflection Team Member: Erik
+
+In diesem Sprint habe ich mich weiter um die Figma Prototypen gekümmert, welche bereits einigermaßen fertig sind, darunter fallen die Homepage, Group Page, Login/ Signup Page, Recommendation Page und die Explore Page. Des weiteren habe ich angefanen die Figma Prototypen responsive zu machen.
+Auch habe ich mich mit der globalen logging implementierung beschäftigt, die implementierung in die verschiedenen Module, speichern der logs in einer Datei, sowie das rotieren der logs. Das funktioniert bereits sehr gut und durch die Verwendung von loguru, ist die Ausgabe übersichtlicher also mit der normalen logging library, so können auch backtrace (entire stack trace) ausgegeben werden, wodurch das Debugging vereinfacht wird. Ich musste mich bei loguru etwas länger einlesen und einarbeiten, da es hier sehr viele Möglichkeiten gibt, die logs zu konfigurieren. Dennoch war der Sprint sehr produktiv.
 
 # Report for 01.01.2025
