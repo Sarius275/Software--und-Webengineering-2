@@ -33,9 +33,12 @@ class MovieRequestModel:
         self.title = title
         self.movie_id = movie_id
 
+
 # Remove this method later
 def random_movie_from_mock_data():
-    file_path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "services", "mock_movies.json")
+    file_path = os.path.join(
+        os.path.dirname(__file__), "..", "..", "..", "services", "mock_movies.json"
+    )
 
     try:
         with open(file_path, "r", encoding="utf-8") as file:

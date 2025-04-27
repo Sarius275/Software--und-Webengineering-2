@@ -3,6 +3,7 @@ from app.models.movie.requests.movie_request_model import random_movie_from_mock
 from app.models.movie.responses import MovieResponseModel
 from app.repository import DatabaseConnector
 
+
 class MovieRepository:
     """Class to manage the movies in the database"""
 
@@ -11,10 +12,11 @@ class MovieRepository:
 
     # Not ready for productive use!
 
+
 def request_model_from_random_json() -> MovieRequestModel | None:
     movie_data = random_movie_from_mock_data()
     if not movie_data:
-        print(f"An error occurred when selecting a random film from the mock data")
+        print("An error occurred when selecting a random film from the mock data")
         return None
 
     try:
@@ -29,15 +31,16 @@ def request_model_from_random_json() -> MovieRequestModel | None:
             genres=movie_data.get("genres", []),
             runtime=movie_data.get("runtime"),
             vote_average=movie_data.get("vote_average"),
-            streaming_availability=movie_data.get("streaming_availability", [])
+            streaming_availability=movie_data.get("streaming_availability", []),
         )
 
         return movie_request
     except Exception as exception:
-        print(f"No MovieCreateRequestModel could be created from the movie data!\n\n{exception}")
+        print(
+            f"No MovieCreateRequestModel could be created from the movie data!\n\n{exception}"
+        )
         return None
 
 
-def create_movie(
-        request_model: MovieRequestModel) -> MovieResponseModel | None:
+def create_movie(request_model: MovieRequestModel) -> MovieResponseModel | None:
     return None

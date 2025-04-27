@@ -3,10 +3,11 @@ from unittest.mock import MagicMock, patch
 
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.models.user.user import User
 from app.models.user.requests import UserCreateRequestModel
 from app.models.user.responses.user_response_model import UserResponseModel
-from app.models.user.user import User
-from app.repository import UserRepository, DatabaseConnector
+from app.repository.database_connector import DatabaseConnector
+from app.repository.user_repository import UserRepository
 
 import pytest
 
