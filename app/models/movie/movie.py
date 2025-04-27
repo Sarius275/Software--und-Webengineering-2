@@ -62,7 +62,7 @@ class Movie(Base):
     runtime = Column(Integer, nullable=False, default=0)
     vote_average = Column(Float, nullable=False, default=0.0)
     streaming_availability = relationship(
-        "StreamingAvailability", secondary=streaming_services, backref="movies"
+        "StreamingServices", secondary=streaming_services, backref="movies"
     )
     last_update = Column(DateTime, nullable=False, default=func.now())
     hash = Column(String(512), nullable=False)
