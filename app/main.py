@@ -2,8 +2,13 @@ import time
 
 from app import create_app
 from app.models.user.requests import UserCreateRequestModel
-from app.repository import UserRepository, DatabaseConnector
+from app.repository import DatabaseConnector
 from app.repository.database_connection import default_connection
+from app.repository.movie_repository import (
+    request_model_from_random_json,
+    MovieRepository,
+)
+from app.repository.user_repository import UserRepository
 from app.utils import setup_logging
 
 app = create_app()
@@ -22,7 +27,15 @@ if __name__ == "__main__":
         )
     )
 
-    app.run(host="0.0.0.0", port=8080, debug=True)
+    # print(random_movie_from_mock_data())
+    request_model = request_model_from_random_json()
+    movie_repository = MovieRepository(database=connector)
+    movie_repository.create_movie(request_model=request_model)
+
+    # print(request_model.title)
+    # print(request_model.streaming_availability)
+
+    app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
 
     try:

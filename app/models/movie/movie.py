@@ -1,3 +1,5 @@
+import hashlib
+
 from sqlalchemy import (
     Column,
     String,
@@ -45,6 +47,27 @@ class StreamingServices(Base):
     name = Column(String(50), nullable=False, unique=True)
 
 
+def build_movie_hash(
+    movie_id: int, title: str, description: str, poster_path: str, vote_average: float
+) -> str:
+    """
+    methode to generate hash to the movie data
+
+    Args:
+        movie_id:
+        title:
+        description:
+        poster_path:
+        vote_average:
+    Returns:
+        str
+    """
+
+    movie_data = f"{movie_id}{title}{description}{poster_path}{vote_average}"
+    hash_object = hashlib.sha512(movie_data.encode())
+    return hash_object.hexdigest()
+
+
 class Movie(Base):
     """ORM Movie Model Class"""
 
@@ -65,4 +88,8 @@ class Movie(Base):
         "StreamingServices", secondary=streaming_services, backref="movies"
     )
     last_update = Column(DateTime, nullable=False, default=func.now())
-    hash = Column(String(512), nullable=False)
+    hash = Column(
+        String(512),
+        nullable=False,
+        default=build_movie_hash(id, title, description, poster_path, vote_average),
+    )
