@@ -1,9 +1,11 @@
 from sqlalchemy.orm import Session
 
 from app.models.user import User
-from app.models.requests.user_create_request_model import UserCreateRequestModel
-from app.models.responses.user_response_model import UserResponseModel
+from app.models.user.requests import UserCreateRequestModel
+from app.models.user.responses.user_response_model import UserResponseModel
 from app.repository import DatabaseConnector
+
+from loguru import logger
 
 
 class UserRepository:
@@ -37,5 +39,5 @@ class UserRepository:
 
                 return UserResponseModel(user.user_id, user.username)
         except Exception as exception:
-            print(f"An error occurred when creating a new user!\n\n{exception}")
+            logger.error(f"An error occurred when creating a new user!\n\n{exception}")
             return None

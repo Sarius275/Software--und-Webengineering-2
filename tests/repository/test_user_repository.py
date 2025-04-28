@@ -3,10 +3,10 @@ from unittest.mock import MagicMock, patch
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.requests.user_create_request_model import UserCreateRequestModel
-from app.models.responses.user_response_model import UserResponseModel
-from app.models.user import User
-from app.repository import UserRepository, DatabaseConnector
+from app.models.user.requests import UserCreateRequestModel
+from app.models.user.responses.user_response_model import UserResponseModel
+from app.repository.database_connector import DatabaseConnector
+from app.repository.user_repository import UserRepository, User
 
 import pytest
 
@@ -81,9 +81,13 @@ class TestUserRepository:
             mock_session_class.return_value.__enter__.return_value = mock_session
             mock_session.commit.side_effect = SQLAlchemyError("Test exception")
 
-            with patch("builtins.print") as mock_print:
-                result = user_repository.create_user(user_create_request)
+            with patch("app.repository.user_repository.User") as mock_user_class:
+                mock_user = MagicMock(spec=User)
+                mock_user_class.return_value = mock_user
 
-                mock_session.add.assert_called_once()
-                mock_print.assert_called_once()
-                assert result is None
+                with patch("app.repository.user_repository.logger.error") as mock_print:
+                    result = user_repository.create_user(user_create_request)
+
+                    mock_session.add.assert_called_once_with(mock_user)
+                    mock_print.assert_called_once()
+                    assert result is None
