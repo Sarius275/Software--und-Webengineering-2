@@ -1,0 +1,120 @@
+import os
+import requests
+from dotenv import load_dotenv
+from typing import Optional, Dict, List
+
+# Load environment variables from the .env file
+load_dotenv()
+LANGUAGE = os.getenv("TMDB_LANGUAGE")
+
+
+class TMDBInterface:
+    """
+    Interface to interact with The Movie Database (TMDb) API.
+    Provides methods to search for movies, fetch details, get streaming availability,
+    movie cover URLs, and genres.
+    """
+
+    def __init__(self):
+        """
+        Initializes the TMDBInterface by retrieving the API key
+        from environment variables and setting the base URL.
+        """
+        self.api_key: str = os.getenv("TMDB_KEY")
+        self.base_url: str = "https://api.themoviedb.org/3"
+
+    def search_movie(self, query: str) -> Optional[Dict]:
+        """
+        Searches for a movie using a given query string.
+
+        Args:
+            query (str): The search query to look up movies.
+
+        Returns:
+            dict | None: The JSON response containing search results,
+                         or None if the request fails.
+        """
+        url: str = f"{self.base_url}/search/movie"
+        params: Dict[str, str] = {
+            "api_key": self.api_key,
+            "query": query,
+            "language": LANGUAGE,
+        }
+        response = requests.get(url, params=params)
+        if response.status_code == 200:
+            return response.json()
+        else:
+            print("Error:", response.status_code)
+            return None
+
+    def movie_details(self, movie_id: int) -> Optional[Dict]:
+        """
+        Fetches detailed information about a movie by its TMDb movie ID.
+
+        Args:
+            movie_id (int): The TMDb ID of the movie.
+
+        Returns:
+            dict | None: The JSON response with movie details,
+                         or None if the request fails.
+        """
+        url: str = f"{self.base_url}/movie/{movie_id}"
+        params: Dict[str, str] = {"api_key": self.api_key, "language": LANGUAGE}
+        response = requests.get(url, params=params)
+        if response.status_code == 200:
+            return response.json()
+        else:
+            print("Error:", response.status_code)
+            return None
+
+    def streaming_availability(self, movie_id: int) -> Optional[Dict]:
+        """
+        Retrieves streaming availability information for a movie.
+
+        Args:
+            movie_id (int): The TMDb ID of the movie.
+
+        Returns:
+            dict | None: The JSON response with streaming provider info,
+                         or None if the request fails.
+        """
+        url: str = f"{self.base_url}/movie/{movie_id}/watch/providers"
+        params: Dict[str, str] = {"api_key": self.api_key}
+        response = requests.get(url, params=params)
+        if response.status_code == 200:
+            return response.json()
+        else:
+            print("Error:", response.status_code)
+            return None
+
+    def movie_cover(self, movie_id: int) -> Optional[str]:
+        """
+        Returns the URL of the movie poster.
+
+        Args:
+            movie_id (int): The TMDb ID of the movie.
+
+        Returns:
+            str | None: The full URL to the movie poster,
+                        or None if not available.
+        """
+        movie_details: Optional[Dict] = self.movie_details(movie_id)
+        if movie_details:
+            poster_path: str = movie_details.get("poster_path", "")
+            return f"https://image.tmdb.org/t/p/w500{poster_path}"
+        return None
+
+    def movie_genre(self, movie_id: int) -> Optional[List[str]]:
+        """
+        Returns a list of genre names for a movie.
+
+        Args:
+            movie_id (int): The TMDb ID of the movie.
+
+        Returns:
+            list[str] | None: A list of genre names, or None if not found.
+        """
+        movie_details: Optional[Dict] = self.movie_details(movie_id)
+        if movie_details:
+            return [genre["name"] for genre in movie_details.get("genres", [])]
+        return []

@@ -1,6 +1,9 @@
 # Custom
 describe-commit
 
+# Logs
+logs/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -177,3 +180,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+/Organisatorisches.md
+
+workspace.xlm
