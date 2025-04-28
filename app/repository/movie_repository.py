@@ -8,6 +8,8 @@ from app.models.movie.requests.movie_request_model import random_movie_from_mock
 from app.models.movie.responses import MovieResponseModel
 from app.repository import DatabaseConnector
 
+from loguru import logger
+
 
 class MovieRepository:
     """Class to manage the movies in the database"""
@@ -69,7 +71,7 @@ class MovieRepository:
                     streaming_availability=movie.streaming_availability,
                 )
         except Exception as exception:
-            print(f"An error occurred when creating a new movie!\n\n{exception}")
+            logger.error(f"An error occurred when creating a new movie!\n\n{exception}")
             return None
 
 
@@ -77,7 +79,7 @@ class MovieRepository:
 def request_model_from_random_json() -> MovieRequestModel | None:
     movie_data = random_movie_from_mock_data()
     if not movie_data:
-        print("An error occurred when selecting a random film from the mock data")
+        logger.error("An error occurred when selecting a random film from the mock data")
         return None
 
     try:
@@ -97,7 +99,7 @@ def request_model_from_random_json() -> MovieRequestModel | None:
 
         return movie_request
     except Exception as exception:
-        print(
+        logger.error(
             f"No MovieCreateRequestModel could be created from the movie data!\n\n{exception}"
         )
         return None

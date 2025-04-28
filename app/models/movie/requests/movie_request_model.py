@@ -1,7 +1,7 @@
 import json
 import os.path
 from random import randrange
-
+from loguru import logger
 
 class MovieRequestModel:
     """The request class to create/add a movie to the database"""
@@ -46,5 +46,5 @@ def random_movie_from_mock_data():
             random_data = mock_data[randrange(0, len(mock_data))]
             return random_data
     except Exception as exception:
-        print(f"{exception}")
+        logger.error(exception)
         return None
