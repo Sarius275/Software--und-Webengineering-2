@@ -85,7 +85,7 @@ class TestUserRepository:
                 mock_user = MagicMock(spec=User)
                 mock_user_class.return_value = mock_user
 
-                with patch("builtins.print") as mock_print:
+                with patch("app.repository.user_repository.logger.error") as mock_print:
                     result = user_repository.create_user(user_create_request)
 
                     mock_session.add.assert_called_once_with(mock_user)
