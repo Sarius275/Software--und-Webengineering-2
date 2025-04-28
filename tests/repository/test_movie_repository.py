@@ -80,7 +80,7 @@ class TestMovieRepository:
                 assert result.description == movie_create_request.description
 
     def test_create_movie_exception(
-            self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel
+        self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel
     ):
         """Test if the exception in the movie creates function works"""
         mock_session = MagicMock()
@@ -93,7 +93,9 @@ class TestMovieRepository:
                 mock_movie = MagicMock(spec=Movie)
                 mock_movie_class.return_value = mock_movie
 
-                with patch("app.repository.movie_repository.logger.error") as mock_logger:
+                with patch(
+                    "app.repository.movie_repository.logger.error"
+                ) as mock_logger:
                     result = movie_repository.create_movie(movie_create_request)
 
                     mock_session.add.assert_called_once_with(mock_movie)
