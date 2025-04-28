@@ -8,7 +8,10 @@ from app.models.movie import Movie
 from app.models.movie.requests import MovieRequestModel
 from app.models.movie.responses import MovieResponseModel
 from app.repository import DatabaseConnector
-from app.repository.movie_repository import MovieRepository, request_model_from_random_json
+from app.repository.movie_repository import (
+    MovieRepository,
+    request_model_from_random_json,
+)
 
 
 class TestMovieRepository:
@@ -35,7 +38,9 @@ class TestMovieRepository:
     def movie_create_request(self) -> MovieRequestModel:
         return request_model_from_random_json()
 
-    def test_create_movie_success(self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel):
+    def test_create_movie_success(
+        self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel
+    ):
         """Test if a movie can be successful created"""
         mock_session = MagicMock()
         mock_movie = MagicMock(spec=Movie)
@@ -63,7 +68,7 @@ class TestMovieRepository:
                     overview=movie_create_request.description,
                     poster_path=movie_create_request.poster_path,
                     runtime=movie_create_request.runtime,
-                    vote_average=movie_create_request.vote_average
+                    vote_average=movie_create_request.vote_average,
                 )
                 mock_session.add.assert_called_once_with(mock_movie)
                 mock_session.commit.assert_called_once()
@@ -74,7 +79,9 @@ class TestMovieRepository:
                 assert result.title == movie_create_request.title
                 assert result.description == movie_create_request.description
 
-    def test_create_movie_exception(self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel):
+    def test_create_movie_exception(
+        self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel
+    ):
         """Test if the exception in the movie creates function works"""
         mock_session = MagicMock()
 
