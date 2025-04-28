@@ -7,6 +7,7 @@ from app.repository import DatabaseConnector
 
 from loguru import logger
 
+
 class UserRepository:
     """Class to manage the users in the database"""
 

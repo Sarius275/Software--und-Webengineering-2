@@ -3,6 +3,7 @@ import os.path
 from random import randrange
 from loguru import logger
 
+
 class MovieRequestModel:
     """The request class to create/add a movie to the database"""
 

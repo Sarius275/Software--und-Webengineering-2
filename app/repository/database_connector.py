@@ -29,7 +29,8 @@ class DatabaseConnector:
             self.engine.connect()
             logger.info("Connection to database established")
         except Exception as exception:
-            logger.error(f"Please check your .env configuration and that the database is running"
+            logger.error(
+                f"Please check your .env configuration and that the database is running"
                 f"\n\n{exception}"
             )
 

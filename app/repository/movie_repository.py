@@ -79,7 +79,9 @@ class MovieRepository:
 def request_model_from_random_json() -> MovieRequestModel | None:
     movie_data = random_movie_from_mock_data()
     if not movie_data:
-        logger.error("An error occurred when selecting a random film from the mock data")
+        logger.error(
+            "An error occurred when selecting a random film from the mock data"
+        )
         return None
 
     try:
