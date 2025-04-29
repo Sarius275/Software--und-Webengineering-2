@@ -2,13 +2,13 @@ import time
 
 from app import create_app
 from app.models.user.requests import UserCreateRequestModel
-from app.repository import DatabaseConnector
-from app.repository.database_connection import default_connection
-from app.repository.movie_repository import (
+from app.repositories import DatabaseConnector
+from app.repositories.database_connection import default_connection
+from app.repositories.movie_repository import (
     request_model_from_random_json,
     MovieRepository,
 )
-from app.repository.user_repository import UserRepository
+from app.repositories.user_repository import UserRepository
 from app.utils import setup_logging
 
 app = create_app()

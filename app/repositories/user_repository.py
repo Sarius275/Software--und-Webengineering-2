@@ -1,9 +1,14 @@
+import uuid
 from sqlalchemy.orm import Session
 
 from app.models.user import User
-from app.models.user.requests import UserCreateRequestModel
+from app.models.user.requests import (
+    UserCreateRequestModel,
+    UserRequestModel,
+    UserChangePasswordRequestModel,
+)
 from app.models.user.responses.user_response_model import UserResponseModel
-from app.repository import DatabaseConnector
+from app.repositories import DatabaseConnector
 
 from loguru import logger
 
@@ -41,3 +46,23 @@ class UserRepository:
         except Exception as exception:
             logger.error(f"An error occurred when creating a new user!\n\n{exception}")
             return None
+
+    def user(self, user_id: uuid) -> User | None:
+        pass
+
+    def user_with_request_model(
+        self, request_model: UserRequestModel
+    ) -> UserResponseModel | None:
+        pass
+
+    def change_password(self, request_model: UserChangePasswordRequestModel) -> bool:
+        pass
+
+    def change_username(self, request_model: UserChangePasswordRequestModel) -> bool:
+        pass
+
+    def is_username_already_used(self, username: str) -> bool:
+        pass
+
+    def is_email_already_used(self, email: str) -> bool:
+        pass

@@ -6,7 +6,7 @@ from app.models.movie.movie import Movie
 from app.models.movie.requests import MovieRequestModel
 from app.models.movie.requests.movie_request_model import random_movie_from_mock_data
 from app.models.movie.responses import MovieResponseModel
-from app.repository import DatabaseConnector
+from app.repositories import DatabaseConnector
 
 from loguru import logger
 

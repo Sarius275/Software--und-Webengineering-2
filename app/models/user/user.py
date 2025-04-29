@@ -1,7 +1,7 @@
 import uuid
 from sqlalchemy import Column, String, DateTime, func
 
-from app.repository import Base
+from app.repositories import Base
 
 
 class User(Base):
