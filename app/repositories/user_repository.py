@@ -6,11 +6,16 @@ from app.models.user.requests import (
     UserCreateRequestModel,
     UserRequestModel,
     UserChangePasswordRequestModel,
+    UserDeleteRequestModel,
 )
 from app.models.user.responses.user_response_model import UserResponseModel
 from app.repositories import DatabaseConnector
 
 from loguru import logger
+
+
+def __default_error_message__(message: str, exception: Exception):
+    logger.error(f"{message}\n\n{exception}")
 
 
 class UserRepository:
@@ -44,7 +49,9 @@ class UserRepository:
 
                 return UserResponseModel(user.user_id, user.username)
         except Exception as exception:
-            logger.error(f"An error occurred when creating a new user!\n\n{exception}")
+            __default_error_message__(
+                "An error occurred when creating a new user!", exception
+            )
             return None
 
     def user(self, user_id: uuid) -> User | None:
@@ -54,6 +61,28 @@ class UserRepository:
         self, request_model: UserRequestModel
     ) -> UserResponseModel | None:
         pass
+
+    def delete_user(self, request_model: UserDeleteRequestModel) -> bool:
+        try:
+            with Session(self.database.engine) as session:
+                user = self.user(
+                    request_model.user_id
+                )  # replace maybe later with the user_with_request_model
+                if user.email != request_model.email:
+                    logger.warning(
+                        f"Attention! Deletion of the user {request_model.user_id} failed due to a data inconsistency"
+                        f"\n\nExcepted Value: {request_model.email} | Value: {user.email}"
+                    )
+                    return False
+
+                session.delete(user)
+                session.commit()
+                return True
+        except Exception as exception:
+            __default_error_message__(
+                "An error occurred when deleting a user!", exception
+            )
+            return False
 
     def change_password(self, request_model: UserChangePasswordRequestModel) -> bool:
         pass
