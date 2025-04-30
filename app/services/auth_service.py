@@ -119,8 +119,9 @@ def login():
         {
             "user": auth["username"],
             "exp": datetime.datetime.now(datetime.timezone.utc)
-                   + datetime.timedelta(seconds=30),
+            + datetime.timedelta(seconds=30),
         },
         app.config["SECRET_KEY"],
         algorithm="HS256",
     )
+    return jsonify({"token": token})
