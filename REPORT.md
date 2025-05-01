@@ -56,4 +56,10 @@ Der Sprint war produktiv obwohl ich unser Arbeitstempo als etwas langsam betitel
 In diesem Sprint habe ich mich weiter um die Figma Prototypen gekümmert, welche bereits einigermaßen fertig sind, darunter fallen die Homepage, Group Page, Login/ Signup Page, Recommendation Page und die Explore Page. Des weiteren habe ich angefanen die Figma Prototypen responsive zu machen.
 Auch habe ich mich mit der globalen logging implementierung beschäftigt, die implementierung in die verschiedenen Module, speichern der logs in einer Datei, sowie das rotieren der logs. Das funktioniert bereits sehr gut und durch die Verwendung von loguru, ist die Ausgabe übersichtlicher also mit der normalen logging library, so können auch backtrace (entire stack trace) ausgegeben werden, wodurch das Debugging vereinfacht wird. Ich musste mich bei loguru etwas länger einlesen und einarbeiten, da es hier sehr viele Möglichkeiten gibt, die logs zu konfigurieren. Auch habe ich die pipeline für formatting und linting erstellt, sowie eine pre commit config erstellt. Dennoch war der Sprint sehr produktiv.
 
-# Report for 01.01.2025
+# Report for 01.05.2025
+
+### Reflection Team Member: Marvin
+
+In diesem Sprint habe ich mich weiter um die Implementierung der Datenbank gekümmert, dabei habe ich den Movie und die User Repository
+weiter erstellen. Dafür habe ich mich intensiv mit SQLAlchemy und dem erstellen von zwischen Tabellen auseinanderzusetzen. Bin mit der
+Arbeitseinstellung bisschen unzufrieden aber guter Dinge, dass es besser wird.
