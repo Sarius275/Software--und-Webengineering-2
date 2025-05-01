@@ -1,4 +1,5 @@
 import uuid
+from typing import Optional
 from unittest.mock import MagicMock, patch
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -215,31 +216,47 @@ class TestUserRepository:
                 mock_session.commit.assert_called_once()
                 assert result is True
 
+    @staticmethod
+    def _run_delete_user_test(
+        user_repository: UserRepository,
+        user_return_value: Optional[MagicMock],
+        request_model: UserDeleteRequestModel,
+        expected_result: bool,
+    ):
+        """Central test logic for delete operations"""
+        with patch.object(user_repository, "user", return_value=user_return_value):
+            with patch("app.repositories.repository.Session") as mock_session_class:
+                mock_session = MagicMock()
+                mock_session_class.return_value.__enter__.return_value = mock_session
+
+                result = user_repository.delete_user(request_model)
+
+                user_repository.user.assert_called_once_with(request_model.user_id)
+                mock_session.delete.assert_not_called()
+                mock_session.commit.assert_not_called()
+                assert result is expected_result
+
     def test_delete_user_email_mismatch(
         self,
         user_repository: UserRepository,
     ):
         """Test user deletion with mismatched e-mail"""
         test_uuid = str(uuid.uuid4())
+
         mock_user = MagicMock()
         mock_user.user_id = test_uuid
         mock_user.email = "actual@example.com"
 
-        delete_request = UserDeleteRequestModel(
+        request_model = UserDeleteRequestModel(
             user_id=test_uuid, email="different@example.com"
         )
 
-        with patch.object(user_repository, "user", return_value=mock_user):
-            with patch("app.repositories.repository.Session") as mock_session_class:
-                mock_session = MagicMock()
-                mock_session_class.return_value.__enter__.return_value = mock_session
-
-                result = user_repository.delete_user(delete_request)
-
-                user_repository.user.assert_called_once_with(test_uuid)
-                mock_session.delete.assert_not_called()
-                mock_session.commit.assert_not_called()
-                assert result is False
+        self._run_delete_user_test(
+            user_repository=user_repository,
+            user_return_value=mock_user,
+            request_model=request_model,
+            expected_result=False,
+        )
 
     def test_delete_user_not_found(
         self,
@@ -247,21 +264,16 @@ class TestUserRepository:
     ):
         """Test user deletion if user is not found"""
         test_uuid = str(uuid.uuid4())
-        delete_request = UserDeleteRequestModel(
+        request_model = UserDeleteRequestModel(
             user_id=test_uuid, email="test@example.com"
         )
 
-        with patch.object(user_repository, "user", return_value=None):
-            with patch("app.repositories.repository.Session") as mock_session_class:
-                mock_session = MagicMock()
-                mock_session_class.return_value.__enter__.return_value = mock_session
-
-                result = user_repository.delete_user(delete_request)
-
-                user_repository.user.assert_called_once_with(test_uuid)
-                mock_session.delete.assert_not_called()
-                mock_session.commit.assert_not_called()
-                assert result is False
+        self._run_delete_user_test(
+            user_repository=user_repository,
+            user_return_value=None,
+            request_model=request_model,
+            expected_result=False,
+        )
 
     def test_delete_user_exception(
         self,
@@ -291,6 +303,26 @@ class TestUserRepository:
                     mock_session.delete.assert_called_once_with(mock_user)
                     mock_error_logger.assert_called_once()
                     assert result is False
+
+    @staticmethod
+    def _run_change_password_test(
+        user_repository: UserRepository,
+        user_return_value,
+        request_model,
+        expected_result: bool,
+    ):
+        """Central test logic for change password"""
+        with patch.object(user_repository, "user", return_value=user_return_value):
+            with patch("app.repositories.repository.Session") as mock_session_class:
+                mock_session = MagicMock()
+                mock_session_class.return_value.__enter__.return_value = mock_session
+
+                result = user_repository.change_password(request_model)
+
+                user_repository.user.assert_called_once_with(request_model.user_id)
+                mock_session.add.assert_not_called()
+                mock_session.commit.assert_not_called()
+                assert result is expected_result
 
     def test_change_password_success(
         self,
@@ -331,18 +363,12 @@ class TestUserRepository:
         request_model = UserChangePasswordRequestModel(
             user_id=test_uuid, old_password="old_password", new_password="new_password"
         )
-
-        with patch.object(user_repository, "user", return_value=None):
-            with patch("app.repositories.repository.Session") as mock_session_class:
-                mock_session = MagicMock()
-                mock_session_class.return_value.__enter__.return_value = mock_session
-
-                result = user_repository.change_password(request_model)
-
-                user_repository.user.assert_called_once_with(test_uuid)
-                mock_session.add.assert_not_called()
-                mock_session.commit.assert_not_called()
-                assert result is False
+        self._run_change_password_test(
+            user_repository=user_repository,
+            user_return_value=None,
+            request_model=request_model,
+            expected_result=False,
+        )
 
     def test_change_password_incorrect_old_password(
         self,
@@ -390,18 +416,12 @@ class TestUserRepository:
         request_model = UserChangePasswordRequestModel(
             user_id=test_uuid, old_password=same_password, new_password=same_password
         )
-
-        with patch.object(user_repository, "user", return_value=mock_user):
-            with patch("app.repositories.repository.Session") as mock_session_class:
-                mock_session = MagicMock()
-                mock_session_class.return_value.__enter__.return_value = mock_session
-
-                result = user_repository.change_password(request_model)
-
-                user_repository.user.assert_called_once_with(test_uuid)
-                mock_session.add.assert_not_called()
-                mock_session.commit.assert_not_called()
-                assert result is False
+        self._run_change_password_test(
+            user_repository=user_repository,
+            user_return_value=mock_user,
+            request_model=request_model,
+            expected_result=False,
+        )
 
     def test_change_password_exception(
         self,
