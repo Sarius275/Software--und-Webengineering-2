@@ -7,6 +7,7 @@ from app.models.user.requests import (
     UserRequestModel,
     UserChangePasswordRequestModel,
     UserDeleteRequestModel,
+    UserChangeUsernameRequestModel,
 )
 from app.models.user.responses.user_response_model import UserResponseModel
 from app.repositories import DatabaseConnector, Repository
@@ -35,7 +36,7 @@ class UserRepository(Repository):
 
         Args:
              request_model (UserCreateRequestModel): Request model containing user data
-             session (Session): Database session injected by the decorator
+             session (Session): Database session injected by the decorator (not relevant)
         Returns:
              UserResponseModel: The created user as a response model, or None if an error occurs.
         """
@@ -48,7 +49,6 @@ class UserRepository(Repository):
 
         session.add(user)
         session.commit()
-
         return UserResponseModel(user.user_id, user.username)
 
     @Repository.with_session(
@@ -60,7 +60,7 @@ class UserRepository(Repository):
 
         Args:
             user_id (uuid): uuid from the user
-            session (Session): Database session injected by the decorator
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
             UserResponseModel: The created user as a response model, or None if an error occurs.
         """
@@ -69,7 +69,7 @@ class UserRepository(Repository):
     def user_with_request_model(
         self, request_model: UserRequestModel
     ) -> UserResponseModel | None:
-        pass
+        return UserResponseModel.convert(self.user(request_model.user_id))
 
     @Repository.with_session(
         "An error occurred when deleting a user!", exception_return_value=False
@@ -81,8 +81,8 @@ class UserRepository(Repository):
         Delete a user
 
         Args:
-             request_model (UserCreateRequestModel): Request model containing user data
-             session (Session): Database session injected by the decorator
+             request_model (UserDeleteRequestModel): Request model containing user data
+             session (Session): Database session injected by the decorator (not relevant)
         Returns:
             bool: True when the user is successfully deleted
         """
@@ -101,14 +101,111 @@ class UserRepository(Repository):
         session.commit()
         return True
 
-    def change_password(self, request_model: UserChangePasswordRequestModel) -> bool:
-        pass
+    @Repository.with_session(
+        "An error occurred while changing the password", exception_return_value=False
+    )
+    def change_password(
+        self, request_model: UserChangePasswordRequestModel, session: Session
+    ) -> bool:
+        """
+        Change the password of a user
 
-    def change_username(self, request_model: UserChangePasswordRequestModel) -> bool:
-        pass
+        Args:
+            request_model (UserChangePasswordRequestModel): Request model containing the change password data
+            session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+            bool: True when the password was successfully changed
+        """
 
-    def is_username_already_used(self, username: str) -> bool:
-        pass
+        user = self.user(request_model.user_id)
+        if user is None:
+            logger.warning(
+                f"Attention! Change the password of the user {request_model.user_id} failed due to a data inconsistency"
+            )
+            return False
 
-    def is_email_already_used(self, email: str) -> bool:
-        pass
+        if user.password != request_model.old_password:
+            logger.warning(
+                f"Attention! Change the password of the user {request_model.user_id} failed because the old password does not match"
+            )
+            return False
+
+        if request_model.old_password == request_model.new_password:
+            logger.warning(
+                f"Attention! Change the password of the user {request_model.user_id} failed "
+                f"because the old password and the new password are the same"
+            )
+            return False
+
+        user.password = request_model.new_password
+        session.add(user)
+        session.commit()
+        return True
+
+    @Repository.with_session(
+        "An error occurred while changing the username", exception_return_value=False
+    )
+    def change_username(
+        self, request_model: UserChangeUsernameRequestModel, session: Session
+    ) -> bool:
+        """
+        Change the username of a user
+
+        Args:
+            request_model (UserChangeUsernameRequestModel): Request model containing the change username data
+            session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+            bool: True when the username was successfully changed
+        """
+
+        user = self.user(request_model.user_id)
+        if user is None:
+            logger.warning(
+                f"Attention! Change the username of the user {request_model.user_id} failed due to a data inconsistency"
+            )
+            return False
+
+        if self.is_username_already_used(request_model.new_username):
+            logger.warning(
+                f"Attention! Change the username of the user {request_model.user_id} failed because the new username is already taken!"
+            )
+            return False
+
+        user.username = request_model.new_username
+        session.add(user)
+        session.commit()
+        return True
+
+    @Repository.with_session(
+        "An error occurred while checking whether the username already exists",
+        exception_return_value=False,
+    )
+    def is_username_already_used(self, username: str, session: Session) -> bool:
+        """
+        Change the username of a user
+
+        Args:
+            username (str): The username to be checked
+            session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+            bool: True when the username is already taken
+        """
+
+        return session.query(User).filter_by(username=username).first() is not None
+
+    @Repository.with_session(
+        "An error occurred while checking whether the email already exists",
+        exception_return_value=False,
+    )
+    def is_email_already_used(self, email: str, session: Session) -> bool:
+        """
+        Change the username of a user
+
+        Args:
+            email (str): The email to be checked
+            session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+            bool: True when the email is already taken
+        """
+
+        return session.query(User).filter_by(email=email).first() is not None
