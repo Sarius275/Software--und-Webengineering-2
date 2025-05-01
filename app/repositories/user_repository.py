@@ -90,7 +90,14 @@ class UserRepository(Repository):
         user = self.user(
             request_model.user_id
         )  # replace maybe later with the user_with_request_model
-        if user is not User or user.email != request_model.email:
+
+        if user is None:
+            logger.warning(
+                f"Attention! Deletion of the user {request_model.user_id} failed due to a data inconsistency"
+            )
+            return False
+
+        if user.email != request_model.email:
             logger.warning(
                 f"Attention! Deletion of the user {request_model.user_id} failed due to a data inconsistency"
                 f"\n\nExcepted Value: {request_model.email} | Value: {user.email}"
