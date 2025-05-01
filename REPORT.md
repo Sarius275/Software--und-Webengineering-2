@@ -61,5 +61,5 @@ Auch habe ich mich mit der globalen logging implementierung beschäftigt, die im
 ### Reflection Team Member: Marvin
 
 In diesem Sprint habe ich mich weiter um die Implementierung der Datenbank gekümmert, dabei habe ich den Movie und die User Repository
-weiter erstellen. Dafür habe ich mich intensiv mit SQLAlchemy und dem erstellen von zwischen Tabellen auseinanderzusetzen. Bin mit der
+weiter erstellen. Dafür habe ich mich intensiv mit SQLAlchemy und dem erstellen von zwischen Tabellen auseinandergesetzen. Bin mit der
 Arbeitseinstellung bisschen unzufrieden aber guter Dinge, dass es besser wird.
