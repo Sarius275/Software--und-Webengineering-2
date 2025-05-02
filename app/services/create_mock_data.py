@@ -1,6 +1,7 @@
 import json
 import time
 
+from app.models.movie.requests import MovieRequestModel
 from app.services.tmdb_service import TMDBInterface
 
 tmdb = TMDBInterface()
@@ -9,7 +10,7 @@ SLEEP_TIME = 0.3
 OUTPUT_FILE = "mock_movies.json"
 
 
-def fetch_popular_movies_page(page: int) -> list:
+def fetch_popular_movies_page(page: int) -> list[MovieRequestModel]:
     """Fetches a single page of popular movies using the TMDBInterface.
 
     Args:
@@ -21,7 +22,7 @@ def fetch_popular_movies_page(page: int) -> list:
     return tmdb.get_popular_movies(page)
 
 
-def build_movie_data(movie) -> dict:
+def build_movie_data(movie: MovieRequestModel) -> dict:
     """Builds a single movie's structured data.
 
     Args:
@@ -31,15 +32,15 @@ def build_movie_data(movie) -> dict:
         dict: Structured movie info.
     """
     return {
-        "id": movie.get("id"),
-        "title": movie.get("title"),
-        "description": movie.get("description"),
-        "release_date": movie.get("release_date"),
-        "poster_path": movie.get("poster_path"),
-        "genres": movie.get("genres"),
-        "runtime": movie.get("runtime"),
-        "vote_average": movie.get("vote_average"),
-        "streaming_availability": movie.get("streaming_availability"),
+        "id": movie.movie_id,
+        "title": movie.title,
+        "description": movie.description,
+        "release_date": movie.release_date,
+        "poster_path": movie.poster_path,
+        "genres": movie.genres,
+        "runtime": movie.runtime,
+        "vote_average": movie.vote_average,
+        "streaming_availability": movie.streaming_availability,
     }
 
 
