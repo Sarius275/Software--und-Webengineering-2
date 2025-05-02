@@ -83,6 +83,7 @@ class TMDBInterface:
                     title=movie.get("title"),
                     description=movie.get("description"),
                     overview=movie.get("overview"),
+                    searches=0,
                     release_date=movie.get("release_date"),
                     runtime=movie.get("runtime"),
                     poster_path=movie.get("poster_path"),
@@ -115,6 +116,7 @@ class TMDBInterface:
             title=movie_details.get("title"),
             description=movie_details.get("overview"),
             overview=movie_details.get("overview"),
+            searches=0,
             release_date=movie_details.get("release_date"),
             runtime=movie_details.get("runtime"),
             poster_path=movie_details.get("poster_path"),
@@ -155,7 +157,7 @@ class TMDBInterface:
         params = {"page": str(page)}
         return self._fetch_movies("movie/popular", params)
 
-    def streaming_availability(self, movie_id: int) -> Optional[Dict]:
+    def streaming_availability(self, movie_id: int) -> list[dict]:
         """
         Retrieves streaming availability information for a movie.
 
@@ -163,9 +165,18 @@ class TMDBInterface:
             movie_id (int): The TMDB ID of the movie.
 
         Returns:
-            dict | None: The JSON response with streaming provider info,
-                         or None if the request fails.
+            list[dict]: A list of streaming providers or an empty list if no data is available.
         """
         url: str = f"{self.base_url}/movie/{movie_id}/watch/providers"
         params: Dict[str, str] = {"api_key": self.api_key}
-        return default_request(url, params)
+        response = default_request(url, params)
+
+        if not response or "results" not in response:
+            return []
+
+        providers = []
+        for country_data in response["results"].values():
+            if "flatrate" in country_data:
+                providers.extend(country_data["flatrate"])
+
+        return providers
