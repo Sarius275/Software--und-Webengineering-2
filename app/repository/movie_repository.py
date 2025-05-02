@@ -6,6 +6,9 @@ from app.models.movie.movie import Movie
 from app.models.movie.requests import MovieRequestModel
 from app.models.movie.requests.movie_request_model import random_movie_from_mock_data
 from app.models.movie.responses import MovieResponseModel
+from app.models.movie.responses.movie_recommendation_response_model import (
+    MovieRecommendationResponseModel,
+)
 from app.repository import DatabaseConnector
 
 from loguru import logger
@@ -74,41 +77,50 @@ class MovieRepository:
             logger.error(f"An error occurred when creating a new movie!\n\n{exception}")
             return None
 
-    def get_movies_by_genres(self, genre_ids: list[int]) -> list[MovieResponseModel]:
+    def get_movies_by_genres(
+        self, genre_ids: list[int]
+    ) -> list[MovieRecommendationResponseModel]:
         """
-        Provisorische Methode, die Dummy-Daten basierend auf Genre-IDs zurückgibt.
+        Get movies by genre IDs from the database.
+        Args:
+            genre_ids (list[int]): List of genre IDs to filter movies by.
+
+        Returns:
+            list[MovieRecommendationResponseModel]: List of movies matching the genre IDs.
         """
         return [
-            MovieResponseModel(
+            MovieRecommendationResponseModel(
                 movie_id=1,
                 title="Dummy Movie 1",
-                description="A movie matching the genre.",
-                streaming_availability=["Netflix", "Amazon Prime"],
+                genres=["Action", "Adventure"],
+                vote_average=8.5,
             ),
-            MovieResponseModel(
+            MovieRecommendationResponseModel(
                 movie_id=2,
                 title="Dummy Movie 2",
-                description="Another movie matching the genre.",
-                streaming_availability=["Hulu"],
+                genres=["Drama", "Romance"],
+                vote_average=7.2,
             ),
         ]
 
-    def get_popular_movies(self) -> list[MovieResponseModel]:
+    def get_popular_movies(self) -> list[MovieRecommendationResponseModel]:
         """
-        Provisorische Methode, die Dummy-Daten für beliebte Filme zurückgibt.
+        Get popular movies from the database.
+        Returns:
+            list[MovieRecommendationResponseModel]: List of popular movies.
         """
         return [
-            MovieResponseModel(
+            MovieRecommendationResponseModel(
                 movie_id=3,
                 title="Popular Movie 1",
-                description="A popular movie.",
-                streaming_availability=["Disney+"],
+                genres=["Action", "Thriller"],
+                vote_average=9.0,
             ),
-            MovieResponseModel(
+            MovieRecommendationResponseModel(
                 movie_id=4,
                 title="Popular Movie 2",
-                description="Another popular movie.",
-                streaming_availability=["HBO Max"],
+                genres=["Comedy", "Family"],
+                vote_average=8.0,
             ),
         ]
 

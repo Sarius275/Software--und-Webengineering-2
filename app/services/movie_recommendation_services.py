@@ -1,59 +1,102 @@
-import os
-
-from app.services.tmdb_service import TMDBInterface
-
-tmdb = TMDBInterface
+from app.models.movie.responses.movie_recommendation_response_model import (
+    MovieRecommendationResponseModel,
+)
+from app.repository.database_connection import default_connection
+from app.repository.movie_repository import MovieRepository
+from app.repository import DatabaseConnector
+from loguru import logger
 
 
 class MovieRecommendationService:
     def __init__(self):
-        self.api_key = os.getenv("TMDB_API_KEY")
-        self.base_url = "https://api.themoviedb.org/3"
-        self.language = os.getenv("TMDB_LANGUAGE")
-
-    def recommendations(self, user=None) -> list[dict] | dict | None:
         """
-        Fetches movie recommendations based on the user's watch history.
-        If no user is provided, fetches popular movies.
+        Initializes the recommendation service with a database connection
+        and repository.
+        """
+        try:
+            connection = default_connection()
+            self.database = DatabaseConnector(connection)
+            self.database.connect()
+            self.movie_repository = MovieRepository(self.database)
+            logger.info("MovieRecommendationService initialized successfully.")
+        except Exception as e:
+            logger.error(f"Failed to initialize MovieRecommendationService: {e}")
+            raise
+
+    def recommendations(
+        self, user=None
+    ) -> list[MovieRecommendationResponseModel] | None:
+        """
+        Fetches movie recommendations based on the user's preferences.
+        If no user is provided, fetch random movies.
 
         Args:
             user (User): The user object (optional).
 
         Returns:
-            list: A list of recommended movies.
+            list[MovieResponseModel]: A list of recommended movies.
         """
-        if user and getattr(user, "genre_preferences", None):
-            return self._by_genres(user.genre_preferences)
-        return self._popular()
+        try:
+            if user and getattr(user, "genre_preferences", None):
+                logger.info(
+                    f"Fetching recommendations for user with genre preferences: {user.genre_preferences}"
+                )
+                return self._by_genres(user.genre_preferences)
+            logger.info("Fetching random movie recommendations.")
+            return self._popular_movies()
+        except Exception as e:
+            logger.error(f"Error while fetching recommendations: {e}")
+            return None
 
-    def _by_genres(self, genre_ids) -> dict | None:
+    def _by_genres(
+        self, genre_ids: list[int]
+    ) -> list[MovieRecommendationResponseModel] | None:
         """
-        Fetches movies based on genre preferences.
+        Fetches and ranks movies based on genre preferences and additional criteria.
+
         Args:
             genre_ids (list): List of genre IDs.
 
         Returns:
-            list: A list of movies matching the genre preferences.
+            list[MovieResponseModel]: A list of ranked movies matching the genre preferences.
         """
-        params = {
-            "api_key": self.api_key,
-            "language": self.language,
-            "with_genres": ",".join(map(str, genre_ids)),
-            "sort_by": "popularity.desc",
-            "page": 1,
-        }
-        url = f"{self.base_url}/discover/movie"
-        return tmdb.default_request(url=url, params=params)
+        try:
+            logger.info(f"Fetching movies by genres: {genre_ids}")
+            movies = self.movie_repository.get_movies_by_genres(genre_ids)
 
-    def _popular(self) -> list[dict] | None:
+            def calculate_score(movie: MovieRecommendationResponseModel) -> float:
+                """Add a scoring mechanism based on genre match and vote_average
+
+                Args:
+                    movie (MovieResponseModel): The movie object.
+
+                Returns:
+                    float: The calculated score for the movie.
+                """
+                genre_match_count = len(set(genre_ids) & set(movie.genres))
+                return (
+                    genre_match_count * 2 + movie.vote_average
+                )  # Weight genre matches 2 times higher
+
+            ranked_movies = sorted(movies, key=calculate_score, reverse=True)
+            logger.info(f"Successfully ranked {len(ranked_movies)} movies by genres.")
+            return ranked_movies
+        except Exception as e:
+            logger.error(f"Error while fetching movies by genres: {e}")
+            return None
+
+    def _popular_movies(self) -> list[MovieRecommendationResponseModel] | None:
         """
-        Fetches popular movies from TMDB.
-        Args:
-
+        Fetches random movies from the database.
 
         Returns:
-            list: A list of popular movies.
+            list[MovieResponseModel]: A list of random movies.
         """
-        params = {"api_key": self.api_key, "language": self.language, "page": 1}
-        url = f"{self.base_url}/movie/popular"
-        return tmdb.default_request(url=url, params=params)
+        try:
+            logger.info("Fetching random movies from the database.")
+            movies = self.movie_repository.get_popular_movies()
+            logger.info(f"Successfully fetched {len(movies)} random movies.")
+            return movies
+        except Exception as e:
+            logger.error(f"Error while fetching random movies: {e}")
+            return None
