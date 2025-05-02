@@ -15,10 +15,6 @@ from app.repositories import DatabaseConnector, Repository
 from loguru import logger
 
 
-def __default_error_message__(message: str, exception: Exception):
-    logger.error(f"{message}\n\n{exception}")
-
-
 class UserRepository(Repository):
     """Class to manage the users in the database"""
 
