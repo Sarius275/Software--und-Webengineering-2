@@ -160,7 +160,7 @@ class TMDBInterface:
         Retrieves streaming availability information for a movie.
 
         Args:
-            movie_id (int): The TMDb ID of the movie.
+            movie_id (int): The TMDB ID of the movie.
 
         Returns:
             dict | None: The JSON response with streaming provider info,
@@ -168,4 +168,4 @@ class TMDBInterface:
         """
         url: str = f"{self.base_url}/movie/{movie_id}/watch/providers"
         params: Dict[str, str] = {"api_key": self.api_key}
-        return self.default_request(url, params)
+        return default_request(url, params)
