@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.movie import Movie
-from app.models.movie.requests import MovieRequestModel
+from app.models.movie.requests import MovieCreateRequestModel
 from app.models.movie.responses import MovieResponseModel
 from app.repositories import DatabaseConnector
 from app.repositories.movie_repository import (
@@ -35,11 +35,13 @@ class TestMovieRepository:
         return MovieRepository(mock_db)
 
     @pytest.fixture
-    def movie_create_request(self) -> MovieRequestModel:
+    def movie_create_request(self) -> MovieCreateRequestModel:
         return request_model_from_random_json()
 
     def test_create_movie_success(
-        self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel
+        self,
+        movie_repository: MovieRepository,
+        movie_create_request: MovieCreateRequestModel,
     ):
         """Test if a movie can be successful created"""
         mock_session = MagicMock()
@@ -80,7 +82,9 @@ class TestMovieRepository:
                 assert result.description == movie_create_request.description
 
     def test_create_movie_exception(
-        self, movie_repository: MovieRepository, movie_create_request: MovieRequestModel
+        self,
+        movie_repository: MovieRepository,
+        movie_create_request: MovieCreateRequestModel,
     ):
         """Test if the exception in the movie creates function works"""
         mock_session = MagicMock()
