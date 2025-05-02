@@ -3,10 +3,18 @@ import requests
 from dotenv import load_dotenv
 from typing import Optional, Dict, List
 from loguru import logger
+from enum import Enum
+
+from app.models.movie.requests import MovieRequestModel
 
 # Load environment variables from the .env file
 load_dotenv()
 LANGUAGE = os.getenv("TMDB_LANGUAGE")
+
+
+class SearchType(Enum):
+    TITLE = "query"
+    GENRE = "with_genres"
 
 
 class TMDBInterface:
@@ -37,39 +45,77 @@ class TMDBInterface:
             logger.error(f"API request failed: {url}, {e}")
             return None
 
-    def search_movie(self, query: str) -> Optional[Dict]:
+    def get_movie_by_id(self, movie_id: int) -> Optional[MovieRequestModel]:
         """
-        Searches for a movie using a given query string.
-
-        Args:
-            query (str): The search query to look up movies.
-
-        Returns:
-            dict | None: The JSON response containing search results,
-                         or None if the request fails.
-        """
-        url: str = f"{self.base_url}/search/movie"
-        params: Dict[str, str] = {
-            "api_key": self.api_key,
-            "query": query,
-            "language": LANGUAGE,
-        }
-        return self.default_request(url, params)
-
-    def movie_details(self, movie_id: int) -> Optional[Dict]:
-        """
-        Fetches detailed information about a movie by its TMDb movie ID.
+        Fetches a movie by its ID and converts it to a MovieRequestModel.
 
         Args:
             movie_id (int): The TMDb ID of the movie.
 
         Returns:
-            dict | None: The JSON response with movie details,
-                         or None if the request fails.
+            MovieRequestModel | None: The movie as a MovieRequestModel, or None if not found.
         """
         url: str = f"{self.base_url}/movie/{movie_id}"
         params: Dict[str, str] = {"api_key": self.api_key, "language": LANGUAGE}
-        return self.default_request(url, params)
+        movie_details = self.default_request(url, params)
+
+        if not movie_details:
+            return None
+
+        return MovieRequestModel(
+            movie_id=movie_details.get("id"),
+            title=movie_details.get("title"),
+            description=movie_details.get("description"),
+            release_date=movie_details.get("release_date"),
+            poster_path=movie_details.get("poster_path"),
+            genres=[genre["name"] for genre in movie_details.get("genres", [])],
+            vote_average=movie_details.get("vote_average"),
+            streaming_availability=self.streaming_availability(movie_id),
+        )
+
+    def search_movies(
+        self, search_type: SearchType, value: str
+    ) -> List[MovieRequestModel]:
+        """
+        Searches for movies based on a search type (e.g., TITLE, GENRE) and returns a list of MovieRequestModel.
+
+        Args:
+            search_type (SearchType): The type of search (e.g., TITLE, GENRE).
+            value (str): The value to search for (e.g., title name or genre ID).
+
+        Returns:
+            list[MovieRequestModel]: A list of movies as MovieRequestModel.
+        """
+        url: str = (
+            f"{self.base_url}/discover/movie"
+            if search_type == SearchType.GENRE
+            else f"{self.base_url}/search/movie"
+        )
+        params: Dict[str, str] = {
+            "api_key": self.api_key,
+            "language": LANGUAGE,
+            search_type.value: value,
+        }
+        response = self.default_request(url, params)
+
+        if not response or "results" not in response:
+            return []
+
+        movies = []
+        for movie in response["results"]:
+            movies.append(
+                MovieRequestModel(
+                    movie_id=movie.get("id"),
+                    title=movie.get("title"),
+                    description=movie.get("description"),
+                    release_date=movie.get("release_date"),
+                    poster_path=movie.get("poster_path"),
+                    genres=[genre["name"] for genre in movie.get("genres", [])],
+                    vote_average=movie.get("vote_average"),
+                    streaming_availability=self.streaming_availability(movie.get("id")),
+                )
+            )
+        return movies
 
     def streaming_availability(self, movie_id: int) -> Optional[Dict]:
         """
@@ -85,35 +131,3 @@ class TMDBInterface:
         url: str = f"{self.base_url}/movie/{movie_id}/watch/providers"
         params: Dict[str, str] = {"api_key": self.api_key}
         return self.default_request(url, params)
-
-    def movie_cover(self, movie_id: int) -> Optional[str]:
-        """
-        Returns the URL of the movie poster.
-
-        Args:
-            movie_id (int): The TMDb ID of the movie.
-
-        Returns:
-            str | None: The full URL to the movie poster,
-                        or None if not available.
-        """
-        movie_details: Optional[Dict] = self.movie_details(movie_id)
-        if movie_details:
-            poster_path: str = movie_details.get("poster_path", "")
-            return f"https://image.tmdb.org/t/p/w500{poster_path}"
-        return None
-
-    def movie_genre(self, movie_id: int) -> Optional[List[str]]:
-        """
-        Returns a list of genre names for a movie.
-
-        Args:
-            movie_id (int): The TMDb ID of the movie.
-
-        Returns:
-            list[str] | None: A list of genre names, or None if not found.
-        """
-        movie_details: Optional[Dict] = self.movie_details(movie_id)
-        if movie_details:
-            return [genre["name"] for genre in movie_details.get("genres", [])]
-        return []
