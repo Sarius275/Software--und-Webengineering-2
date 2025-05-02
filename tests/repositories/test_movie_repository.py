@@ -45,16 +45,16 @@ class TestMovieRepository:
     ):
         """Test if a movie can be successful created"""
         mock_session = MagicMock()
-        mock_movie = MagicMock(spec=Movie)
-        mock_movie.id = movie_create_request.movie_id
-        mock_movie.title = movie_create_request.title
-        mock_movie.description = movie_create_request.description
-        mock_movie.streaming_availability = []
 
-        with patch("app.repositories.movie_repository.Session") as mock_session_class:
+        with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
             with patch("app.repositories.movie_repository.Movie") as mock_movie_class:
+                mock_movie = MagicMock(spec=Movie)
+                mock_movie.id = movie_create_request.movie_id
+                mock_movie.title = movie_create_request.title
+                mock_movie.description = movie_create_request.description
+                mock_movie.streaming_availability = []
                 mock_movie_class.return_value = mock_movie
 
                 result = movie_repository.create_movie(movie_create_request)
@@ -72,11 +72,11 @@ class TestMovieRepository:
                     runtime=movie_create_request.runtime,
                     vote_average=movie_create_request.vote_average,
                 )
+
                 mock_session.add.assert_called_once_with(mock_movie)
                 mock_session.commit.assert_called_once()
 
                 assert isinstance(result, MovieResponseModel)
-                assert isinstance(result.movie_id, int)
                 assert result.movie_id == movie_create_request.movie_id
                 assert result.title == movie_create_request.title
                 assert result.description == movie_create_request.description
@@ -89,7 +89,7 @@ class TestMovieRepository:
         """Test if the exception in the movie creates function works"""
         mock_session = MagicMock()
 
-        with patch("app.repositories.movie_repository.Session") as mock_session_class:
+        with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
             mock_session.commit.side_effect = SQLAlchemyError("Test exception")
 
@@ -98,10 +98,10 @@ class TestMovieRepository:
                 mock_movie_class.return_value = mock_movie
 
                 with patch(
-                    "app.repositories.movie_repository.logger.error"
-                ) as mock_logger:
+                    "app.repositories.repository.__default_error_message__"
+                ) as mock_error_log:
                     result = movie_repository.create_movie(movie_create_request)
 
                     mock_session.add.assert_called_once_with(mock_movie)
-                    mock_logger.assert_called_once()
+                    mock_error_log.assert_called_once()
                     assert result is None
