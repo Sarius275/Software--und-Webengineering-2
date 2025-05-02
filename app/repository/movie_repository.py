@@ -74,6 +74,44 @@ class MovieRepository:
             logger.error(f"An error occurred when creating a new movie!\n\n{exception}")
             return None
 
+    def get_movies_by_genres(self, genre_ids: list[int]) -> list[MovieResponseModel]:
+        """
+        Provisorische Methode, die Dummy-Daten basierend auf Genre-IDs zurückgibt.
+        """
+        return [
+            MovieResponseModel(
+                movie_id=1,
+                title="Dummy Movie 1",
+                description="A movie matching the genre.",
+                streaming_availability=["Netflix", "Amazon Prime"],
+            ),
+            MovieResponseModel(
+                movie_id=2,
+                title="Dummy Movie 2",
+                description="Another movie matching the genre.",
+                streaming_availability=["Hulu"],
+            ),
+        ]
+
+    def get_popular_movies(self) -> list[MovieResponseModel]:
+        """
+        Provisorische Methode, die Dummy-Daten für beliebte Filme zurückgibt.
+        """
+        return [
+            MovieResponseModel(
+                movie_id=3,
+                title="Popular Movie 1",
+                description="A popular movie.",
+                streaming_availability=["Disney+"],
+            ),
+            MovieResponseModel(
+                movie_id=4,
+                title="Popular Movie 2",
+                description="Another popular movie.",
+                streaming_availability=["HBO Max"],
+            ),
+        ]
+
 
 # Not ready for productive use, only for testing (remove later)!
 def request_model_from_random_json() -> MovieRequestModel | None:
