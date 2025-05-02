@@ -1,5 +1,5 @@
-from app.repository.base import Base
-from app.repository.database_connection import DatabaseConnection
+from app.repositories.base import Base
+from app.repositories.database_connection import DatabaseConnection
 import sqlalchemy as alc
 from loguru import logger
 

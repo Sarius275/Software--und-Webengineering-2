@@ -7,8 +7,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.models.movie import Movie
 from app.models.movie.requests import MovieRequestModel
 from app.models.movie.responses import MovieResponseModel
-from app.repository import DatabaseConnector
-from app.repository.movie_repository import (
+from app.repositories import DatabaseConnector
+from app.repositories.movie_repository import (
     MovieRepository,
     request_model_from_random_json,
 )
@@ -25,7 +25,7 @@ class TestMovieRepository:
     @pytest.fixture
     def movie_repository(self, mock_db: MagicMock) -> MovieRepository:
         """
-        Mock the movie repository
+        Mock the movie repositories
 
         Args:
             mock_db: MagicMock
@@ -49,10 +49,10 @@ class TestMovieRepository:
         mock_movie.description = movie_create_request.description
         mock_movie.streaming_availability = []
 
-        with patch("app.repository.movie_repository.Session") as mock_session_class:
+        with patch("app.repositories.movie_repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch("app.repository.movie_repository.Movie") as mock_movie_class:
+            with patch("app.repositories.movie_repository.Movie") as mock_movie_class:
                 mock_movie_class.return_value = mock_movie
 
                 result = movie_repository.create_movie(movie_create_request)
@@ -85,16 +85,16 @@ class TestMovieRepository:
         """Test if the exception in the movie creates function works"""
         mock_session = MagicMock()
 
-        with patch("app.repository.movie_repository.Session") as mock_session_class:
+        with patch("app.repositories.movie_repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
             mock_session.commit.side_effect = SQLAlchemyError("Test exception")
 
-            with patch("app.repository.movie_repository.Movie") as mock_movie_class:
+            with patch("app.repositories.movie_repository.Movie") as mock_movie_class:
                 mock_movie = MagicMock(spec=Movie)
                 mock_movie_class.return_value = mock_movie
 
                 with patch(
-                    "app.repository.movie_repository.logger.error"
+                    "app.repositories.movie_repository.logger.error"
                 ) as mock_logger:
                     result = movie_repository.create_movie(movie_create_request)
 
