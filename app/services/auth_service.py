@@ -43,6 +43,7 @@ def login():
     if username != "test" or password != "test":
         return jsonify({"msg": "Bad username or password"}), 401
 
+    # ToDo: Replace username with user ID in production
     access_token = create_access_token(identity=username)
     return jsonify(access_token=access_token)
 
