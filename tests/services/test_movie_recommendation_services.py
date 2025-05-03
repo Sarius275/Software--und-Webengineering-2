@@ -8,6 +8,11 @@ from app.services.movie_recommendation_services import MovieRecommendationServic
 
 
 class TestMovieRecommendationService:
+    @pytest.fixture(autouse=True)
+    def reset_singleton(self):
+        """Setzt den Singleton-Status von MovieRecommendationService zurück."""
+        MovieRecommendationService._instance = None
+
     @pytest.fixture
     def mock_repository(self) -> MagicMock:
         """Mocks the MovieRepository."""
@@ -89,7 +94,9 @@ class TestMovieRecommendationService:
             result = recommendation_service._by_genres([1, 2])
 
             assert result is None
-            mock_logger.assert_called_once()
+            mock_logger.assert_called_once_with(
+                "Error while fetching movies by genres: Test exception"
+            )
 
     def test_recommendations_popular_movies_exception(
         self,
@@ -105,4 +112,6 @@ class TestMovieRecommendationService:
             result = recommendation_service._popular_movies()
 
             assert result is None
-            mock_logger.assert_called_once()
+            mock_logger.assert_called_once_with(
+                "Error while fetching random movies: Test exception"
+            )
