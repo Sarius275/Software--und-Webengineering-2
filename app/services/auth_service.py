@@ -26,7 +26,11 @@ jwt = JWTManager(app)
 
 @app.route("/login", methods=["POST"])
 def login():
-    if not request.is_json:
+    try:
+        data = request.get_json()
+        if not data:
+            return jsonify({"msg": "Invalid JSON payload"}), 400
+    except Exception:
         return jsonify({"msg": "Invalid JSON payload"}), 400
 
     username = request.json.get("username", None)
