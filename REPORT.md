@@ -69,7 +69,26 @@ In dieser Woche hatte ich das tmdbInterface fertig implementiert und auf den dev
 nicht produktiv und muss ein wenig mehr Zeit in den kommenden Wochen investieren. Die Aufteilung fühlt sich so an, als ob
 jeder sein eigenes Ding macht, unter anderem, da man seine Issues alleine ausformuliert und bearbeitet hat.
 
+### Reflection Team Member: Fabian
+In dieser Woche des Sprints habe ich mich mit dem JWT und dessen Implementierung auseinandergesetzt.
+Ich habe mir angeschaut, was ein JWT ist und Tutorials geschaut wie wir diese implementieren können. 
+Hab mich also erstmal eingearbeitet.
+Marvin hat mir geholfen uvx und ruff zum Laufen zu bekommen. Das fand ich sehr nett, dass er sich die Zeit genommen hat mir  
+das zu zeigen.
+Ansonsten hatte ich leider den Eindruck jeder Arbeitet für sich. Mir fehlt ein gemeinsames Ziel.
+Da Osterwoche war und mir ein wenig die Orientierung fehlte, habe ich nicht so viel geschafft wie ich gerne wollte.
+Marvin und Erik legen ein ganz schön großes Tempo vor, die beiden haben für mich sehr hohe Ansprüche an das Projekt,
+was totla in Ordnung ist, ich mir nur Sorgen mache, dass ich abgehängt werde und/oder nicht viel zum Team beitragen kann.
+
 # Report for 01.05.2025
+
+### Reflection Team Member: Fabian
+In dieser Woche habe ich mehr Code geschrieben und das JWT implementiert. Wir haben uns als Team 
+zusammen gesetzt und darüber gesprochen was nicht läuft, was wir für Ziele haben und was vielleicht unser gemeinsames 
+Ziel sein könnte. Das hat mich sehr positiv überrascht und ich hab mich gefreut. Erik hat mir gezeigt, 
+wie JWT noch implementiert werden kann, dass es einfacherere Methoden gibt. Wir haben zusammen in 
+figma-hmtl Übersetzung reingeschaut und er hat mir geszeigt, was er schon gemacht hat. Das fande ich sehr hilfreich.
+Die Woche verlief viel positiver als erwartet, auch wenn ich mit meinen Stunden noch hinterher hänge.
 
 ### Reflection Team Member: Marvin
 
