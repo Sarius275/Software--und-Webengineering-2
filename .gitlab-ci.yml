@@ -27,4 +27,5 @@ repository-tests:
     - uv pip install --system -r requirements.txt
   script:
     - python -m pytest tests/repository/ -v --cov=app/repository
+    - python -m pytest tests/auth_service/ -v --cov=app/services
   allow_failure: false
