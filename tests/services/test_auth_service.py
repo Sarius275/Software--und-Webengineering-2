@@ -9,6 +9,7 @@ class TestAuthService:
     def client(self):
         """Fixture for the Flask test client"""
         app.config["TESTING"] = True
+        app.config["JWT_SECRET_KEY"] = "mock_secret_key"
         with app.test_client() as client:
             yield client
 
