@@ -1,18 +1,25 @@
-from flask import Flask
-from flask import jsonify
-from flask import request
+from datetime import timedelta
 
-from flask_jwt_extended import create_access_token
-from flask_jwt_extended import get_jwt_identity
-from flask_jwt_extended import jwt_required
-from flask_jwt_extended import JWTManager
+from flask import Flask, jsonify, request
+
+from flask_jwt_extended import (
+    create_access_token,
+    get_jwt_identity,
+    jwt_required,
+    JWTManager,
+)
+
 from dotenv import load_dotenv
 import os
 
 app = Flask(__name__)
 
 load_dotenv()
+
 app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
+app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=1)
+if not app.config["JWT_SECRET_KEY"]:
+    raise ValueError("JWT_SECRET_KEY is not set in environment variables")
 jwt = JWTManager(app)
 
 
@@ -20,6 +27,10 @@ jwt = JWTManager(app)
 def login():
     username = request.json.get("username", None)
     password = request.json.get("password", None)
+
+    if not username or not password:
+        return jsonify({"msg": "Username and password are required"}), 400
+
     if username != "test" or password != "test":
         return jsonify({"msg": "Bad username or password"}), 401
 
