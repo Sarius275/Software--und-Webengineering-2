@@ -1,23 +1,25 @@
 from app.models.movie.responses.movie_recommendation_response_model import (
     MovieRecommendationResponseModel,
 )
-from app.repository.database_connection import default_connection
 from app.repository.movie_repository import MovieRepository
-from app.repository import DatabaseConnector
 from loguru import logger
 
 
 class MovieRecommendationService:
-    def __init__(self):
+    _instance = None
+
+    def __new__(cls, movie_repository: MovieRepository):
+        if cls._instance is None:
+            cls._instance = super(MovieRecommendationService, cls).__new__(cls)
+            cls._instance._initialize(movie_repository)
+        return cls._instance
+
+    def _initialize(self, movie_repository: MovieRepository):
         """
-        Initializes the recommendation service with a database connection
-        and repository.
+        Initializes the recommendation service with the provided repository.
         """
         try:
-            connection = default_connection()
-            self.database = DatabaseConnector(connection)
-            self.database.connect()
-            self.movie_repository = MovieRepository(self.database)
+            self.movie_repository = movie_repository
             logger.info("MovieRecommendationService initialized successfully.")
         except Exception as e:
             logger.error(f"Failed to initialize MovieRecommendationService: {e}")
@@ -62,7 +64,7 @@ class MovieRecommendationService:
         """
         try:
             logger.info(f"Fetching movies by genres: {genre_ids}")
-            movies = self.movie_repository.get_movies_by_genres(genre_ids)
+            movies = self.movie_repository.mock_movies_by_genres(genre_ids)
 
             def calculate_score(movie: MovieRecommendationResponseModel) -> float:
                 """Add a scoring mechanism based on genre match and vote_average
@@ -94,7 +96,7 @@ class MovieRecommendationService:
         """
         try:
             logger.info("Fetching random movies from the database.")
-            movies = self.movie_repository.get_popular_movies()
+            movies = self.movie_repository.mock_popular_movies()
             logger.info(f"Successfully fetched {len(movies)} random movies.")
             return movies
         except Exception as e:
