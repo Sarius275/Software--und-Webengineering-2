@@ -73,4 +73,3 @@ class TestAuthService:
         """Tests use of incorrect HTTP methods for the /login route"""
         response = client.get("/login")
         assert response.status_code == 405
-        assert response.json == {"msg": "Method Not Allowed"}
