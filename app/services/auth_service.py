@@ -26,12 +26,16 @@ jwt = JWTManager(app)
 
 @app.route("/login", methods=["POST"])
 def login():
+    if not request.is_json:
+        return jsonify({"msg": "Invalid JSON payload"}), 400
+
     username = request.json.get("username", None)
     password = request.json.get("password", None)
 
     if not username or not password:
         return jsonify({"msg": "Username and password are required"}), 400
 
+    # ToDo: Replace with actual user authentication logic
     if username != "test" or password != "test":
         return jsonify({"msg": "Bad username or password"}), 401
 
