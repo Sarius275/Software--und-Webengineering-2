@@ -77,7 +77,7 @@ class MovieRepository:
             logger.error(f"An error occurred when creating a new movie!\n\n{exception}")
             return None
 
-    def get_movies_by_genres(
+    def mock_movies_by_genres(
         self, genre_ids: list[int]
     ) -> list[MovieRecommendationResponseModel]:
         """
@@ -103,7 +103,7 @@ class MovieRepository:
             ),
         ]
 
-    def get_popular_movies(self) -> list[MovieRecommendationResponseModel]:
+    def mock_popular_movies(self) -> list[MovieRecommendationResponseModel]:
         """
         Get popular movies from the database.
         Returns:
