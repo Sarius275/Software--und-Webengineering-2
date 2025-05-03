@@ -53,8 +53,21 @@ Der Sprint war produktiv obwohl ich unser Arbeitstempo als etwas langsam betitel
 
 ### Reflection Team Member: Erik
 
-In diesem Sprint habe ich mich weiter um die Figma Prototypen gekümmert, welche bereits einigermaßen fertig sind, darunter fallen die Homepage, Group Page, Login/ Signup Page, Recommendation Page und die Explore Page. Des weiteren habe ich angefanen die Figma Prototypen responsive zu machen.
-Auch habe ich mich mit der globalen logging implementierung beschäftigt, die implementierung in die verschiedenen Module, speichern der logs in einer Datei, sowie das rotieren der logs. Das funktioniert bereits sehr gut und durch die Verwendung von loguru, ist die Ausgabe übersichtlicher also mit der normalen logging library, so können auch backtrace (entire stack trace) ausgegeben werden, wodurch das Debugging vereinfacht wird. Ich musste mich bei loguru etwas länger einlesen und einarbeiten, da es hier sehr viele Möglichkeiten gibt, die logs zu konfigurieren. Auch habe ich die pipeline für formatting und linting erstellt, sowie eine pre commit config erstellt. Dennoch war der Sprint sehr produktiv.
+In diesem Sprint habe ich mich weiter um die Figma Prototypen gekümmert, welche bereits einigermaßen fertig sind,
+darunter fallen die Homepage, Group Page, Login/ Signup Page, Recommendation Page und die Explore Page. 
+Des weiteren habe ich angefanen die Figma Prototypen responsive zu machen.
+Auch habe ich mich mit der globalen logging implementierung beschäftigt, die implementierung in die verschiedenen Module, 
+speichern der logs in einer Datei, sowie das rotieren der logs. Das funktioniert bereits sehr gut und durch die Verwendung
+von loguru, ist die Ausgabe übersichtlicher also mit der normalen logging library, so können auch backtrace (entire stack trace)
+ausgegeben werden, wodurch das Debugging vereinfacht wird. Ich musste mich bei loguru etwas länger einlesen und einarbeiten,
+da es hier sehr viele Möglichkeiten gibt, die logs zu konfigurieren. Auch habe ich die pipeline für formatting und linting erstellt,
+sowie eine pre commit config erstellt. Dennoch war der Sprint sehr produktiv.
+
+### Reflection Team Member: Simon
+
+In dieser Woche hatte ich das tmdbInterface fertig implementiert und auf den dev branch gemerged. Über die Feiertage war ich
+nicht produktiv und muss ein wenig mehr Zeit in den kommenden Wochen investieren. Die Aufteilung fühlt sich so an, als ob
+jeder sein eigenes Ding macht, unter anderem, da man seine Issues alleine ausformuliert und bearbeitet hat.
 
 # Report for 01.05.2025
 
@@ -63,3 +76,14 @@ Auch habe ich mich mit der globalen logging implementierung beschäftigt, die im
 In diesem Sprint habe ich mich weiter um die Implementierung der Datenbank gekümmert, dabei habe ich den Movie und die User Repository
 weiter erstellen. Dafür habe ich mich intensiv mit SQLAlchemy und dem erstellen von zwischen Tabellen auseinandergesetzen. Bin mit der
 Arbeitseinstellung bisschen unzufrieden aber guter Dinge, dass es besser wird.
+
+### Reflection Team Member: Simon
+
+In diesem Sprint hab ich mich mit dem MovieRecommendation Algorithmus befasst. Hatte auch hier zu wenig Zeit investiert, muss also am WE
+gut Zeit investieren. Hatten ein sehr gutes Gespräch darüber, was in letzter Zeit weniger gut lief, als am Anfang. Hatten unsere
+individuellen Ziele miteinander besprochen, als auch, von wo wir herkommen, also Gruppenarbeit in SWE1. In diesem Zuge
+haben wir uns auf das vorgehen für die nächsten Wochen geeinigt und hoffen, das dies anfängt zu fruchten. Hab dadurch meine
+Motivation wiederfinden können, obwohl ich nichtmal wusste, dass sie weg war. Als PO fällt es mir schwer, ja wir arbeiten alle an
+unseren Issues und lassen uns nicht ablenken, aber ich hätte wahrscheinlich akribischer nachfragen müssen, ob alles gut läuft. Meine
+Kommunikation war nicht vorhanden, es wurde auch generell wenig kommuniziert. Im Gespräch hatten wir das auch angesprochen und
+ich gehe optimistisch in die nächste Woche.
