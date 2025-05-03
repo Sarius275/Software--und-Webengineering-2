@@ -36,13 +36,14 @@ class TestAuthService:
 
     def test_protected_route_success(self, client):
         """Tests access to a protected route with a valid token"""
-        token = create_access_token(identity="testuser")
+        with app.app_context():
+            token = create_access_token(identity="test")
         response = client.get(
             "/protected",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
-        assert response.json == {"logged_in_as": "testuser"}
+        assert response.json == {"logged_in_as": "test"}
 
     def test_protected_route_unauthorized(self, client):
         """Tests access to a protected route without a token"""
