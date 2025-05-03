@@ -49,3 +49,28 @@ class TestAuthService:
         """Tests access to a protected route without a token"""
         response = client.get("/protected")
         assert response.status_code == 401
+
+    def test_invalid_json(self, client):
+        """Tests handling of invalid JSON data in the request body"""
+        response = client.post(
+            "/login",
+            data="invalid_json",
+            content_type="application/json",
+        )
+        assert response.status_code == 400
+        assert response.json == {"msg": "Invalid JSON payload"}
+
+    def test_missing_fields(self, client):
+        """Tests missing fields (username or password) in the JSON payload"""
+        response = client.post(
+            "/login",
+            json={"username": "test"},
+        )
+        assert response.status_code == 400
+        assert response.json == {"msg": "Username and password are required"}
+
+    def test_incorrect_http_method(self, client):
+        """Tests use of incorrect HTTP methods for the /login route"""
+        response = client.get("/login")
+        assert response.status_code == 405
+        assert response.json == {"msg": "Method Not Allowed"}
