@@ -109,10 +109,10 @@ class TMDBInterface:
                         ),
                     )
                 )
-            except KeyError as e:
-                logger.error(f"Missing key in movie data: {e}")
-            except Exception as e:
-                logger.error(f"Error processing movie data: {movie}, {e}")
+            except KeyError as error:
+                logger.error(f"Missing key in movie data: {error}")
+            except Exception as exception:
+                logger.error(f"Error processing movie data: {movie}, {exception}")
         logger.info(f"Fetched {len(movies)} movies from endpoint: {endpoint}")
         return movies
 
@@ -174,6 +174,25 @@ class TMDBInterface:
         return self._fetch_movies(endpoint, params)
 
     def streaming_availability(self, movie_id: int) -> list[dict]:
+        """
+        Fetches the streaming availability for a specific movie by its ID.
+
+        Args:
+            movie_id (int): The TMDB ID of the movie.
+
+        Returns:
+            list[dict]: A list of streaming providers where the movie is available.
+                        Returns an empty list if no providers are found or an error occurs.
+
+        Notes:
+            - The method constructs the API URL for fetching watch providers for the given movie ID.
+            - If the API response does not contain a "results" key, a warning is logged, and an empty list is returned.
+            - The method extracts "flatrate" providers from the response for all available countries.
+            - Errors during the processing of the response are logged, and the method returns an empty list.
+
+        Raises:
+            KeyError: If a required key is missing in the streaming availability data.
+        """
         url: str = f"{self.base_url}/movie/{movie_id}/watch/providers"
         params: Dict[str, str] = {"api_key": self.api_key}
         response = default_request(url, params)
