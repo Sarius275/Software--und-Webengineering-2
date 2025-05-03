@@ -9,7 +9,6 @@ class TestAuthService:
     def client(self):
         """Fixture for the Flask test client"""
         app.config["TESTING"] = True
-        app.config["JWT_SECRET_KEY"] = "mock_secret_key"
         with app.test_client() as client:
             yield client
 
@@ -38,12 +37,14 @@ class TestAuthService:
     def test_protected_route_success(self, client):
         """Tests access to a protected route with a valid token"""
         with app.app_context():
+            # Todo: Replace with actual user ID in production
             token = create_access_token(identity="test")
         response = client.get(
             "/protected",
             headers={"Authorization": f"Bearer {token}"},
         )
         assert response.status_code == 200
+        # Todo: Replace with actual user ID in production
         assert response.json == {"logged_in_as": "test"}
 
     def test_protected_route_unauthorized(self, client):
