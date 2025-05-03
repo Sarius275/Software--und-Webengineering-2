@@ -11,8 +11,8 @@ import os
 
 app = Flask(__name__)
 
-load_dotenv(dotenv_path=".env.my")
-app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")  # Change this!
+load_dotenv()
+app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
 jwt = JWTManager(app)
 
 
