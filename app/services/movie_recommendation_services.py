@@ -83,8 +83,8 @@ class MovieRecommendationService:
             ranked_movies = sorted(movies, key=calculate_score, reverse=True)
             logger.info(f"Successfully ranked {len(ranked_movies)} movies by genres.")
             return ranked_movies
-        except Exception as e:
-            logger.error(f"Error while fetching movies by genres: {e}")
+        except Exception as error:
+            logger.error(f"Error while fetching movies by genres: {error}")
             return None
 
     def _popular_movies(self) -> list[MovieRecommendationResponseModel] | None:
@@ -99,6 +99,6 @@ class MovieRecommendationService:
             movies = self.movie_repository.mock_popular_movies()
             logger.info(f"Successfully fetched {len(movies)} random movies.")
             return movies
-        except Exception as e:
-            logger.error(f"Error while fetching random movies: {e}")
+        except Exception as error:
+            logger.error(f"Error while fetching random movies: {error}")
             return None
