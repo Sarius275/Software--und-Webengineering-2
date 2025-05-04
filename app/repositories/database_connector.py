@@ -1,6 +1,7 @@
-from app.repository.base import Base
-from app.repository.database_connection import DatabaseConnection
+from app.repositories.base import Base
+from app.repositories.database_connection import DatabaseConnection
 import sqlalchemy as alc
+from loguru import logger
 
 
 class DatabaseConnector:
@@ -26,13 +27,12 @@ class DatabaseConnector:
                 f"/{self.connection.database}"
             )
             self.engine.connect()
+            logger.info("Connection to database established")
         except Exception as exception:
-            print(
+            logger.error(
                 f"Please check your .env configuration and that the database is running"
                 f"\n\n{exception}"
             )
-
-        print("Connection to database established")
 
     def create_tables(self):
         """
@@ -41,6 +41,5 @@ class DatabaseConnector:
 
         try:
             Base.metadata.create_all(self.engine)
-            print("Created tables")
         except Exception as exception:
-            print(f"An error has occurred while creating the tables!{exception}")
+            logger.error(f"An error has occurred while creating the tables!{exception}")

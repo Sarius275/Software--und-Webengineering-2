@@ -41,5 +41,5 @@ def example():
         - The variable contains a greeting message
         - The template should be located at templates/home.html
     """
-    exampleVariable = "Hey, im a Variable"
-    return render_template("home.html", exampleVariable=exampleVariable)
+    example_variable = "Hey, im a Variable"
+    return render_template("home.html", exampleVariable=example_variable)
