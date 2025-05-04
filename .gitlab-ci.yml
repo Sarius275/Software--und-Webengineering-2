@@ -48,6 +48,7 @@ auth-services-tests:
   image: python:3.13-alpine
   stage: test
   before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
