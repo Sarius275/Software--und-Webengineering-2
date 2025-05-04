@@ -52,5 +52,5 @@ auth-services-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-      - python -m pytest tests/services/ -v --cov=app/services/auth_service.py
+      - python -m pytest tests/services/test_auth_service.py -v --cov=app/services/auth_service.py
   allow_failure: false
