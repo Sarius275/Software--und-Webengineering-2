@@ -1,3 +1,6 @@
+variables:
+  JWT_SECRET_KEY: "secret"
+
 stages:
   - lint
   - format
@@ -38,5 +41,17 @@ movie-repository-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
+      - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
+  allow_failure: false
+
+auth-services-tests:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+      - python -m pytest tests/services/test_auth_service.py -v --cov=app/services/auth_service.py
   allow_failure: false
