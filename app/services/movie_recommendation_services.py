@@ -21,8 +21,10 @@ class MovieRecommendationService:
         try:
             self.movie_repository = movie_repository
             logger.info("MovieRecommendationService initialized successfully.")
-        except Exception as e:
-            logger.error(f"Failed to initialize MovieRecommendationService: {e}")
+        except Exception as exception:
+            logger.error(
+                f"Failed to initialize MovieRecommendationService: {exception}"
+            )
             raise
 
     def recommendations(
@@ -46,8 +48,8 @@ class MovieRecommendationService:
                 return self._by_genres(user.genre_preferences)
             logger.info("Fetching random movie recommendations.")
             return self._popular_movies()
-        except Exception as e:
-            logger.error(f"Error while fetching recommendations: {e}")
+        except Exception as exception:
+            logger.error(f"Error while fetching recommendations: {exception}")
             return None
 
     def _by_genres(
@@ -83,8 +85,8 @@ class MovieRecommendationService:
             ranked_movies = sorted(movies, key=calculate_score, reverse=True)
             logger.info(f"Successfully ranked {len(ranked_movies)} movies by genres.")
             return ranked_movies
-        except Exception as error:
-            logger.error(f"Error while fetching movies by genres: {error}")
+        except Exception as exception:
+            logger.error(f"Error while fetching movies by genres: {exception}")
             return None
 
     def _popular_movies(self) -> list[MovieRecommendationResponseModel] | None:
@@ -99,6 +101,6 @@ class MovieRecommendationService:
             movies = self.movie_repository.mock_popular_movies()
             logger.info(f"Successfully fetched {len(movies)} random movies.")
             return movies
-        except Exception as error:
-            logger.error(f"Error while fetching random movies: {error}")
+        except Exception as exception:
+            logger.error(f"Error while fetching random movies: {exception}")
             return None

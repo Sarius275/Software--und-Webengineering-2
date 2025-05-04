@@ -19,7 +19,7 @@ class SearchType(Enum):
 
 def default_request(url: str, params: Dict[str, str]) -> Optional[Dict]:
     """
-    default request method for TMDB API with timeout and error handling.
+    default request method for TMDB API with timeout and exception handling.
 
     Args:
         url (str): The API endpoint URL.
@@ -36,8 +36,8 @@ def default_request(url: str, params: Dict[str, str]) -> Optional[Dict]:
         return response.json()
     except requests.Timeout:
         logger.error(f"Request to {url} timed out.")
-    except requests.RequestException as e:
-        logger.error(f"API request failed: {url}, {e}")
+    except requests.RequestException as exception:
+        logger.error(f"API request failed: {url}, {exception}")
     return None
 
 
@@ -149,8 +149,10 @@ class TMDBInterface:
                 vote_average=movie_details.get("vote_average", 0.0),
                 streaming_availability=self.streaming_availability(movie_id),
             )
-        except Exception as e:
-            logger.error(f"Error creating MovieRequestModel for ID {movie_id}: {e}")
+        except Exception as exception:
+            logger.error(
+                f"Error creating MovieRequestModel for ID {movie_id}: {exception}"
+            )
             return None
 
     def search_movies(
