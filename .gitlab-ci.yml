@@ -41,6 +41,6 @@ movie-repository-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/services/ -v --cov=app/services
+    - python -m pytest tests/services/ -v --cov=app/services/auth_service.py
     - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
