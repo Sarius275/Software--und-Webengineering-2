@@ -11,6 +11,7 @@ from sqlalchemy import (
     Table,
     ForeignKey,
     func,
+    event,
 )
 from sqlalchemy.orm import relationship
 
@@ -48,7 +49,13 @@ class StreamingServices(Base):
 
 
 def build_movie_hash(
-    movie_id: int, title: str, description: str, poster_path: str, vote_average: float
+    movie_id: int,
+    title: str,
+    description: str,
+    poster_path: str,
+    vote_average: float,
+    streaming_availability: list,
+    genres: list,
 ) -> str:
     """
     methode to generate hash to the movie data
@@ -59,11 +66,13 @@ def build_movie_hash(
         description:
         poster_path:
         vote_average:
+        streaming_availability:
+        genres:
     Returns:
         str
     """
 
-    movie_data = f"{movie_id}{title}{description}{poster_path}{vote_average}"
+    movie_data = f"{movie_id}{title}{description}{poster_path}{vote_average}{streaming_availability}"
     hash_object = hashlib.sha512(movie_data.encode())
     return hash_object.hexdigest()
 
@@ -88,8 +97,19 @@ class Movie(Base):
         "StreamingServices", secondary=streaming_services, backref="movies"
     )
     last_update = Column(DateTime, nullable=False, default=func.now())
-    hash = Column(
-        String(512),
-        nullable=False,
-        default=build_movie_hash(id, title, description, poster_path, vote_average),
+    hash = Column(String(512), nullable=False)
+
+
+@event.listens_for(Movie, "before_insert")
+def generate_movie_hash(target: Movie):
+    """Generate the movie hash"""
+
+    target.hash = build_movie_hash(
+        target.id,
+        target.title,
+        target.description,
+        target.poster_path,
+        target.vote_average,
+        target.streaming_availability,
+        target.genres,
     )

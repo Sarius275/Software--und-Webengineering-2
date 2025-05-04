@@ -27,6 +27,7 @@ class Repository:
 
         Args:
             error_message: Exception message
+            exception_return_value: Exception return value
         """
 
         def decorator(func: Callable[..., T]) -> Callable[..., T | None]:

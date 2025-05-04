@@ -58,13 +58,21 @@ class UserRepository(Repository):
             user_id (uuid): uuid from the user
             session (Session): Database session injected by the decorator (not relevant)
         Returns:
-            UserResponseModel: The created user as a response model, or None if an error occurs.
+            User: The created user as a user object, or None if an error occurs.
         """
         return session.get(User, user_id)
 
     def user_with_request_model(
         self, request_model: UserRequestModel
     ) -> UserResponseModel | None:
+        """
+        Get a user by his uuid
+
+        Args:
+            request_model (UserRequestModel): the request model for the user
+        Returns:
+            UserResponseModel: The created user as a response model, or None if an error occurs.
+        """
         return UserResponseModel.convert(self.user(request_model.user_id))
 
     @Repository.with_session(

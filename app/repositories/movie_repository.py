@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+
 from sqlalchemy.orm import Session
 
 from app.models.movie import Genre, StreamingServices
@@ -7,6 +8,8 @@ from app.models.movie.requests import (
     MovieCreateRequestModel,
     MovieRequestModel,
     MovieSearchRequestModel,
+    MovieDeleteRequestModel,
+    MovieUpdateRequestModel,
 )
 from app.models.movie.requests.movie_create_request_model import (
     random_movie_from_mock_data,
@@ -81,21 +84,116 @@ class MovieRepository(Repository):
         )
 
     @Repository.with_session(
+        error_message="An error occurred when try to get the movie!"
+    )
+    def movie(self, movie_id: int, session: Session) -> Movie | None:
+        """
+        Search for a movie with the id
+
+        Args:
+            movie_id (int): The id of the movie
+            session (Session): Database session injected by the decorator (not relevant):
+
+        Returns:
+            Movie:
+        """
+        return session.get(Movie, movie_id)
+
+    @Repository.with_session(
         error_message="An error occurred when searching for the movie via the ID"
     )
     def search_movie_by_id(
-        self, request_model: MovieRequestModel, session: Session
-    ) -> MovieResponseModel:
-        pass
+        self, request_model: MovieRequestModel
+    ) -> MovieResponseModel | None:
+        """
+        Search for a movie with the id
+
+        Args:
+            request_model (MovieRequestModel): RequestModel to get information on a movie
+
+        Returns:
+            MovieResponseModel:
+        """
+        if self.is_movie_in_database(request_model.movie_id):
+            # Check last update time
+            db_movie = self.movie(request_model.movie_id)
+
+            # Check for update and maybe update the movie
+            if (db_movie.last_update - datetime.now()) > timedelta(hours=1):
+                # Check hashes
+                return None
+            return MovieResponseModel.convert(db_movie)
+
+        # Try to fetch via api
+        return None
 
     @Repository.with_session(
         error_message="An error occurred while searching for movies"
     )
     def search_movie(
         self, request_model: MovieSearchRequestModel, session: Session
-    ) -> list[MovieResponseModel]:
+    ) -> list[MovieResponseModel] | None:
+        """
+        Search for a movie with the id
+
+        Args:
+            request_model (MovieSearchRequestModel): The request model to search for a movie
+            session (Session): Database session injected by the decorator (not relevant):
+
+        Returns:
+            list[MovieResponseModel]:
+        """
+
+        search_pattern = f"%{request_model.title}%"
+        movies = (
+            session.query(Movie)
+            .filter(Movie.title.ilike(search_pattern))
+            .offset(request_model.offset)
+            .limit(request_model.limit)
+            .all()
+        )
+
+        if not movies:
+            # search via api
+            return None
+        return [MovieResponseModel.convert(movie) for movie in movies]
+
+    @Repository.with_session(
+        error_message="An error occurred when deleting the film from the database.",
+        exception_return_value=False,
+    )
+    def delete_movie(
+        self, request_model: MovieDeleteRequestModel, session: Session
+    ) -> bool:
+        """
+        Search for a movie with the id
+
+        Args:
+            request_model (MovieDeleteRequestModel): The request model to delete a user
+            session (Session): Database session injected by the decorator (not relevant):
+
+        Returns:
+            bool
+        """
+
+        movie = self.movie(request_model.movie_id)
+
+        if movie is None:
+            logger.warning(
+                f"Attention! Deletion of the movie {request_model.movie_id} failed due to a data inconsistency"
+            )
+            return False
+
+        session.delete(movie)
+        session.commit()
+        return True
+
+    def update_movie(
+        self, request_model: MovieUpdateRequestModel, session: Session
+    ) -> bool:
         pass
 
+    # Need to safe in the database to save
     def popular_movies(self):
         pass
 
@@ -104,6 +202,17 @@ class MovieRepository(Repository):
         exception_return_value=False,
     )
     def is_movie_in_database(self, movie_id: int, session: Session) -> bool:
+        """
+        Search for a movie with the id
+
+        Args:
+            movie_id (int): The id of the movie that should be checked if it exists or not
+            session (Session): Database session injected by the decorator (not relevant):
+
+        Returns:
+            bool
+        """
+
         return session.query(Movie).filter_by(id=movie_id).first() is not None
 
 
