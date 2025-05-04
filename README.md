@@ -161,4 +161,9 @@ from app.config import settings
 logger.info(f"DB_DATABASE: {settings.DB_DATABASE}")
 ```
 
-To ex
+To expand the config, just add a new variable to the `Settings` class in the `app.config` module.
+
+```python
+class Settings(BaseSettings):
+    NEW_VARIABLE: str = "new_value" # "new_value" is the default value if not set in the .env file
+```
