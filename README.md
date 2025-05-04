@@ -141,3 +141,24 @@ Traceback (most recent call last):
 
 ZeroDivisionError: division by zero
 ```
+
+## Config
+
+To use the config, just import the `settings` object from the `app.config` module.
+
+```python
+from app.config import settings
+```
+
+The config is loaded from the `.env` file and is automatically loaded so you dont need to do anything else.
+
+To use the config in a function, just do:
+
+```python
+from app.config import settings
+
+# Example usage
+logger.info(f"DB_DATABASE: {settings.DB_DATABASE}")
+```
+
+To ex
