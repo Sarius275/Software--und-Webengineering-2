@@ -20,7 +20,7 @@ Movie:
     genres:
       type: array
       items:
-        $ref: 'app/schemas/Genre'
+        $ref: './genre_schema.yaml#/Genre'
     vote_average:
       type: number
       format: float
@@ -31,11 +31,4 @@ Movie:
     streaming_availability:
       type: array
       items:
-        type: object
-        properties:
-          id:
-            type: integer
-            example: 1
-          name:
-            type: string
-            example: "Netflix"
+        $ref: './streaming_availability_schema.yaml#/Streaming_availability'
