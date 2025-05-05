@@ -1,7 +1,8 @@
 from flask import Flask
-from app.routes import home_routes
-
 from flasgger import Swagger
+import os
+
+from app.routes import home_routes
 
 
 def create_app():
@@ -12,7 +13,18 @@ def create_app():
         Flask application instance
     """
     app = Flask(__name__)
-    Swagger(app, config={"swagger_ui": True, "url_prefix": "/swagger"})
+    if os.getenv("FLASK_ENV") == "development":
+        Swagger(
+            app,
+            config={
+                "swagger_ui": True,
+                "url_prefix": "/swagger",
+                "specs_route": "/swagger.json",
+            },
+        )
+    else:
+        app.config["SWAGGER_UI_DISABLED"] = True
+
     app.register_blueprint(home_routes.bp)
     return app
 
