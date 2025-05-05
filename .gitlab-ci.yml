@@ -106,8 +106,8 @@ create-package:
 generate-docs:
   image: python:3.13-alpine
   stage: docs
-    needs:
-        - create-package
+  needs:
+    - create-package
   before_script:
     - apk add --no-cache build-base
     - pip install uv
