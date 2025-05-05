@@ -1,0 +1,18 @@
+User:
+  type: object
+  properties:
+    user_id:
+      type: string
+      format: uuid
+      example: "123e4567-e89b-12d3-a456-426614174000"
+    username:
+      type: string
+      example: "testuser"
+    email:
+      type: string
+      format: email
+      example: "test@example.com"
+    createdAt:
+      type: string
+      format: date-time
+      example: "2023-01-01T12:00:00Z"
