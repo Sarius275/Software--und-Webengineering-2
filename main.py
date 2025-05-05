@@ -27,7 +27,7 @@ class DevelopmentConfig(Config):
 
 def create_app():
     app = Flask(__name__)
-    env = os.getenv("FLASK_ENV", "production")
+    env = os.getenv("FLASK_ENV")
     app.config.from_object(
         "app.config.DevelopmentConfig" if env == "development" else "app.config.Config"
     )
