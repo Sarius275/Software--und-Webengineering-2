@@ -127,11 +127,15 @@ generate-docs:
 pages:
   image: alpine
   stage: deploy
+  needs:
+    - generate-docs
   script:
     - echo "Deploying to GitLab Pages"
   artifacts:
     paths:
       - public
+  except:
+    - main
 
 # Clean stage
 cleanup:
