@@ -108,11 +108,13 @@ generate-docs:
   stage: docs
   needs:
     - create-package
+  variables:
+    FLASK_ENV: "development"
+
   before_script:
     - apk add --no-cache build-base
     - pip install uv
     - uv pip install --system flasgger
-    - export FLASK_ENV=development
   script:
     - python generate_docs.py
     - mkdir -p public/docs
