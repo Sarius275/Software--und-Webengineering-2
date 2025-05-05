@@ -61,6 +61,18 @@ movie-repository-tests:
     - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
 
+services-tests:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+    - python -m pytest tests/services/ -v --cov=app/services
+  allow_failure: false
+
 # Build stage
 build-application:
   image: python:3.13-alpine
@@ -90,31 +102,6 @@ create-package:
       - dist/
     expire_in: 1 week
 
-# Clean stage
-cleanup:
-  image: python:3.13-alpine
-  stage: clean
-  needs:
-    - create-package
-  script:
-    - echo "Cleaning up temporary files and resources"
-    - rm -rf .venv/ dist/ app/__pycache__/
-  when: always
-
-  allow_failure: false
-
-services-tests:
-  image: python:3.13-alpine
-  stage: test
-  before_script:
-    - apk add --no-cache mariadb-connector-c-dev build-base
-    - pip install uv
-    - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements.txt
-  script:
-    - python -m pytest tests/services/ -v --cov=app/services
-  allow_failure: false
-
 generate-docs:
   image: python:3.13-alpine
   stage: docs
@@ -131,3 +118,16 @@ generate-docs:
       - public/docs
   only:
     - feat/autodocs
+
+# Clean stage
+cleanup:
+  image: python:3.13-alpine
+  stage: clean
+  needs:
+    - create-package
+  script:
+    - echo "Cleaning up temporary files and resources"
+    - rm -rf .venv/ dist/ app/__pycache__/
+  when: always
+
+  allow_failure: false
