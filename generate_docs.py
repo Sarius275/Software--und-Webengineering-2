@@ -1,7 +1,10 @@
 import json
 from app import create_app
 
+from app.routes import home_routes
+
 app = create_app()
+app.register_blueprint(home_routes.bp)
 with app.test_client() as client:
     response = client.get("/swagger.json")
     if response.status_code == 200:
