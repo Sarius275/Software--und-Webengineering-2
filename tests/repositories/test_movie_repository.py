@@ -23,16 +23,23 @@ class TestMovieRepository:
         return mock_db
 
     @pytest.fixture
-    def movie_repository(self, mock_db: MagicMock) -> MovieRepository:
+    def mock_movie_api(self) -> MagicMock:
+        return MagicMock()
+
+    @pytest.fixture
+    def movie_repository(
+        self, mock_db: MagicMock, mock_movie_api: MagicMock
+    ) -> MovieRepository:
         """
         Mock the movie repositories
 
         Args:
             mock_db: MagicMock
+            mock_movie_api: MagicMock
         Returns:
             MovieRepository
         """
-        return MovieRepository(mock_db)
+        return MovieRepository(mock_db, mock_movie_api)
 
     @pytest.fixture
     def movie_create_request(self) -> MovieCreateRequestModel:
@@ -62,12 +69,10 @@ class TestMovieRepository:
                 mock_movie_class.assert_called_once_with(
                     id=movie_create_request.movie_id,
                     title=movie_create_request.title,
-                    searches=movie_create_request.searches,
                     description=movie_create_request.description,
                     release_date=datetime.strptime(
                         movie_create_request.release_date, "%Y-%m-%d"
                     ).date(),
-                    overview=movie_create_request.description,
                     poster_path=movie_create_request.poster_path,
                     runtime=movie_create_request.runtime,
                     vote_average=movie_create_request.vote_average,

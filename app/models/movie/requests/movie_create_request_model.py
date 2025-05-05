@@ -12,10 +12,8 @@ class MovieCreateRequestModel:
         self,
         movie_id: int,
         title: str,
-        searches: int,
         description: str,
         release_date: str,
-        overview: str,
         poster_path: str,
         genres: list,
         runtime: int,
@@ -27,10 +25,8 @@ class MovieCreateRequestModel:
         self.runtime = runtime
         self.genres = genres
         self.poster_path = poster_path
-        self.overview = overview
         self.release_date = release_date
         self.description = description
-        self.searches = searches
         self.title = title
         self.movie_id = movie_id
 

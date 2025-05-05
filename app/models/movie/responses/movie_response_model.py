@@ -1,5 +1,4 @@
 from app.models.movie import Movie
-from typing import Union, Any
 
 
 class MovieResponseModel:
@@ -12,7 +11,7 @@ class MovieResponseModel:
         self.movie_id = movie_id
 
     @staticmethod
-    def convert(movie: Union[Movie, Any]) -> "MovieResponseModel":
+    def convert(movie: Movie) -> "MovieResponseModel":
         return MovieResponseModel(
             movie.id, movie.title, movie.description, movie.streaming_availability
         )

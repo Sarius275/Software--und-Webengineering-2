@@ -39,6 +39,7 @@ class Repository:
                         result = func(self, *args, **kwargs)
                         return result
                 except Exception as exception:
+                    session.rollback()
                     __default_error_message__(error_message, exception)
                     return exception_return_value
 
