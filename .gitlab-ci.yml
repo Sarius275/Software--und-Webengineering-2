@@ -81,6 +81,7 @@ build-application:
     - setup-environment
     - user-repository-tests
     - movie-repository-tests
+    - services-tests
   script:
     - python -m compileall app/
   artifacts:
