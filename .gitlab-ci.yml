@@ -112,6 +112,7 @@ generate-docs:
     FLASK_ENV: "development"
 
   before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
     - apk add --no-cache build-base
     - pip install uv
     - uv pip install --system flasgger
