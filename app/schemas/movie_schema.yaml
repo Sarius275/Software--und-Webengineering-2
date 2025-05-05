@@ -91,3 +91,21 @@ MovieCreateResponse:
       type: array
       items:
         $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+
+MovieRecommendationResponse:
+  type: object
+  properties:
+    movie_id:
+      type: integer
+      example: 1
+    title:
+      type: string
+      example: "The Dark Knight"
+    genres:
+      type: array
+      items:
+        $ref: './genre_schema.yaml#/Genre'
+    vote_average:
+      type: number
+      format: float
+      example: 9.0
