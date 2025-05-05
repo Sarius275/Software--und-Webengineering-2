@@ -1,8 +1,8 @@
-from flasgger import Swagger
-from flask import Flask
+from main import create_app
 
-app = Flask(__name__)
-Swagger(app)
+# Flask-App erstellen
+app = create_app()
 
+# Swagger-Dokumentation generieren
 with open("swagger.json", "w") as f:
     f.write(app.config["SWAGGER"]["specs"][0]["swagger"])
