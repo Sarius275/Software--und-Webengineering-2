@@ -20,14 +20,7 @@ Movie:
     genres:
       type: array
       items:
-        type: object
-        properties:
-          id:
-            type: integer
-            example: 1
-          name:
-            type: string
-            example: "Action"
+        $ref: 'app/schemas/Genre'
     vote_average:
       type: number
       format: float
