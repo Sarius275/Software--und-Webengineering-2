@@ -5,7 +5,7 @@ stages:
   - build
   - package
   - docs
-  # - deploy
+  - deploy
   - clean
 
 # Setup stage
@@ -112,16 +112,26 @@ generate-docs:
     - apk add --no-cache build-base
     - pip install uv
     - uv pip install --system flasgger
-    - export FLASK_ENV=development
   script:
     - python generate_docs.py
     - mkdir -p public/docs
     - mv swagger.json public/docs/swagger.json
+    - cp swagger-ui-template.html public/docs/index.html
   artifacts:
     paths:
       - public/docs
   only:
     - feat/autodocs
+
+# Deploy stage
+pages:
+  image: alpine
+  stage: deploy
+  script:
+    - echo "Deploying to GitLab Pages"
+  artifacts:
+    paths:
+      - public
 
 # Clean stage
 cleanup:
