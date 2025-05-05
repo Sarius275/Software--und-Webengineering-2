@@ -18,7 +18,7 @@ ruff-format:
   allow_failure: false
 
 .test-base:
-  image: python:3.13-alpine
+  image: python:3.13-slim
   stage: test
   before_script:
     - apk add --no-cache mariadb-connector-c-dev build-base
