@@ -12,18 +12,13 @@ def create_app():
         Flask application instance
     """
     app = Flask(__name__, template_folder="templates")
-
-    # Konfiguration laden (aus app/config.py)
     env = os.getenv("FLASK_ENV")
-    if env == "development":
-        app.config.from_object("app.config.DevelopmentConfig")
-    else:
-        app.config.from_object("app.config.Config")
+    app.config.from_object(
+        "app.config.DevelopmentConfig" if env == "development" else "app.config.Config"
+    )
 
-    # Flasgger/Swagger initialisieren, falls nicht deaktiviert
-    if not app.config.get("SWAGGER_UI_DISABLED", True):
+    if not app.config["SWAGGER_UI_DISABLED"]:
         Swagger(app)
 
-    # Blueprints registrieren
     app.register_blueprint(home_routes.bp)
     return app
