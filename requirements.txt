@@ -1,6 +1,6 @@
 sqlalchemy>=2.0.40
 requests>=2.32.3
-# mariadb>=1.1.11
+mariadb>=1.1.11
 uuid~=1.30
 pytest~=8.3.5
 flask>=3.1.0
