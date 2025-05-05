@@ -110,7 +110,7 @@ generate-docs:
     - pip install uv
     - uv pip install --system flasgger
   script:
-    - python -m flasgger generate -o swagger.json
+    - python generate_docs.py
     - mkdir -p public/docs
     - mv swagger.json public/docs/swagger.json
   artifacts:
