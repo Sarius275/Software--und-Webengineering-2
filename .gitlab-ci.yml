@@ -1,8 +1,27 @@
 stages:
+  - setup
   - lint
-  - format
   - test
+  - build
+  - package
+  - docs
+  # - deploy
+  - clean
 
+# Setup stage
+setup-environment:
+  image: python:3.13-alpine
+  stage: setup
+  script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system -r requirements.txt
+  artifacts:
+    paths:
+      - .venv/
+    expire_in: 1 hour
+
+# Lint stage
 ruff-lint:
   image: ghcr.io/astral-sh/ruff:0.11.5-alpine
   stage: lint
@@ -12,12 +31,13 @@ ruff-lint:
 
 ruff-format:
   image: ghcr.io/astral-sh/ruff:0.11.5-alpine
-  stage: format
+  stage: lint
   script:
     - ruff format --check .
   allow_failure: false
 
-repository-tests:
+# Test stage
+user-repository-tests:
   image: python:3.13-alpine
   stage: test
   before_script:
@@ -26,7 +46,61 @@ repository-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/repositories/ -v --cov=app/repositories
+    - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
+  allow_failure: false
+
+movie-repository-tests:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+    - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
+  allow_failure: false
+
+# Build stage
+build-application:
+  image: python:3.13-alpine
+  stage: build
+  needs:
+    - setup-environment
+    - user-repository-tests
+    - movie-repository-tests
+  script:
+    - python -m compileall app/
+  artifacts:
+    paths:
+      - app/__pycache__/
+    expire_in: 1 day
+
+# Package stage
+create-package:
+  image: python:3.13-alpine
+  stage: package
+  needs:
+    - build-application
+  script:
+    - pip install build
+    - python -m build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
+# Clean stage
+cleanup:
+  image: python:3.13-alpine
+  stage: clean
+  needs:
+    - create-package
+  script:
+    - echo "Cleaning up temporary files and resources"
+    - rm -rf .venv/ dist/ app/__pycache__/
+  when: always
+
   allow_failure: false
 
 services-tests:
@@ -40,3 +114,20 @@ services-tests:
   script:
     - python -m pytest tests/services/ -v --cov=app/services
   allow_failure: false
+
+generate-docs:
+  image: python:3.13-alpine
+  stage: docs
+  before_script:
+    - apk add --no-cache build-base
+    - pip install uv
+    - uv pip install --system flasgger
+  script:
+    - python -m flasgger generate -o swagger.json
+    - mkdir -p public/docs
+    - mv swagger.json public/docs/swagger.json
+  artifacts:
+    paths:
+      - public/docs
+  only:
+    - feat/autodocs
