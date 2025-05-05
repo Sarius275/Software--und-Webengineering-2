@@ -110,7 +110,6 @@ generate-docs:
     - create-package
   variables:
     FLASK_ENV: "development"
-
   before_script:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - apk add --no-cache build-base
@@ -119,8 +118,6 @@ generate-docs:
     - uv pip install --system -r requirements.txt
   script:
     - python generate_docs.py
-    - mkdir -p public/docs
-    - mv swagger.json public/docs/swagger.json
     - |
       cat > public/docs/index.html <<EOF
       <!DOCTYPE html>
