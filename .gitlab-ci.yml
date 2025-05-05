@@ -106,6 +106,8 @@ create-package:
 generate-docs:
   image: python:3.13-alpine
   stage: docs
+    needs:
+        - create-package
   before_script:
     - apk add --no-cache build-base
     - pip install uv
@@ -126,7 +128,7 @@ cleanup:
   image: python:3.13-alpine
   stage: clean
   needs:
-    - create-package
+    - generate-docs
   script:
     - echo "Cleaning up temporary files and resources"
     - rm -rf .venv/ dist/ app/__pycache__/
