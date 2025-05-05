@@ -3,7 +3,7 @@ import os
 from app import create_app
 from loguru import logger
 
-OUTPUT_DIR = "public/docs"
+OUTPUT_DIR = "public/"
 OUTPUT_FILE = "swagger.json"
 
 app = create_app()

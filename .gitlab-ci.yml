@@ -119,7 +119,7 @@ generate-docs:
   script:
     - python generate_docs.py
     - |
-      cat > public/docs/index.html <<EOF
+      cat > public/index.html <<EOF
       <!DOCTYPE html>
       <html lang="en">
         <head>
@@ -144,9 +144,9 @@ generate-docs:
 
   artifacts:
     paths:
-      - public/docs
-  only:
-    - feat/autodocs
+      - public
+  except:
+    - main
 
 # Deploy stage
 pages:
