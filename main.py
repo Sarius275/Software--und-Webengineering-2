@@ -5,17 +5,8 @@ import os
 from app.routes import home_routes
 
 
-def create_app():
-    """
-    Create and configure an instance of the Flask application.
-
-    Returns:
-        Flask application instance
-    """
-    app = Flask(__name__)
-
-    # Set SWAGGER configuration
-    app.config["SWAGGER"] = {
+class Config:
+    SWAGGER = {
         "title": "Movie Matcher API",
         "uiversion": 3,
         "specs": [
@@ -27,14 +18,23 @@ def create_app():
             }
         ],
     }
+    SWAGGER_UI_DISABLED = True
 
-    # Initialize Swagger based on environment
-    if os.getenv("FLASK_ENV") == "development":
+
+class DevelopmentConfig(Config):
+    SWAGGER_UI_DISABLED = False
+
+
+def create_app():
+    app = Flask(__name__)
+    env = os.getenv("FLASK_ENV", "production")
+    app.config.from_object(
+        "app.config.DevelopmentConfig" if env == "development" else "app.config.Config"
+    )
+
+    if not app.config["SWAGGER_UI_DISABLED"]:
         Swagger(app)
-    else:
-        app.config["SWAGGER_UI_DISABLED"] = True
 
-    # Register blueprints
     app.register_blueprint(home_routes.bp)
     return app
 
