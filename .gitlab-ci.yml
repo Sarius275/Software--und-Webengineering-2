@@ -27,7 +27,7 @@ user-repository-tests:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements-db.txt
+    - uv pip install --system -r requirements.txt
   script:
     - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
   allow_failure: false
@@ -39,7 +39,7 @@ movie-repository-tests:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements-db.txt
+    - uv pip install --system -r requirements.txt
   script:
     - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
@@ -48,6 +48,7 @@ auth-services-tests:
   image: python:3.13-alpine
   stage: test
   before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
@@ -59,6 +60,7 @@ config-tests:
   image: python:3.13-alpine
   stage: test
   before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
