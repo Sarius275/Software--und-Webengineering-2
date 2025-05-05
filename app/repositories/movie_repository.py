@@ -9,7 +9,7 @@ from app.models.movie.responses import MovieResponseModel
 from app.models.movie.responses.movie_recommendation_response_model import (
     MovieRecommendationResponseModel,
 )
-from app.repository import DatabaseConnector
+from app.repositories import DatabaseConnector
 
 from loguru import logger
 

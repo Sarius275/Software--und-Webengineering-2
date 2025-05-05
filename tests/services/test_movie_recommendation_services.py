@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 from app.models.movie.responses.movie_recommendation_response_model import (
     MovieRecommendationResponseModel,
 )
-from app.repository.movie_repository import MovieRepository
+from app.repositories.movie_repository import MovieRepository
 from app.services.movie_recommendation_services import MovieRecommendationService
 
 
@@ -23,7 +23,7 @@ class TestMovieRecommendationService:
         self, mock_repository: MagicMock
     ) -> MovieRecommendationService:
         """
-        Initializes the MovieRecommendationService with a mocked repository.
+        Initializes the MovieRecommendationService with a mocked repositories.
 
         Args:
             mock_repository: Mocked MovieRepository instance.

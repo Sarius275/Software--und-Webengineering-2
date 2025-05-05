@@ -1,7 +1,7 @@
 from app.models.movie.responses.movie_recommendation_response_model import (
     MovieRecommendationResponseModel,
 )
-from app.repository.movie_repository import MovieRepository
+from app.repositories.movie_repository import MovieRepository
 from loguru import logger
 
 
@@ -16,7 +16,7 @@ class MovieRecommendationService:
 
     def _initialize(self, movie_repository: MovieRepository):
         """
-        Initializes the recommendation service with the provided repository.
+        Initializes the recommendation service with the provided repositories.
         """
         try:
             self.movie_repository = movie_repository

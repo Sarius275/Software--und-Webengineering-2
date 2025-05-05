@@ -5,8 +5,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.user.requests import UserCreateRequestModel
 from app.models.user.responses.user_response_model import UserResponseModel
-from app.repository.database_connector import DatabaseConnector
-from app.repository.user_repository import UserRepository, User
+from app.repositories.database_connector import DatabaseConnector
+from app.repositories.user_repository import UserRepository, User
 
 import pytest
 
@@ -22,7 +22,7 @@ class TestUserRepository:
     @pytest.fixture
     def user_repository(self, mock_db: MagicMock) -> UserRepository:
         """
-        Mock the user repository
+        Mock the user repositories
 
         Args:
             mock_db: MagicMock
@@ -50,10 +50,10 @@ class TestUserRepository:
         mock_user.user_id = test_uuid
         mock_user.username = "testuser"
 
-        with patch("app.repository.user_repository.Session") as mock_session_class:
+        with patch("app.repositories.user_repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch("app.repository.user_repository.User") as mock_user_class:
+            with patch("app.repositories.user_repository.User") as mock_user_class:
                 mock_user_class.return_value = mock_user
 
                 result = user_repository.create_user(user_create_request)
@@ -76,16 +76,18 @@ class TestUserRepository:
         user_create_request: UserCreateRequestModel,
     ):
         """Test if the exception in the user creates function works"""
-        with patch("app.repository.user_repository.Session") as mock_session_class:
+        with patch("app.repositories.user_repository.Session") as mock_session_class:
             mock_session = MagicMock()
             mock_session_class.return_value.__enter__.return_value = mock_session
             mock_session.commit.side_effect = SQLAlchemyError("Test exception")
 
-            with patch("app.repository.user_repository.User") as mock_user_class:
+            with patch("app.repositories.user_repository.User") as mock_user_class:
                 mock_user = MagicMock(spec=User)
                 mock_user_class.return_value = mock_user
 
-                with patch("app.repository.user_repository.logger.error") as mock_print:
+                with patch(
+                    "app.repositories.user_repository.logger.error"
+                ) as mock_print:
                     result = user_repository.create_user(user_create_request)
 
                     mock_session.add.assert_called_once_with(mock_user)

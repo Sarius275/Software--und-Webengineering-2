@@ -14,7 +14,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 
-from app.repository import Base
+from app.repositories import Base
 
 movie_genre = Table(
     "movie_genre",
