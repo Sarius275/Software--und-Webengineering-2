@@ -12,7 +12,7 @@ def create_app():
         Flask application instance
     """
     app = Flask(__name__)
-    Swagger(app, config={"swagger_ui": True, "url_prefix": "/apidocs"})
+    Swagger(app, config={"swagger_ui": True, "url_prefix": "/swagger"})
     app.register_blueprint(home_routes.bp)
     return app
 
