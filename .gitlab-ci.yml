@@ -30,7 +30,6 @@ ruff-format:
     - uv pip install --system -e .
   allow_failure: false
 
-
 user-repository-tests:
   extends: .test-base
   script:
