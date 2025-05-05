@@ -121,7 +121,30 @@ generate-docs:
     - python generate_docs.py
     - mkdir -p public/docs
     - mv swagger.json public/docs/swagger.json
-    - cp swagger-ui-template.html public/docs/index.html
+    - |
+      cat > public/docs/index.html <<EOF
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <title>MovieMatcher API Docs</title>
+          <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist/swagger-ui.css" />
+        </head>
+        <body>
+          <div id="swagger-ui"></div>
+          <script src="https://unpkg.com/swagger-ui-dist/swagger-ui-bundle.js"></script>
+          <script>
+            window.onload = () => {
+              SwaggerUIBundle({
+                url: "swagger.json",
+                dom_id: "#swagger-ui",
+              });
+            };
+          </script>
+        </body>
+      </html>
+      EOF
+
   artifacts:
     paths:
       - public/docs
