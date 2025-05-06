@@ -29,7 +29,7 @@ if __name__ == "__main__":
         )
     )
 
-    # print(random_movie_from_mock_data())
+    # logger.info(random_movie_from_mock_data())
     # request_model = request_model_from_random_json()
 
     movie_repository = MovieRepository(database=connector, movie_api=tmdb_interface)
@@ -40,10 +40,10 @@ if __name__ == "__main__":
             search_type=SearchType.TITLE, value="Fuck ju"
         )
     ):
-        print(movie.title)
+        logger.info(movie.title)
 
-    # print(request_model.title)
-    # print(request_model.streaming_availability)
+    # logger.info(request_model.title)
+    # logger.info(request_model.streaming_availability)
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
