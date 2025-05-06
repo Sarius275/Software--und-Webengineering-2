@@ -135,9 +135,7 @@ class TMDBInterface:
             return MovieCreateRequestModel(
                 movie_id=movie_details.get("id"),
                 title=movie_details.get("title"),
-                description=movie_details.get(
-                    "description", "No description available"
-                ),
+                description=movie_details.get("overview", "No description available"),
                 release_date=movie_details.get("release_date", "0000-00-00"),
                 runtime=movie_details.get("runtime", 0),
                 poster_path=movie_details.get("poster_path", ""),

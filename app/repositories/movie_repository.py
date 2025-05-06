@@ -66,9 +66,7 @@ class MovieRepository(Repository):
         )
 
         session.add(movie)
-
         self._populate_movie_relations(movie, request_model, session)
-
         session.commit()
 
         return MovieResponseModel(
@@ -137,61 +135,52 @@ class MovieRepository(Repository):
         """
 
         search_pattern = f"%{request_model.value}%"
-        movies: list[Movie] = []
+
+        base_query = session.query(Movie)
 
         if request_model.search_type == SearchType.TITLE:
-            # Eager loading
-            movies = (
-                session.query(Movie)
-                .filter(Movie.title.ilike(search_pattern))
-                .options(
-                    joinedload(Movie.streaming_availability), joinedload(Movie.genres)
-                )
-                .offset(request_model.offset)
-                .limit(request_model.limit)
-                .all()
-            )
+            query = base_query.filter(Movie.title.ilike(search_pattern))
         elif request_model.search_type == SearchType.GENRE:
-            # Eager loading
-            movies = (
-                session.query(Movie)
-                .join(Movie.genres)
-                .filter(Genre.name.ilike(search_pattern))
-                .options(
-                    joinedload(Movie.streaming_availability), joinedload(Movie.genres)
-                )
-                .offset(request_model.offset)
-                .limit(request_model.limit)
-                .all()
+            query = base_query.join(Movie.genres).filter(
+                Genre.name.ilike(search_pattern)
             )
 
-        movies_as_response_model = []
+        movies: list[Movie] = (
+            query.options(
+                joinedload(Movie.streaming_availability), joinedload(Movie.genres)
+            )
+            .offset(request_model.offset)
+            .limit(request_model.limit)
+            .all()
+        )
+
+        movies_as_response_models = []
         for movie in movies:
-            movies_as_response_model.append(MovieResponseModel.convert(movie))
+            movies_as_response_models.append(MovieResponseModel.convert(movie))
 
         if (
-            not movies_as_response_model
-            or len(movies_as_response_model) + 1 != request_model.limit
+            not movies_as_response_models
+            or len(movies_as_response_models) + 1 != request_model.limit
         ):
             movies_from_api = self.movie_api.search_movies(
                 search_type=request_model.search_type, value=request_model.value
             )
             if not movies_from_api:
-                return movies_as_response_model
+                return movies_as_response_models
 
             movie_ids = {movie.id for movie in movies}
             for movie_from_api in movies_from_api:
-                if len(movies_as_response_model) >= request_model.limit:
+                if len(movies_as_response_models) >= request_model.limit:
                     break
 
                 if movie_from_api.movie_id not in movie_ids:
                     if not self.is_movie_in_database(movie_id=movie_from_api.movie_id):
-                        movies_as_response_model.append(
+                        movies_as_response_models.append(
                             self.create_movie(request_model=movie_from_api)
                         )
                         continue
 
-                    movies_as_response_model.append(
+                    movies_as_response_models.append(
                         self.search_movie_by_id(
                             request_model=MovieRequestModel(
                                 movie_id=movie_from_api.movie_id
@@ -200,10 +189,10 @@ class MovieRepository(Repository):
                     )
                     movie_ids.add(movie_from_api.movie_id)
 
-        for movie in movies_as_response_model:
+        for movie in movies_as_response_models:
             self.check_and_update(movie.movie_id)
 
-        return movies_as_response_model
+        return movies_as_response_models
 
     @Repository.with_session(
         error_message="An error occurred when deleting the film from the database.",
@@ -303,25 +292,29 @@ class MovieRepository(Repository):
             )
             return False
 
+        try:
+            release_date = (
+                datetime.strptime(request_model.release_date, "%Y-%m-%d").date()
+                if request_model.release_date
+                else datetime.now().date()
+            )
+        except ValueError:
+            release_date = datetime.now().date()
+
         movie.title = request_model.title
         movie.description = request_model.description
         movie.poster_path = request_model.poster_path
         movie.runtime = request_model.runtime
         movie.vote_average = request_model.vote_average
         movie.last_update = datetime.now()
-        movie.release_date = datetime.strptime(
-            request_model.release_date, "%Y-%m-%d"
-        ).date()
-
-        movie.genres.clear()
-        movie.streaming_availability.clear()
-
+        movie.release_date = release_date
         self._populate_movie_relations(movie, request_model, session)
 
         session.commit()
         return True
 
-    # Need to safe in the database to save
+    # Need to save popular movies in the table
+    # But needs the implementation from the TMDBInterface
     def popular_movies(self):
         pass
 
@@ -355,8 +348,13 @@ class MovieRepository(Repository):
             request_model: The request model with the data (must have genres and streaming_availability attributes)
             session (Session): The database session
         """
+
         if movie not in session:
             session.add(movie)
+
+        movie.genres.clear()
+        movie.streaming_availability.clear()
+        session.flush()
 
         for genre_data in request_model.genres:
             genre = session.query(Genre).filter_by(name=genre_data).first()
@@ -365,18 +363,19 @@ class MovieRepository(Repository):
             movie.genres.append(genre)
 
         for streaming_service in request_model.streaming_availability:
-            if isinstance(streaming_service, dict):
-                service_name = streaming_service.get("provider_name")
-                if not service_name:
-                    continue
-            else:
-                service_name = streaming_service
+            service_name = (
+                streaming_service.get("provider_name")
+                if isinstance(streaming_service, dict)
+                else streaming_service
+            )
             service = (
                 session.query(StreamingServices).filter_by(name=service_name).first()
             )
             if not service:
                 service = StreamingServices(name=service_name)
             movie.streaming_availability.append(service)
+
+        session.flush()
 
 
 # Not ready for productive use, only for testing (remove later)!

@@ -12,6 +12,7 @@ from sqlalchemy import (
     ForeignKey,
     func,
     event,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -22,6 +23,7 @@ movie_genre = Table(
     Base.metadata,
     Column("movie_id", Integer, ForeignKey("movies.id")),
     Column("genre_id", Integer, ForeignKey("genres.id")),
+    UniqueConstraint("movie_id", "genre_id", name="unique_genre_movie"),
 )
 
 streaming_services = Table(
@@ -29,6 +31,7 @@ streaming_services = Table(
     Base.metadata,
     Column("movie_id", Integer, ForeignKey("movies.id")),
     Column("streaming_service_id", Integer, ForeignKey("streaming_services.id")),
+    UniqueConstraint("movie_id", "streaming_service_id", name="unique_movie_streaming"),
 )
 
 
