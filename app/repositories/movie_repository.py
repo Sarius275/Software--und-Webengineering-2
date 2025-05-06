@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.movie import Genre, StreamingServices
-from app.models.movie.movie import Movie, build_movie_hash, streaming_services
+from app.models.movie.movie import Movie, build_movie_hash
 from app.models.movie.requests import (
     MovieCreateRequestModel,
     MovieRequestModel,
@@ -67,27 +67,7 @@ class MovieRepository(Repository):
 
         session.add(movie)
 
-        for genre_data in request_model.genres:
-            genre = session.query(Genre).filter_by(name=genre_data).first()
-            if not genre:
-                genre = Genre(name=genre_data)
-            movie.genres.append(genre)
-
-        for streaming_service in request_model.streaming_availability:
-            # Prüfen, ob streaming_service ein Dictionary ist
-            if isinstance(streaming_service, dict):
-                service_name = streaming_service.get("provider_name")
-                if not service_name:
-                    continue  # Überspringe Einträge ohne Namen
-            else:
-                service_name = streaming_service  # Falls es bereits ein String ist
-
-            service = (
-                session.query(StreamingServices).filter_by(name=service_name).first()
-            )
-            if not service:
-                service = StreamingServices(name=service_name)
-            movie.streaming_availability.append(service)
+        self._populate_movie_relations(movie, request_model, session)
 
         session.commit()
 
@@ -160,7 +140,7 @@ class MovieRepository(Repository):
         movies: list[Movie] = []
 
         if request_model.search_type == SearchType.TITLE:
-            # Eager Laden von streaming_availability und genres
+            # Eager loading
             movies = (
                 session.query(Movie)
                 .filter(Movie.title.ilike(search_pattern))
@@ -172,7 +152,7 @@ class MovieRepository(Repository):
                 .all()
             )
         elif request_model.search_type == SearchType.GENRE:
-            # Eager Laden von streaming_availability und genres
+            # Eager loading
             movies = (
                 session.query(Movie)
                 .join(Movie.genres)
@@ -185,10 +165,8 @@ class MovieRepository(Repository):
                 .all()
             )
 
-        # Konvertiere zu Response-Modellen innerhalb der Session
         movies_as_response_model = []
         for movie in movies:
-            # Löse das lazy loading innerhalb der aktiven Session auf
             movies_as_response_model.append(MovieResponseModel.convert(movie))
 
         if (
@@ -270,7 +248,7 @@ class MovieRepository(Repository):
 
         if self.is_movie_in_database(movie_id):
             db_movie = self.movie(movie_id)
-            if (db_movie.last_update - datetime.now()) > timedelta(hours=6):
+            if (datetime.now() - db_movie.last_update) > timedelta(hours=6):
                 movie_from_api = self.movie_api.movie_by_id(movie_id=movie_id)
 
                 if movie_from_api is None:
@@ -318,7 +296,7 @@ class MovieRepository(Repository):
             bool:
         """
 
-        movie = session.get(Movie, request_model.movie_id)
+        movie = self.movie(movie_id=request_model.movie_id)
         if not movie:
             logger.warning(
                 f"The film with the ID {request_model.movie_id} could not be found when trying to update this film"
@@ -336,23 +314,9 @@ class MovieRepository(Repository):
         ).date()
 
         movie.genres.clear()
-        streaming_services.clear()
+        movie.streaming_availability.clear()
 
-        for genre_data in request_model.genres:
-            genre = session.query(Genre).filter_by(name=genre_data).first()
-            if not genre:
-                genre = Genre(name=genre_data)
-            movie.genres.append(genre)
-
-        for streaming_service in request_model.streaming_availability:
-            service = (
-                session.query(StreamingServices)
-                .filter_by(name=streaming_service)
-                .first()
-            )
-            if not service:
-                service = StreamingServices(name=streaming_service)
-            movie.streaming_availability.append(service)
+        self._populate_movie_relations(movie, request_model, session)
 
         session.commit()
         return True
@@ -379,8 +343,43 @@ class MovieRepository(Repository):
 
         return session.query(Movie).filter_by(id=movie_id).first() is not None
 
+    @classmethod
+    def _populate_movie_relations(
+        cls, movie: Movie, request_model, session: Session
+    ) -> None:
+        """
+        Adds genres and streaming services to a film.
 
-# Not ready for productive use, only for testing (remBeim suchen nach Filmen ist ein Fehler aufgetretenove later)!
+        Args:
+            movie (Movie): The film object to which the relationships are to be added
+            request_model: The request model with the data (must have genres and streaming_availability attributes)
+            session (Session): The database session
+        """
+        if movie not in session:
+            session.add(movie)
+
+        for genre_data in request_model.genres:
+            genre = session.query(Genre).filter_by(name=genre_data).first()
+            if not genre:
+                genre = Genre(name=genre_data)
+            movie.genres.append(genre)
+
+        for streaming_service in request_model.streaming_availability:
+            if isinstance(streaming_service, dict):
+                service_name = streaming_service.get("provider_name")
+                if not service_name:
+                    continue
+            else:
+                service_name = streaming_service
+            service = (
+                session.query(StreamingServices).filter_by(name=service_name).first()
+            )
+            if not service:
+                service = StreamingServices(name=service_name)
+            movie.streaming_availability.append(service)
+
+
+# Not ready for productive use, only for testing (remove later)!
 def request_model_from_random_json() -> MovieCreateRequestModel | None:
     movie_data = random_movie_from_mock_data()
     if not movie_data:

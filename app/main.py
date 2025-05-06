@@ -6,7 +6,6 @@ from app.models.user.requests import UserCreateRequestModel
 from app.repositories import DatabaseConnector
 from app.repositories.database_connection import default_connection
 from app.repositories.movie_repository import (
-    request_model_from_random_json,
     MovieRepository,
 )
 from app.repositories.user_repository import UserRepository
@@ -31,14 +30,14 @@ if __name__ == "__main__":
     )
 
     # print(random_movie_from_mock_data())
-    request_model = request_model_from_random_json()
+    # request_model = request_model_from_random_json()
 
     movie_repository = MovieRepository(database=connector, movie_api=tmdb_interface)
-    movie_repository.create_movie(request_model=request_model)
+    # movie_repository.create_movie(request_model=request_model)
 
     for movie in movie_repository.search_movies(
         request_model=MovieSearchRequestModel(
-            search_type=SearchType.TITLE, value="rudi"
+            search_type=SearchType.TITLE, value="Fuck ju"
         )
     ):
         print(movie.title)

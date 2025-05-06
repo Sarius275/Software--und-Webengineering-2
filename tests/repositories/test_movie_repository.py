@@ -78,7 +78,7 @@ class TestMovieRepository:
                     vote_average=movie_create_request.vote_average,
                 )
 
-                mock_session.add.assert_called_once_with(mock_movie)
+                mock_session.add.assert_called_with(mock_movie)
                 mock_session.commit.assert_called_once()
 
                 assert isinstance(result, MovieResponseModel)
@@ -107,6 +107,6 @@ class TestMovieRepository:
                 ) as mock_error_log:
                     result = movie_repository.create_movie(movie_create_request)
 
-                    mock_session.add.assert_called_once_with(mock_movie)
+                    mock_session.add.assert_called_with(mock_movie)
                     mock_error_log.assert_called_once()
                     assert result is None
