@@ -54,9 +54,9 @@ Der Sprint war produktiv obwohl ich unser Arbeitstempo als etwas langsam betitel
 ### Reflection Team Member: Erik
 
 In diesem Sprint habe ich mich weiter um die Figma Prototypen gekümmert, welche bereits einigermaßen fertig sind,
-darunter fallen die Homepage, Group Page, Login/ Signup Page, Recommendation Page und die Explore Page. 
+darunter fallen die Homepage, Group Page, Login/ Signup Page, Recommendation Page und die Explore Page.
 Des weiteren habe ich angefanen die Figma Prototypen responsive zu machen.
-Auch habe ich mich mit der globalen logging implementierung beschäftigt, die implementierung in die verschiedenen Module, 
+Auch habe ich mich mit der globalen logging implementierung beschäftigt, die implementierung in die verschiedenen Module,
 speichern der logs in einer Datei, sowie das rotieren der logs. Das funktioniert bereits sehr gut und durch die Verwendung
 von loguru, ist die Ausgabe übersichtlicher also mit der normalen logging library, so können auch backtrace (entire stack trace)
 ausgegeben werden, wodurch das Debugging vereinfacht wird. Ich musste mich bei loguru etwas länger einlesen und einarbeiten,
@@ -70,8 +70,9 @@ nicht produktiv und muss ein wenig mehr Zeit in den kommenden Wochen investieren
 jeder sein eigenes Ding macht, unter anderem, da man seine Issues alleine ausformuliert und bearbeitet hat.
 
 ### Reflection Team Member: Fabian
+
 In dieser Woche des Sprints habe ich mich mit dem JWT und dessen Implementierung auseinandergesetzt.
-Ich habe mir angeschaut, was ein JWT ist und Tutorials geschaut wie wir diese implementieren können. 
+Ich habe mir angeschaut, was ein JWT ist und Tutorials geschaut wie wir diese implementieren können.
 Hab mich also erstmal eingearbeitet.
 Marvin hat mir geholfen uvx und ruff zum Laufen zu bekommen. Das fand ich sehr nett, dass er sich die Zeit genommen hat mir  
 das zu zeigen.
@@ -83,10 +84,11 @@ was totla in Ordnung ist, ich mir nur Sorgen mache, dass ich abgehängt werde un
 # Report for 01.05.2025
 
 ### Reflection Team Member: Fabian
-In dieser Woche habe ich mehr Code geschrieben und das JWT implementiert. Wir haben uns als Team 
-zusammen gesetzt und darüber gesprochen was nicht läuft, was wir für Ziele haben und was vielleicht unser gemeinsames 
-Ziel sein könnte. Das hat mich sehr positiv überrascht und ich hab mich gefreut. Erik hat mir gezeigt, 
-wie JWT noch implementiert werden kann, dass es einfacherere Methoden gibt. Wir haben zusammen in 
+
+In dieser Woche habe ich mehr Code geschrieben und das JWT implementiert. Wir haben uns als Team
+zusammen gesetzt und darüber gesprochen was nicht läuft, was wir für Ziele haben und was vielleicht unser gemeinsames
+Ziel sein könnte. Das hat mich sehr positiv überrascht und ich hab mich gefreut. Erik hat mir gezeigt,
+wie JWT noch implementiert werden kann, dass es einfacherere Methoden gibt. Wir haben zusammen in
 figma-hmtl Übersetzung reingeschaut und er hat mir geszeigt, was er schon gemacht hat. Das fande ich sehr hilfreich.
 Die Woche verlief viel positiver als erwartet, auch wenn ich mit meinen Stunden noch hinterher hänge.
 
@@ -106,3 +108,17 @@ Motivation wiederfinden können, obwohl ich nichtmal wusste, dass sie weg war. A
 unseren Issues und lassen uns nicht ablenken, aber ich hätte wahrscheinlich akribischer nachfragen müssen, ob alles gut läuft. Meine
 Kommunikation war nicht vorhanden, es wurde auch generell wenig kommuniziert. Im Gespräch hatten wir das auch angesprochen und
 ich gehe optimistisch in die nächste Woche.
+
+### Reflection Team Member: Erik
+
+In diesem SPrint habe ich mich mit der Fertigstellung der Figma Prototypen beschäftigt und diese Responsive gemacht. Ich habe mich des weitern mit der Implementierung eine globalen config für die app beschäftigt, die dotenv wrappt. Ich habe mich des weitern mit der fertigstellung der Pipeline beschäftigt, also implementierung von Packaging, Build und Cleanup. UNd habe schon mit dem transfer von Figma Prototypen zu HTML angefangen. Ich habe also eniges endlich fertig machen können und bin sehr zufrieden damit. Die Gruppenarbeit lief auch sehr gut, wir haben uns wieder zusammengefunden und haben darüber gesprochen, was wir alles gemacht haben und was wir noch machen wollen.
+
+# Report for 08.05.2025
+
+### Reflection Team Member: Marvin
+
+In diesem Sprint, habe ich mich weiter mit dem MovieRepository beschäftigt. Dabei sind mir paar Fehler in meiner Movie Tabelle aufgefallen. Ansich funktioniert die Arbeit seit unserem letzten Gespräch besser, was mich positiv stimmt. Mit dem TMDBInterface von Simon konnte ich jetzt die meisten MovieRepository logiken umsetzen, worüber ich sehr froh bin.
+
+### Reflection Team Member: Erik
+
+In diesem Sprint habe wir (+Fabian) HTML Seiten, welche wir im letzten Sprint schon angefangen haben, um einiges ergänzt und responsive gemacht, sodass diese auch auf kleinen Bildschirmen gut lesbar sind. Auch habe ich die diese HTML Seiten in SSR kompatible Templates umgewandelt und wiederverwendbare Komponenten erstellt. Was am längsten gedauert hat, war die verknüpfung mit JWT, so werden jetzt access und refresh tokens generiert, welche automatisch aktualisiert werden. Hier musste ich besonders viel recherchieren, damit alles zusammen passt und Seiten dementsprechend gerendert werden. Ich habe sehr viel mit Fabian zusammengearbeitet, da er sich mit mir auch um die HTML Seiten kümmert, was sehr gut funktionierte. Zwar fehlt noch die Schnittstelle zur Datenbank via UserRepository (Password Hashing), aber die Implementierung ist schon vorhanden via beispiel username etc.. Mit der Arbeit nach dem letzten Gespräch schließe ich mich Marvin an, die Stimmung ist sehr gut und die Kommunikation läuft auch.
