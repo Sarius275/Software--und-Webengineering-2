@@ -115,6 +115,13 @@ In diesem SPrint habe ich mich mit der Fertigstellung der Figma Prototypen besch
 
 # Report for 08.05.2025
 
+### Reflection Team Member: Fabian
+Diese Woche habe ich einige Html seiten erstellt auf der Vorlage von Eriks Home seite 
+-> Ich habe eine Account-Page, eine Recommendations und eine Explore seite erstellt. Und diese auch alle resposive gestaltet.
+Ich hab mit Erik zusammen den JWT weiter implementiert: Nun läuft ein dummy-login in, dabei wird dem User ein JWT 
+übergeben und dieser in einem cookie gespeichert wird. Es hat richtig Spaß gemacht mit Erik zusammen zu arbeiten und dabei viel zu lernen
+
+
 ### Reflection Team Member: Marvin
 
 In diesem Sprint, habe ich mich weiter mit dem MovieRepository beschäftigt. Dabei sind mir paar Fehler in meiner Movie Tabelle aufgefallen. Ansich funktioniert die Arbeit seit unserem letzten Gespräch besser, was mich positiv stimmt. Mit dem TMDBInterface von Simon konnte ich jetzt die meisten MovieRepository logiken umsetzen, worüber ich sehr froh bin.
