@@ -120,6 +120,8 @@ Diese Woche habe ich einige Html seiten erstellt auf der Vorlage von Eriks Home 
 -> Ich habe eine Account-Page, eine Recommendations und eine Explore seite erstellt. Und diese auch alle resposive gestaltet.
 Ich hab mit Erik zusammen den JWT weiter implementiert: Nun läuft ein dummy-login in, dabei wird dem User ein JWT 
 übergeben und dieser in einem cookie gespeichert wird. Es hat richtig Spaß gemacht mit Erik zusammen zu arbeiten und dabei viel zu lernen
+Nach wie vor arbeiten Marvin und Erik auf einem super hohen Niveau, es fällt mir manchmal schwer den beidne zu folgen. 
+Ich habe Erik manchmal abgebremst um mitzukommen. Er ist dabei aber sehr geduldig und erklärt seine Schritte sehr gut.
 
 
 ### Reflection Team Member: Marvin
