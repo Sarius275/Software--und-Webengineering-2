@@ -131,3 +131,12 @@ In diesem Sprint, habe ich mich weiter mit dem MovieRepository beschäftigt. Dab
 ### Reflection Team Member: Erik
 
 In diesem Sprint habe wir (+Fabian) HTML Seiten, welche wir im letzten Sprint schon angefangen haben, um einiges ergänzt und responsive gemacht, sodass diese auch auf kleinen Bildschirmen gut lesbar sind. Auch habe ich die diese HTML Seiten in SSR kompatible Templates umgewandelt und wiederverwendbare Komponenten erstellt. Was am längsten gedauert hat, war die verknüpfung mit JWT, so werden jetzt access und refresh tokens generiert, welche automatisch aktualisiert werden. Hier musste ich besonders viel recherchieren, damit alles zusammen passt und Seiten dementsprechend gerendert werden. Ich habe sehr viel mit Fabian zusammengearbeitet, da er sich mit mir auch um die HTML Seiten kümmert, was sehr gut funktionierte. Zwar fehlt noch die Schnittstelle zur Datenbank via UserRepository (Password Hashing), aber die Implementierung ist schon vorhanden via beispiel username etc.. Mit der Arbeit nach dem letzten Gespräch schließe ich mich Marvin an, die Stimmung ist sehr gut und die Kommunikation läuft auch.
+
+### Reflection Team Member: Simon
+
+Diese Woche habe ich den User-Recommendation-Algorithmus und die Autodocs implementiert. Zudem habe ich das TMDBInterface angepasst,
+sodass es die Models für die Datenbank direkt benutzt und kein Umweg übers JSON-Format stattfindet. Nach dem mergen des Algorithmus
+ist uns aufgefallen, dass unser Projekt zerschossen wurde, somit haben wir den merge reversed und ich muss nächste Woche das fixen.
+Die Absprache innerhalb der Gruppe hat wie erwartet nach dem letzten Meating am Donnerstag sehr stark verbessert. Ich bin sehr
+zufrieden mit unserem Stand der Dinge, dass wir die Zettel im großen und ganzen ohne Wissen vorarbeiten hilft uns sehr, uns auf das
+Projekt zu konzentrieren. Ich hab Bock weiter so durchzuziehen, vor allem da wir uns mittlerweile als Team fest eingespielt haben.
