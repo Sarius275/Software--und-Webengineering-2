@@ -1,4 +1,4 @@
-from app.services import SearchType
+from app.utils.enums import SearchType
 
 
 class MovieSearchRequestModel:

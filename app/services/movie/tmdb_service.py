@@ -1,20 +1,15 @@
 import os
-from enum import Enum
 import requests
 from dotenv import load_dotenv
 from typing import Optional, Dict, List
 from loguru import logger
 
 from app.models.movie.requests import MovieCreateRequestModel
+from app.utils.enums import SearchType
 
 # Load environment variables from the .env file
 load_dotenv()
 LANGUAGE = os.getenv("TMDB_LANGUAGE")
-
-
-class SearchType(Enum):
-    TITLE = "query"
-    GENRE = "with_genres"
 
 
 def default_request(url: str, params: Dict[str, str]) -> Optional[Dict]:

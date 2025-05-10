@@ -17,7 +17,7 @@ from app.repositories.movie_repository import (
     MovieRepository,
     request_model_from_random_json,
 )
-from app.services import SearchType
+from app.utils.enums import SearchType
 
 
 class TestMovieRepository:

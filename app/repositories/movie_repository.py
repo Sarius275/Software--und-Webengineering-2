@@ -19,7 +19,8 @@ from app.repositories import DatabaseConnector, Repository
 
 from loguru import logger
 
-from app.services import TMDBInterface, SearchType
+from app.services.movie import TMDBInterface
+from app.utils.enums import SearchType
 
 
 class MovieRepository(Repository):

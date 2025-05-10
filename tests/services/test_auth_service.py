@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 from flask_jwt_extended import create_access_token
-from app.services.auth_service import app
+from app.services.security.auth_service import app
 
 
 class TestAuthService:

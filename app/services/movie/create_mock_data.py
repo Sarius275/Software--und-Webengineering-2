@@ -2,7 +2,7 @@ import json
 import os
 import time
 
-from app.services.tmdb_service import TMDBInterface
+from app.services.movie.tmdb_service import TMDBInterface
 
 tmdb = TMDBInterface()
 TMDB_LANGUAGE = os.getenv("TMDB_LANGUAGE")
@@ -10,7 +10,7 @@ TMDB_API_KEY = os.getenv("TMDB_API_KEY")
 MOVIE_LIMIT_PAGES = 300
 MOVIES_PER_PAGE = 20
 SLEEP_TIME = 0.3
-OUTPUT_FILE = "mock_movies.json"
+OUTPUT_FILE = "../mock_movies.json"
 
 
 def fetch_popular_movies_page(page: int) -> list:

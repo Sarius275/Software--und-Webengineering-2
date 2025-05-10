@@ -1,20 +1,21 @@
-from app.models.movie.responses.movie_recommendation_response_model import (
-    MovieRecommendationResponseModel,
-)
-from app.repositories.movie_repository import MovieRepository
+from app.models.movie.responses import MovieRecommendationResponseModel
+from typing import TYPE_CHECKING
 from loguru import logger
+
+if TYPE_CHECKING:
+    from app.repositories.movie_repository import MovieRepository
 
 
 class MovieRecommendationService:
     _instance = None
 
-    def __new__(cls, movie_repository: MovieRepository):
+    def __new__(cls, movie_repository: "MovieRepository"):
         if cls._instance is None:
             cls._instance = super(MovieRecommendationService, cls).__new__(cls)
             cls._instance._initialize(movie_repository)
         return cls._instance
 
-    def _initialize(self, movie_repository: MovieRepository):
+    def _initialize(self, movie_repository: "MovieRepository"):
         """
         Initializes the recommendation service with the provided repositories.
         """

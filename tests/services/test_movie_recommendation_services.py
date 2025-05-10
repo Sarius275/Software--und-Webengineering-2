@@ -4,13 +4,12 @@ from app.models.movie.responses.movie_recommendation_response_model import (
     MovieRecommendationResponseModel,
 )
 from app.repositories.movie_repository import MovieRepository
-from app.services.movie_recommendation_services import MovieRecommendationService
+from app.services.movie.movie_recommendation_services import MovieRecommendationService
 
 
 class TestMovieRecommendationService:
     @pytest.fixture(autouse=True)
     def reset_singleton(self):
-        """Setzt den Singleton-Status von MovieRecommendationService zurück."""
         MovieRecommendationService._instance = None
 
     @pytest.fixture
