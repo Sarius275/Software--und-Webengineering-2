@@ -82,7 +82,7 @@ config-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/config/ -v --cov=app/config
+    - python -m pytest tests/ -v --cov=app/config
   allow_failure: false
 
 # Build stage
