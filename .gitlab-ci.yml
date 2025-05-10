@@ -82,6 +82,7 @@ build-application:
     - user-repository-tests
     - movie-repository-tests
     - services-tests
+    - config-tests
   script:
     - python -m compileall app/
   artifacts:
