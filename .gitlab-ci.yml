@@ -41,10 +41,10 @@ movie-repository-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-      - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
+    - python -m pytest tests/services/ -v --cov=app/services
   allow_failure: false
 
-auth-services-tests:
+config-tests:
   image: python:3.13-alpine
   stage: test
   before_script:
@@ -53,5 +53,5 @@ auth-services-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-      - python -m pytest tests/services/test_auth_service.py -v --cov=app/services/auth_service.py
+    - python -m pytest tests/test_config.py -v --cov=app/config.py
   allow_failure: false
