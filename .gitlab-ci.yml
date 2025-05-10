@@ -37,17 +37,17 @@ ruff-format:
   allow_failure: false
 
 # Test stage
-#user-repository-tests:
-#  image: python:3.13-alpine
-#  stage: test
-#  before_script:
-#    - apk add --no-cache mariadb-connector-c-dev build-base
-#    - pip install uv
-#    - uv pip install --system pytest pytest-cov
-#    - uv pip install --system -r requirements.txt
-#  script:
-#    - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
-#  allow_failure: false
+user-repository-tests:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+    - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
+  allow_failure: false
 
 movie-repository-tests:
   image: python:3.13-alpine
@@ -73,16 +73,28 @@ services-tests:
     - python -m pytest tests/services/ -v --cov=app/services
   allow_failure: false
 
+config-tests:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+    - python -m pytest tests/config/ -v --cov=app/config
+  allow_failure: false
+
 # Build stage
 build-application:
   image: python:3.13-alpine
   stage: build
   needs:
     - setup-environment
-#    - user-repository-tests
+    - user-repository-tests
     - movie-repository-tests
     - services-tests
-#    - config-tests
+    - config-tests
   script:
     - python -m compileall app/
   artifacts:
