@@ -16,6 +16,7 @@ dependencies = [
     "sqlalchemy>=2.0.40",
     "uuid>=1.30",
     "flasgger>=0.9.7.1",
+    "pydantic-settings>=2.9.1",
 ]
 
 [tool.ruff]
