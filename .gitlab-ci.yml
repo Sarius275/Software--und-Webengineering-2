@@ -41,7 +41,7 @@ movie-repository-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/repositories/test_movie_repository -v --cov=app/services
+    - python -m pytest tests/repositories/test_movie_repository.py -v cov=app/repositories/test_movie_repository.py
   allow_failure: false
 
 config-tests:
@@ -65,7 +65,7 @@ auth-service-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/services/test_auth_service -v --cov=app/services
+    - python -m pytest tests/services/test_auth_service.py -v --cov=app/services/test_auth_service.py
   allow_failure: false
 
 test-movie-recommendation_service:
@@ -77,6 +77,6 @@ test-movie-recommendation_service:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/services/test_movie_recommendation_service -v --cov=app/services
+    - python -m pytest tests/services/test_movie_recommendation_service.py -v --cov=app/services/test_movie_recommendation_service.py
   allow_failure: false
 
