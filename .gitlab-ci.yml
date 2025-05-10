@@ -55,3 +55,28 @@ config-tests:
   script:
     - python -m pytest tests/test_config.py -v --cov=app/config.py
   allow_failure: false
+
+auth-service-tests:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+    - python -m pytest tests/services/test_auth_service -v --cov=app/services
+  allow_failure: false
+
+test-movie-recommendation_service:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+    - python -m pytest tests/services/test_movie_recommendation_service -v --cov=app/services
+  allow_failure: false
+
