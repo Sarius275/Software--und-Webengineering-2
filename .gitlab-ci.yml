@@ -56,7 +56,7 @@ movie-repository-tests:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements.txt
+    - uv pip install --system -e .
   script:
     - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
@@ -68,7 +68,7 @@ services-tests:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements.txt
+    - uv pip install --system -e .
   script:
     - python -m pytest tests/services/ -v --cov=app/services
   allow_failure: false
@@ -80,7 +80,7 @@ config-tests:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements.txt
+    - uv pip install --system -e .
   script:
     - python -m pytest tests/ -v --cov=app/config
   allow_failure: false
