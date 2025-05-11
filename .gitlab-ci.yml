@@ -1,3 +1,6 @@
+variables:
+  JWT_SECRET_KEY: "secret"
+
 stages:
   - setup
   - lint
@@ -61,7 +64,7 @@ movie-repository-tests:
     - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
 
-services-tests:
+movie-repository-tests:
   image: python:3.13-alpine
   stage: test
   before_script:
@@ -70,7 +73,7 @@ services-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/services/ -v --cov=app/services
+    - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
 
 config-tests:

@@ -1,20 +1,15 @@
 import os
-from enum import Enum
 import requests
 from dotenv import load_dotenv
 from typing import Optional, Dict, List
 from loguru import logger
 
-from app.models.movie.requests import MovieRequestModel
+from app.models.movie.requests import MovieCreateRequestModel
+from app.utils.enums import SearchType
 
 # Load environment variables from the .env file
 load_dotenv()
 LANGUAGE = os.getenv("TMDB_LANGUAGE")
-
-
-class SearchType(Enum):
-    TITLE = "query"
-    GENRE = "with_genres"
 
 
 def default_request(url: str, params: Dict[str, str]) -> Optional[Dict]:
@@ -54,7 +49,7 @@ class TMDBInterface:
 
     def _fetch_movies(
         self, endpoint: str, params: Dict[str, str]
-    ) -> List[MovieRequestModel]:
+    ) -> List[MovieCreateRequestModel]:
         """
         fetches a list of movies from the TMDB API based on the specified endpoint and parameters.
 
@@ -91,15 +86,11 @@ class TMDBInterface:
         for movie in response["results"]:
             try:
                 movies.append(
-                    MovieRequestModel(
+                    MovieCreateRequestModel(
                         movie_id=movie.get("id"),
                         title=movie.get("title"),
-                        description=movie.get(
-                            "description", "No description available"
-                        ),
-                        overview=movie.get("overview", "No overview available"),
-                        searches=0,
-                        release_date=movie.get("release_date", "0000-00-00"),
+                        description=movie.get("overview", "No description available"),
+                        release_date=movie.get("release_date", "2025-01-01"),
                         runtime=movie.get("runtime", 0),
                         poster_path=movie.get("poster_path", ""),
                         genres=[genre["name"] for genre in movie.get("genres", [])],
@@ -116,7 +107,7 @@ class TMDBInterface:
         logger.info(f"Fetched {len(movies)} movies from endpoint: {endpoint}")
         return movies
 
-    def get_movie_by_id(self, movie_id: int) -> Optional[MovieRequestModel]:
+    def movie_by_id(self, movie_id: int) -> Optional[MovieCreateRequestModel]:
         """
         Fetches the details of a movie by its ID.
 
@@ -136,12 +127,10 @@ class TMDBInterface:
             return None
 
         try:
-            return MovieRequestModel(
+            return MovieCreateRequestModel(
                 movie_id=movie_details.get("id"),
                 title=movie_details.get("title"),
                 description=movie_details.get("overview", "No description available"),
-                overview=movie_details.get("overview", "No overview available"),
-                searches=0,
                 release_date=movie_details.get("release_date", "0000-00-00"),
                 runtime=movie_details.get("runtime", 0),
                 poster_path=movie_details.get("poster_path", ""),
@@ -157,7 +146,7 @@ class TMDBInterface:
 
     def search_movies(
         self, search_type: SearchType, value: str
-    ) -> List[MovieRequestModel]:
+    ) -> List[MovieCreateRequestModel]:
         """
         searches for movies based on a search type (e.g., title or genre).
 

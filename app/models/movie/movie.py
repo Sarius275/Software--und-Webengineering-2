@@ -11,6 +11,8 @@ from sqlalchemy import (
     Table,
     ForeignKey,
     func,
+    event,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -21,6 +23,7 @@ movie_genre = Table(
     Base.metadata,
     Column("movie_id", Integer, ForeignKey("movies.id")),
     Column("genre_id", Integer, ForeignKey("genres.id")),
+    UniqueConstraint("movie_id", "genre_id", name="unique_genre_movie"),
 )
 
 streaming_services = Table(
@@ -28,6 +31,7 @@ streaming_services = Table(
     Base.metadata,
     Column("movie_id", Integer, ForeignKey("movies.id")),
     Column("streaming_service_id", Integer, ForeignKey("streaming_services.id")),
+    UniqueConstraint("movie_id", "streaming_service_id", name="unique_movie_streaming"),
 )
 
 
@@ -36,7 +40,7 @@ class Genre(Base):
 
     __tablename__ = "genres"
     id = Column(Integer, primary_key=True)
-    name = Column(String(50), nullable=False, unique=True)
+    name = Column(String(150), nullable=False, unique=True)
 
 
 class StreamingServices(Base):
@@ -44,11 +48,17 @@ class StreamingServices(Base):
 
     __tablename__ = "streaming_services"
     id = Column(Integer, primary_key=True)
-    name = Column(String(50), nullable=False, unique=True)
+    name = Column(String(150), nullable=False, unique=True)
 
 
 def build_movie_hash(
-    movie_id: int, title: str, description: str, poster_path: str, vote_average: float
+    movie_id: int,
+    title: str,
+    description: str,
+    poster_path: str,
+    vote_average: float,
+    streaming_availability: list,
+    genres: list,
 ) -> str:
     """
     methode to generate hash to the movie data
@@ -59,11 +69,13 @@ def build_movie_hash(
         description:
         poster_path:
         vote_average:
+        streaming_availability:
+        genres:
     Returns:
         str
     """
 
-    movie_data = f"{movie_id}{title}{description}{poster_path}{vote_average}"
+    movie_data = f"{movie_id}{title}{description}{poster_path}{vote_average}{streaming_availability}{genres}"
     hash_object = hashlib.sha512(movie_data.encode())
     return hash_object.hexdigest()
 
@@ -73,13 +85,11 @@ class Movie(Base):
 
     __tablename__ = "movies"
     id = Column(Integer, primary_key=True, autoincrement=False)
-    title = Column(String(100), nullable=False)
-    searches = Column(Integer, nullable=False, default=0)
+    title = Column(String(512), nullable=False)
     description = Column(Text, nullable=False, default="No description available")
     release_date = Column(Date, nullable=False)
-    overview = Column(Text, nullable=False, default="No overview available")
     poster_path = Column(
-        String(100), nullable=False
+        String(512)
     )  # Maybe add here some default backup when the value is null
     genres = relationship("Genre", secondary=movie_genre, backref="movies")
     runtime = Column(Integer, nullable=False, default=0)
@@ -88,8 +98,19 @@ class Movie(Base):
         "StreamingServices", secondary=streaming_services, backref="movies"
     )
     last_update = Column(DateTime, nullable=False, default=func.now())
-    hash = Column(
-        String(512),
-        nullable=False,
-        default=build_movie_hash(id, title, description, poster_path, vote_average),
+    hash = Column(String(512), nullable=False)
+
+
+@event.listens_for(Movie, "before_insert")
+def generate_movie_hash(mapper, connection, target: Movie):
+    """Generate the movie hash"""
+
+    target.hash = build_movie_hash(
+        target.id,
+        target.title,
+        target.description,
+        target.poster_path,
+        target.vote_average,
+        target.streaming_availability,
+        target.genres,
     )

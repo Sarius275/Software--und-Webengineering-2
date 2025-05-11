@@ -1,3 +1,6 @@
+from app.models.movie import Movie
+
+
 class MovieResponseModel:
     def __init__(
         self, movie_id: int, title: str, description: str, streaming_availability: list
@@ -6,3 +9,9 @@ class MovieResponseModel:
         self.description = description
         self.title = title
         self.movie_id = movie_id
+
+    @staticmethod
+    def convert(movie: Movie) -> "MovieResponseModel":
+        return MovieResponseModel(
+            movie.id, movie.title, movie.description, movie.streaming_availability
+        )
