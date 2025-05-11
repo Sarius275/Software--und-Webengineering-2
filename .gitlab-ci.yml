@@ -15,7 +15,7 @@ setup-environment:
   script:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
-    - uv pip install --system -r requirements.txt
+    - uv pip install --system -e .
   artifacts:
     paths:
       - .venv/
@@ -40,11 +40,10 @@ ruff-format:
 user-repository-tests:
   image: python:3.13-alpine
   stage: test
-  before_script:
-    - apk add --no-cache mariadb-connector-c-dev build-base
-    - pip install uv
-    - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements.txt
+  needs:
+    - setup-environment
+  dependencies:
+    - setup-environment
   script:
     - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
   allow_failure: false
