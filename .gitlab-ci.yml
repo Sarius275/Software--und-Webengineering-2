@@ -2,10 +2,29 @@ variables:
   JWT_SECRET_KEY: "secret"
 
 stages:
+  - setup
   - lint
-  - format
   - test
+  - build
+  - package
+  - docs
+  - deploy
+  - clean
 
+# Setup stage
+setup-environment:
+  image: python:3.13-alpine
+  stage: setup
+  script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system -r requirements.txt
+  artifacts:
+    paths:
+      - .venv/
+    expire_in: 1 hour
+
+# Lint stage
 ruff-lint:
   image: ghcr.io/astral-sh/ruff:0.11.5-alpine
   stage: lint
@@ -15,11 +34,12 @@ ruff-lint:
 
 ruff-format:
   image: ghcr.io/astral-sh/ruff:0.11.5-alpine
-  stage: format
+  stage: lint
   script:
     - ruff format --check .
   allow_failure: false
 
+# Test stage
 user-repository-tests:
   image: python:3.13-alpine
   stage: test
@@ -44,6 +64,18 @@ movie-repository-tests:
     - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
 
+movie-repository-tests:
+  image: python:3.13-alpine
+  stage: test
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base
+    - pip install uv
+    - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
+  script:
+    - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
+  allow_failure: false
+
 config-tests:
   image: python:3.13-alpine
   stage: test
@@ -53,30 +85,85 @@ config-tests:
     - uv pip install --system pytest pytest-cov
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/test_config.py -v --cov=app/config.py
+    - python -m pytest tests/ -v --cov=app/config
   allow_failure: false
 
-auth-service-tests:
+# Build stage
+build-application:
   image: python:3.13-alpine
-  stage: test
+  stage: build
+  needs:
+    - setup-environment
+    - user-repository-tests
+    - movie-repository-tests
+    - services-tests
+    - config-tests
+  script:
+    - python -m compileall app/
+  artifacts:
+    paths:
+      - app/__pycache__/
+    expire_in: 1 day
+
+# Package stage
+create-package:
+  image: python:3.13-alpine
+  stage: package
+  needs:
+    - build-application
+  script:
+    - pip install build
+    - python -m build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
+generate-docs:
+  image: python:3.13-alpine
+  stage: docs
+  needs:
+    - create-package
+  variables:
+    FLASK_ENV: "development"
   before_script:
     - apk add --no-cache mariadb-connector-c-dev build-base
+    - apk add --no-cache build-base
     - pip install uv
-    - uv pip install --system pytest pytest-cov
+    - uv pip install --system flasgger
     - uv pip install --system -r requirements.txt
   script:
-    - python -m pytest tests/services/test_auth_service.py -v --cov=app/services/security/auth_service.py
-  allow_failure: false
+    - python generate_docs.py
 
-test-movie-recommendation_service:
+  artifacts:
+    paths:
+      - public
+  except:
+    - main
+
+# Deploy stage
+pages:
+  image: alpine
+  stage: deploy
+  needs:
+    - generate-docs
+  script:
+    - echo "Deploying to GitLab Pages"
+  artifacts:
+    paths:
+      - public
+  except:
+    - main
+
+# Clean stage
+cleanup:
   image: python:3.13-alpine
-  stage: test
-  before_script:
-    - apk add --no-cache mariadb-connector-c-dev build-base
-    - pip install uv
-    - uv pip install --system pytest pytest-cov
-    - uv pip install --system -r requirements.txt
+  stage: clean
+  needs:
+    - generate-docs
   script:
-    - python -m pytest tests/services/test_movie_recommendation_service.py -v --cov=app/services/movie/movie_recommendation_service.py
-  allow_failure: false
+    - echo "Cleaning up temporary files and resources"
+    - rm -rf .venv/ dist/ app/__pycache__/
+  when: always
 
+  allow_failure: false

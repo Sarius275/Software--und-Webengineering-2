@@ -1,11 +1,30 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+class Config:
+    SWAGGER = {
+        "title": "Movie Matcher API",
+        "uiversion": 3,
+        "specs": [
+            {
+                "endpoint": "swagger",
+                "route": "/swagger.json",
+                "rule_filter": lambda rule: True,
+                "model_filter": lambda tag: True,
+            }
+        ],
+    }
+    SWAGGER_UI_DISABLED = True
+
+
+class DevelopmentConfig(Config):
+    SWAGGER_UI_DISABLED = False
+
+
 class Settings(BaseSettings):
     """Application settings loaded from environment variables"""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-
     # Database configuration
     DB_ROOT_PASSWORD: str = ""
     DB_DATABASE: str = "moviematcher"
