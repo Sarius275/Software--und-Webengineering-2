@@ -43,7 +43,7 @@ user-repository-tests:
   stage: test
   needs:
     - setup-environment
-  dependencies:
+  extends:
     - setup-environment
   script:
     - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
