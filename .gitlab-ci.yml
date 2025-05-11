@@ -16,10 +16,11 @@ setup-environment:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
+    - uv pip install --system -r requirements.txt
     - uv pip install --system -e .
   artifacts:
     paths:
-      - .venv/
+      - /usr/local/lib/python3.13/site-packages/
     expire_in: 1 hour
 
 # Lint stage
@@ -43,7 +44,7 @@ user-repository-tests:
   stage: test
   needs:
     - setup-environment
-  extends:
+  dependencies:
     - setup-environment
   script:
     - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
