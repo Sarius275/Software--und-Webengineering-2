@@ -15,6 +15,7 @@ setup-environment:
   script:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
+    - uv pip install --system pytest pytest-cov
     - uv pip install --system -e .
   artifacts:
     paths:
