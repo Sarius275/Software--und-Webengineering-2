@@ -1,59 +1,193 @@
-from datetime import timedelta
-
-from flask import Flask, jsonify, request
-
 from flask_jwt_extended import (
     create_access_token,
+    create_refresh_token,
     get_jwt_identity,
-    jwt_required,
-    JWTManager,
+    verify_jwt_in_request,
+    get_jwt,
+    set_access_cookies,
+    set_refresh_cookies,
+    unset_jwt_cookies,
 )
+from datetime import datetime, timezone, timedelta
+from loguru import logger
+from flask import request, make_response, jsonify, redirect, url_for, Response
+import jwt
+from typing import Optional, Any, Tuple
 
-from dotenv import load_dotenv
-import os
-
-app = Flask(__name__)
-
-load_dotenv()
-
-app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
-app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=1)
-
-if not app.config["JWT_SECRET_KEY"]:
-    raise ValueError("JWT_SECRET_KEY is not set in environment variables")
-jwt = JWTManager(app)
+# TODO: move to utils, as these are here just for code duplication
 
 
-@app.route("/login", methods=["POST"])
-def login():
+def generate_tokens(identity: Any) -> Tuple[str, str]:
+    """
+    Generate access and refresh tokens for a user.
+
+    Args:
+        identity (Any): User identifier (email or user_id)
+
+    Returns:
+        tuple: (access_token, refresh_token)
+    """
+    access_token = create_access_token(identity=identity)
+    refresh_token = create_refresh_token(identity=identity)
+    logger.debug(f"Generated tokens for user {identity}")
+    return access_token, refresh_token
+
+
+def set_tokens_cookies(
+    response: Response, access_token: str, refresh_token: Optional[str] = None
+) -> Response:
+    """
+    Set the access and refresh tokens in the response.
+
+    Args:
+        response (Response): Flask response object
+        access_token (str): JWT access token
+        refresh_token (Optional[str]): JWT refresh token, if None only access token is set
+
+    Returns:
+        Response: Flask response with cookies set
+    """
+    set_access_cookies(response, access_token)
+    if refresh_token:
+        set_refresh_cookies(response, refresh_token)
+    return response
+
+
+def get_current_user() -> Optional[Any]:
+    """
+    Returns the current authenticated user's identity.
+
+    Returns:
+        Any: The user's identity (email/user_id) or None if not authenticated
+    """
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"msg": "Invalid JSON payload"}), 400
-    except Exception:
-        return jsonify({"msg": "Invalid JSON payload"}), 400
-
-    username = request.json.get("username", None)
-    password = request.json.get("password", None)
-
-    if not username or not password:
-        return jsonify({"msg": "Username and password are required"}), 400
-
-    # ToDo: Replace with actual user authentication logic
-    if username != "test" or password != "test":
-        return jsonify({"msg": "Bad username or password"}), 401
-
-    # ToDo: Replace username with user ID in production
-    access_token = create_access_token(identity=username)
-    return jsonify(access_token=access_token)
+        verify_jwt_in_request()
+        return get_jwt_identity()
+    except jwt.exceptions.ExpiredSignatureError:
+        logger.debug("Token has expired")
+        return None
+    except Exception as e:
+        logger.debug(f"Failed to get current user: {e}")
+        return None
 
 
-@app.route("/protected", methods=["GET"])
-@jwt_required()
-def protected():
-    current_user = get_jwt_identity()
-    return jsonify(logged_in_as=current_user), 200
+def is_authenticated() -> bool:
+    """
+    Checks if a user is currently authenticated.
+
+    Returns:
+        bool: True if authenticated, False otherwise
+    """
+    try:
+        verify_jwt_in_request()
+        identity = get_jwt_identity()
+        return identity is not None
+    except jwt.exceptions.ExpiredSignatureError:
+        logger.debug("Token has expired")
+        return False
+    except Exception as e:
+        logger.debug(f"Authentication check failed: {e}")
+        return False
 
 
-if __name__ == "__main__":
-    app.run()
+def refresh_expiring_jwts(response: Response) -> Response:
+    """
+    After request handler to refresh JWTs that are close to expiring.
+    Implements token rotation for refresh tokens and auto-refresh for access tokens.
+
+    Args:
+        response: The Flask response object
+
+    Returns:
+        Response: The modified response with refreshed tokens if applicable
+    """
+    if request.path.startswith("/static"):
+        return response
+
+    try:
+        # optional=True -> handle both cases:
+        # 1. No token present (not logged in)
+        # 2. Valid token that needs refresh
+        verify_jwt_in_request(optional=True)
+        jwt_data = get_jwt()
+
+        if not jwt_data:
+            return response
+
+        if jwt_data.get("type") == "refresh":
+            current_user = get_jwt_identity()
+            new_access_token, new_refresh_token = generate_tokens(current_user)
+
+            set_tokens_cookies(response, new_access_token, new_refresh_token)
+            logger.debug(f"Rotated refresh token for {current_user}")
+            return response
+
+        # access token: check if close to expiring
+        exp_timestamp = jwt_data["exp"]
+        now = datetime.now(timezone.utc)
+        target_timestamp = datetime.timestamp(now + timedelta(minutes=30))
+
+        if target_timestamp > exp_timestamp:
+            current_user = get_jwt_identity()
+            new_access_token, _ = generate_tokens(current_user)
+            set_tokens_cookies(response, new_access_token)
+            logger.debug(f"Auto-refreshed access token for {current_user}")
+
+    except jwt.exceptions.ExpiredSignatureError:
+        # Check if a valid refresh token exists and use it
+        try:
+            # Verify refresh token specifically
+            verify_jwt_in_request(refresh=True)
+            current_user = get_jwt_identity()
+
+            # Get token data to see if it's a refresh token
+            jwt_data = get_jwt()
+            if jwt_data.get("type") == "refresh":
+                new_access_token, new_refresh_token = generate_tokens(current_user)
+
+                set_tokens_cookies(response, new_access_token, new_refresh_token)
+                logger.debug(
+                    f"Used refresh token to generate new access token for {current_user}"
+                )
+                # TODO: implement reload site? because html stuff wont update instantly
+                return response
+        except Exception as e:
+            # If refresh token verification fails, clear all cookies
+            logger.debug(f"Refresh token invalid or expired: {e}, clearing cookies")
+            unset_jwt_cookies(response)
+            return response
+
+    except (RuntimeError, KeyError) as e:
+        logger.debug(f"No valid JWT found or error during refresh: {e}")
+        return response
+
+    return response
+
+
+def handle_token_refresh() -> Response:
+    """
+    Handles token refresh requests.
+    Implements refresh token rotation for security.
+
+    Returns:
+        Response: Flask response with new tokens
+    """
+    try:
+        current_user = get_jwt_identity()
+
+        # Create new tokens
+        new_access_token, new_refresh_token = generate_tokens(current_user)
+
+        if request.method == "GET":
+            response = make_response(redirect(url_for("home_routes.index")))
+        else:
+            response = make_response(jsonify({"msg": "Token refreshed successfully"}))
+
+        set_tokens_cookies(response, new_access_token, new_refresh_token)
+
+        logger.debug(f"Tokens rotated for {current_user}")
+        return response
+
+    except Exception as e:
+        logger.error(f"Error during token refresh: {e}")
+        return redirect(url_for("auth_routes.login"))

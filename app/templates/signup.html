@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% set active_page = 'signup' %}
+
+{% block title %}Sign Up - MovieMatcher{% endblock %}
+{% block description %}Create a MovieMatcher account to find personalized movie picks and share with friends.{% endblock
+%}
+
+{% block content %}
+<section class="login-section">
+    <div class="container login-container">
+        <div class="auth-logo">
+            <img src="{{ url_for('static', filename='icons/logo-moviematcher.svg') }}" alt="MovieMatcher Logo"
+                class="auth-logo__img" />
+            <span class="auth-logo__text">MovieMatcher</span>
+        </div>
+
+        <div class="auth-card">
+            {% if error %}
+            <div class="auth-error">
+                {{ error }}
+            </div>
+            {% endif %}
+            
+            <form action="/signup" method="post" class="auth-form">
+                <div class="auth-form__group">
+                    <label for="username" class="auth-form__label">Username</label>
+                    <input type="text" id="username" name="username" class="auth-form__input"
+                        placeholder="Enter your username" required />
+                </div>
+                <div class="auth-form__group">
+                    <label for="email" class="auth-form__label">Email</label>
+                    <input type="email" id="email" name="email" class="auth-form__input" placeholder="Enter your email"
+                        required />
+                </div>
+                <div class="auth-form__group">
+                    <label for="password" class="auth-form__label">Password</label>
+                    <input type="password" id="password" name="password" class="auth-form__input"
+                        placeholder="Enter your password" required />
+                </div>
+                <div class="auth-form__group">
+                    <label for="confirm-password" class="auth-form__label">Confirm Password</label>
+                    <input type="password" id="confirm-password" name="confirm-password" class="auth-form__input"
+                        placeholder="Confirm your password" required />
+                </div>
+                <button type="submit" class="button button--primary auth-form__button">
+                    Sign Up
+                </button>
+                <div class="auth-form__signup">
+                    Already have an Account?
+                    <a href="{{ url_for('auth_routes.login') }}" class="auth-form__signup-link">Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

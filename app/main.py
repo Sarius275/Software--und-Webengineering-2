@@ -1,7 +1,8 @@
 import time
 
 from app import create_app
-from app.models.movie.requests import MovieSearchRequestModel
+
+# from app.models.movie.requests import MovieSearchRequestModel
 from app.models.user.requests import UserCreateRequestModel
 from app.repositories import DatabaseConnector
 from app.repositories.database_connection import default_connection
