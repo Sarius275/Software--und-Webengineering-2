@@ -5,9 +5,7 @@ from app.models.movie.requests import MovieSearchRequestModel
 from app.models.user.requests import UserCreateRequestModel
 from app.repositories import DatabaseConnector
 from app.repositories.database_connection import default_connection
-from app.repositories.movie_repository import (
-    MovieRepository,
-)
+from app.repositories.movie_repository import MovieRepository
 from app.repositories.user_repository import UserRepository
 from app.services.movie import TMDBInterface
 from app.utils import setup_logging
