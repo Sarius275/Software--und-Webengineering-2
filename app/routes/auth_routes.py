@@ -16,7 +16,7 @@ from flask_jwt_extended import (
 from app.repositories.user_repository import UserRepository
 from app.repositories import DatabaseConnector
 from app.repositories.database_connection import default_connection
-from app.services.security.auth_service import (
+from app.services.security import (
     handle_token_refresh,
     set_tokens_cookies,
     generate_tokens,

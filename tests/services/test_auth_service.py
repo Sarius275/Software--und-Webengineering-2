@@ -7,7 +7,7 @@ import jwt
 from app.routes.auth_routes import bp as auth_bp
 from app.routes.home_routes import bp as home_bp
 
-from app.services.security.auth_service import (
+from app.services.security import (
     generate_tokens,
     get_current_user,
     is_authenticated,

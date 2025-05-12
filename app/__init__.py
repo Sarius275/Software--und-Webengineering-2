@@ -12,7 +12,10 @@ from app.routes import (
     movie_routes,
     profile_routes,
 )
-from app.services.security.auth_service import refresh_expiring_jwts, is_authenticated
+from app.services.security import (
+    refresh_expiring_jwts,
+    is_authenticated,
+)
 
 
 def create_app():

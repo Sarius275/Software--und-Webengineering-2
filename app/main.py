@@ -1,6 +1,7 @@
 import time
 
 from app import create_app
+
 # from app.models.movie.requests import MovieSearchRequestModel
 from app.models.user.requests import UserCreateRequestModel
 from app.repositories import DatabaseConnector
@@ -10,6 +11,7 @@ from app.repositories.movie_repository import (
 )
 from app.repositories.user_repository import UserRepository
 from app.services.movie import TMDBInterface
+
 # from app.utils import SearchType
 from app.utils import setup_logging
 
