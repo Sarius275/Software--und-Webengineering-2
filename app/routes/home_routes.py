@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
 bp = Blueprint("home_routes", __name__)
@@ -29,74 +30,52 @@ def index():
     Returns:
         Response: Render HTML template for home page
     """
-    return render_template("home.html")
+    # user_is_authenticated is automatically injected by the context processor
+    return render_template("index.html", active_page="home")
 
 
-@bp.route("/greetingtest/<name>")
+@bp.route("/explore")
 @swag_from(
     {
-        "tags": ["Greeting"],
-        "summary": "Generate a personalized greeting",
-        "description": "Generates a greeting message for the provided name.",
-        "parameters": [
-            {
-                "name": "name",
-                "in": "path",
-                "required": True,
-                "description": "The name to include in the greeting message",
-                "schema": {"type": "string"},
-            }
-        ],
-        "responses": {
-            200: {
-                "description": "Greeting message",
-                "content": {"text/plain": {"example": "Hello, John!"}},
-            }
-        },
+        "tags": ["Explore"],
+        "summary": "Render the explore page",
+        "description": "Handles GET requests to the explore page and renders the explore page.",
     }
 )
-def greeting(name: str) -> str:
+def explore():
     """
-    Generate a personalized greeting message.
-
-    Args:
-        name (str): The name to include in the greeting message
+    Handles GET requests to the explore page.
 
     Returns:
-        str: A formatted greeting message including the provided name
+        Response: Render HTML template for explore page
     """
-    return f"Hello, {name}!"
+    return render_template("explore.html", active_page="explore")
 
 
-@bp.route("/exampleVariable")
+@bp.route("/recommendations")
+@jwt_required(optional=True)
 @swag_from(
     {
-        "tags": ["Example"],
-        "summary": "Render a template with an example variable",
-        "description": "Render the home template with an example variable.",
-        "responses": {
-            200: {
-                "description": "HTML content with the example variable",
-                "content": {
-                    "text/html": {
-                        "example": "<html><body><p>Hey, im a Variable</p></body></html>"
-                    }
-                },
-            }
-        },
+        "tags": ["Recommendations"],
+        "summary": "Render the recommendations page",
+        "description": "Handles GET requests to the recommendations page and renders the recommendations page.",
     }
 )
-def example():
+def recommendations():
     """
-    Render the home template with an example variable.
+    Handles GET requests to the recommendations page.
+    JWT is optional, so it will work for both authenticated and unauthenticated users.
 
     Returns:
-        Response: A rendered HTML template with an example variable
-
-    Notes:
-        - The template is rendered with a variable named 'exampleVariable'
-        - The variable contains a greeting message
-        - The template should be located at templates/home.html
+        Response: Render HTML template for recommendations page
     """
-    example_variable = "Hey, im a Variable"
-    return render_template("home.html", exampleVariable=example_variable)
+    current_user = get_jwt_identity()
+
+    # Example of conditional content based on authentication
+    recommendation_type = "personalized" if current_user else "general"
+
+    return render_template(
+        "recommendations.html",
+        active_page="recommendations",
+        recommendation_type=recommendation_type,
+    )
