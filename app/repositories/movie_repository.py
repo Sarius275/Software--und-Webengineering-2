@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.movie import Genre, StreamingServices
+from app.models.movie import Genre
 from app.models.movie.movie import Movie, build_movie_hash
 from app.models.movie.requests import (
     MovieCreateRequestModel,
@@ -357,24 +357,26 @@ class MovieRepository(Repository):
         movie.streaming_availability.clear()
         session.flush()
 
+        # print(request_model.genres)
+
         for genre_data in request_model.genres:
             genre = session.query(Genre).filter_by(name=genre_data).first()
             if not genre:
                 genre = Genre(name=genre_data)
             movie.genres.append(genre)
 
-        for streaming_service in request_model.streaming_availability:
-            service_name = (
-                streaming_service.get("provider_name")
-                if isinstance(streaming_service, dict)
-                else streaming_service
-            )
-            service = (
-                session.query(StreamingServices).filter_by(name=service_name).first()
-            )
-            if not service:
-                service = StreamingServices(name=service_name)
-            movie.streaming_availability.append(service)
+        # for streaming_service in request_model.streaming_availability:
+        #     service_name = (
+        #        streaming_service.get("provider_name")
+        #        if isinstance(streaming_service, dict)
+        #        else streaming_service
+        #    )
+        #    service = (
+        #        session.query(StreamingServices).filter_by(name=service_name).first()
+        #    )
+        #    if not service:
+        #        service = StreamingServices(name=service_name)
+        #    movie.streaming_availability.append(service)
 
         session.flush()
 

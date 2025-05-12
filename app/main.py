@@ -9,8 +9,9 @@ from app.repositories.movie_repository import (
     MovieRepository,
 )
 from app.repositories.user_repository import UserRepository
-from app.services import TMDBInterface, SearchType
+from app.services.movie import TMDBInterface
 from app.utils import setup_logging
+from app.utils.enums import SearchType
 
 app = create_app()
 
@@ -35,13 +36,17 @@ if __name__ == "__main__":
     movie_repository = MovieRepository(database=connector, movie_api=tmdb_interface)
     # movie_repository.create_movie(request_model=request_model)
 
-    for movie in movie_repository.search_movies(
+    search_results = movie_repository.search_movies(
         request_model=MovieSearchRequestModel(
             search_type=SearchType.TITLE, value="Fuck ju"
         )
-    ):
-        logger.info(movie.title)
+    )
 
+    if search_results:
+        for movie in search_results:
+            logger.info(movie.title)
+    else:
+        logger.warning("No movies found or an error occurred during search")
     # logger.info(request_model.title)
     # logger.info(request_model.streaming_availability)
 
