@@ -1,7 +1,21 @@
-from flask import Flask
 from flasgger import Swagger
-from app.routes import home_routes
 import os
+from flask import Flask, redirect, url_for, request, Response
+from flask_jwt_extended import JWTManager
+from loguru import logger
+from datetime import timedelta
+from typing import Dict
+from app.routes import (
+    home_routes,
+    auth_routes,
+    group_routes,
+    movie_routes,
+    profile_routes,
+)
+from app.services.security import (
+    refresh_expiring_jwts,
+    is_authenticated,
+)
 
 
 def create_app():
@@ -20,5 +34,62 @@ def create_app():
     if not app.config["SWAGGER_UI_DISABLED"]:
         Swagger(app)
 
+    # Secret keys
+    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-key")
+    app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "dev-jwt-secret-key")
+
+    # JWT Configuration
+    app.config["JWT_TOKEN_LOCATION"] = ["cookies"]
+    app.config["JWT_ACCESS_COOKIE_PATH"] = "/"
+    app.config["JWT_COOKIE_CSRF_PROTECT"] = False
+    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(hours=1)
+    app.config["JWT_REFRESH_TOKEN_EXPIRES"] = timedelta(days=30)
+
+    jwt_manager = JWTManager(app)
+
+    # Register error handlers for JWT
+    @jwt_manager.unauthorized_loader
+    def unauthorized_callback(callback: str) -> Response:
+        logger.debug(f"JWT unauthorized_loader: {callback}")
+        return redirect(url_for("auth_routes.login"))
+
+    @jwt_manager.expired_token_loader
+    def expired_token_callback(jwt_header: Dict, jwt_payload: Dict) -> Response:
+        logger.debug("JWT expired_token_loader called")
+
+        # Check if it's an access token that expired
+        if jwt_payload.get("type") == "access":
+            # Return to current page, refresh_expiring_jwts will try to use refresh token
+            return redirect(request.url)
+
+        # If refresh token expired, redirect to login
+        return redirect(url_for("auth_routes.login"))
+
+    @jwt_manager.invalid_token_loader
+    def invalid_token_callback(error: str) -> Response:
+        logger.debug(f"JWT invalid_token_loader: {error}")
+        return redirect(url_for("auth_routes.login"))
+
+    # Register blueprints
     app.register_blueprint(home_routes.bp)
+    app.register_blueprint(auth_routes.bp)
+    app.register_blueprint(group_routes.bp)
+    app.register_blueprint(movie_routes.bp)
+    app.register_blueprint(profile_routes.bp)
+
+    # Context processor for checking authentication in templates
+    @app.context_processor
+    def inject_auth_status() -> Dict[str, bool]:
+        """
+        Inject authentication status into template context.
+
+        Returns:
+            Dict[str, bool]: Dictionary containing authentication status
+        """
+        authenticated = is_authenticated()
+        logger.debug(f"User authentication status: {authenticated}")
+        return {"user_is_authenticated": authenticated}
+
+    # Register after_request handler for auto-refreshing JWTs
+    app.after_request(refresh_expiring_jwts)
     return app
