@@ -3,7 +3,7 @@
 
 Überlegung:
  - Wie viele Filme soll es maximal geben?  
--> Anzahl m:  5 oder 6 (abhängig von der Anzahl der Teilnehmer)
+-> Anzahl m:  6
 
  - Wer darf einen Film vorschlagen?  
 -> jeder ( bei Gruppen größer m werden m zufällige Filme gewählt)
