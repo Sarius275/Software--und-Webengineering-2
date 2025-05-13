@@ -71,7 +71,7 @@ class TMDBInterface:
         return mapping
 
     def _fetch_movies(
-            self, endpoint: str, params: Dict[str, str], pages: int = 1
+        self, endpoint: str, params: Dict[str, str], pages: int = 1
     ) -> List[MovieCreateRequestModel]:
         """
         Fetches a list of movies from the TMDB API based on the specified endpoint and parameters.
@@ -88,7 +88,9 @@ class TMDBInterface:
         all_movies: List[MovieCreateRequestModel] = []
         for page in range(1, pages + 1):
             url = f"{self.base_url}/{endpoint}"
-            params.update({"api_key": self.api_key, "language": LANGUAGE, "page": str(page)})
+            params.update(
+                {"api_key": self.api_key, "language": LANGUAGE, "page": str(page)}
+            )
             logger.info(f"Fetching {endpoint}, page {page}")
             response = default_request(url, params)
 
@@ -106,7 +108,9 @@ class TMDBInterface:
                         MovieCreateRequestModel(
                             movie_id=movie.get("id"),
                             title=movie.get("title"),
-                            description=movie.get("overview", "No description available"),
+                            description=movie.get(
+                                "overview", "No description available"
+                            ),
                             release_date=movie.get("release_date", "0000-00-00"),
                             runtime=movie.get("runtime", 0),
                             poster_path=movie.get("poster_path", ""),
@@ -119,7 +123,9 @@ class TMDBInterface:
                     )
                 except Exception as exception:
                     logger.error(f"Error processing movie data: {movie}, {exception}")
-        logger.info(f"Fetched total {len(all_movies)} movies from {endpoint} across {pages} pages")
+        logger.info(
+            f"Fetched total {len(all_movies)} movies from {endpoint} across {pages} pages"
+        )
         return all_movies
 
     def movie_by_id(self, movie_id: int) -> Optional[MovieCreateRequestModel]:
@@ -155,7 +161,7 @@ class TMDBInterface:
             return None
 
     def search_movies(
-            self, search_type: SearchType, value: str, pages: int = 1
+        self, search_type: SearchType, value: str, pages: int = 1
     ) -> List[MovieCreateRequestModel]:
         """
         Searches for movies based on a search type (e.g., title or genre) and supports pagination.
@@ -168,16 +174,16 @@ class TMDBInterface:
         Returns:
             List[MovieCreateRequestModel]
         """
-        logger.info(f"Searching movies by {search_type.name} with value: {value} across {pages} pages")
+        logger.info(
+            f"Searching movies by {search_type.name} with value: {value} across {pages} pages"
+        )
         endpoint = (
             "discover/movie" if search_type == SearchType.GENRE else "search/movie"
         )
         params = {str(search_type.value): value}
         return self._fetch_movies(endpoint, params, pages)
 
-    def popular_movies(
-            self, pages: int = 1
-    ) -> List[MovieCreateRequestModel]:
+    def popular_movies(self, pages: int = 1) -> List[MovieCreateRequestModel]:
         """
         Fetches the most popular movies from TMDB, supporting multiple pages.
 
@@ -217,11 +223,15 @@ class TMDBInterface:
             pid = p.get("provider_id")
             if pid and pid not in seen_ids:
                 seen_ids.add(pid)
-                providers.append({
-                    "provider_id": pid,
-                    "provider_name": p.get("provider_name", ""),
-                    "logo_path": p.get("logo_path", ""),
-                })
+                providers.append(
+                    {
+                        "provider_id": pid,
+                        "provider_name": p.get("provider_name", ""),
+                        "logo_path": p.get("logo_path", ""),
+                    }
+                )
 
-        logger.info(f"Found {len(providers)} streaming providers for movie {movie_id} in {REGION}")
+        logger.info(
+            f"Found {len(providers)} streaming providers for movie {movie_id} in {REGION}"
+        )
         return providers
