@@ -2,7 +2,6 @@ import time
 
 from app import create_app
 from app.models.movie.requests import MovieSearchRequestModel
-from app.models.user.requests import UserCreateRequestModel
 from app.repositories import DatabaseConnector
 from app.repositories.database_connection import default_connection
 from app.repositories.movie_repository import MovieRepository
@@ -22,11 +21,18 @@ if __name__ == "__main__":
     connector.create_tables()
 
     user_repository = UserRepository(database=connector)
-    user_repository.create_user(
-        request_model=UserCreateRequestModel(
-            username="test", email="test@gmail.com", password="test123"
-        )
-    )
+    # user_repository.create_user(
+    #    request_model=UserCreateRequestModel(
+    #         username="test", email="test@gmail.com", password="test123"
+    #    )
+    # )
+    # login = user_repository.login(request_model=UserLoginRequestModel(
+    #     password="test123", email="test@gmail.com"
+    # ))
+    # if login:
+    #    logger.info(login.username)
+    # else:
+    #    logger.error("User login failed!")
 
     # logger.info(random_movie_from_mock_data())
     # request_model = request_model_from_random_json()

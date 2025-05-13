@@ -11,6 +11,7 @@ from app.models.user.requests import (
     UserDeleteRequestModel,
     UserChangePasswordRequestModel,
     UserChangeUsernameRequestModel,
+    UserLoginRequestModel,
 )
 from app.models.user.responses.user_response_model import UserResponseModel
 from app.repositories.database_connector import DatabaseConnector
@@ -332,27 +333,34 @@ class TestUserRepository:
         test_uuid = str(uuid.uuid4())
         old_password = "old_password"
         new_password = "new_password"
+        hashed_old_password = "hashed_old_password"
 
         mock_user = MagicMock()
         mock_user.user_id = test_uuid
-        mock_user.password = old_password
+        mock_user.password = hashed_old_password
 
         request_model = UserChangePasswordRequestModel(
             user_id=test_uuid, old_password=old_password, new_password=new_password
         )
 
         with patch.object(user_repository, "user", return_value=mock_user):
-            with patch("app.repositories.repository.Session") as mock_session_class:
-                mock_session = MagicMock()
-                mock_session_class.return_value.__enter__.return_value = mock_session
+            with patch(
+                "app.repositories.user_repository.check_password_hash",
+                return_value=True,
+            ):
+                with patch("app.repositories.repository.Session") as mock_session_class:
+                    mock_session = MagicMock()
+                    mock_session_class.return_value.__enter__.return_value = (
+                        mock_session
+                    )
 
-                result = user_repository.change_password(request_model)
+                    result = user_repository.change_password(request_model)
 
-                user_repository.user.assert_called_once_with(test_uuid)
-                assert mock_user.password == new_password
-                mock_session.add.assert_called_once_with(mock_user)
-                mock_session.commit.assert_called_once()
-                assert result is True
+                    user_repository.user.assert_called_once_with(test_uuid)
+                    assert mock_user.password == new_password
+                    mock_session.add.assert_called_once_with(mock_user)
+                    mock_session.commit.assert_called_once()
+                    assert result is True
 
     def test_change_password_user_not_found(
         self,
@@ -431,30 +439,38 @@ class TestUserRepository:
         test_uuid = str(uuid.uuid4())
         old_password = "old_password"
         new_password = "new_password"
+        hashed_old_password = "hashed_old_password"
 
         mock_user = MagicMock()
         mock_user.user_id = test_uuid
-        mock_user.password = old_password
+        mock_user.password = hashed_old_password
 
         request_model = UserChangePasswordRequestModel(
             user_id=test_uuid, old_password=old_password, new_password=new_password
         )
 
         with patch.object(user_repository, "user", return_value=mock_user):
-            with patch("app.repositories.repository.Session") as mock_session_class:
-                mock_session = MagicMock()
-                mock_session_class.return_value.__enter__.return_value = mock_session
-                mock_session.commit.side_effect = SQLAlchemyError("Test exception")
+            with patch(
+                "app.repositories.user_repository.check_password_hash",
+                return_value=True,
+            ):
+                with patch("app.repositories.repository.Session") as mock_session_class:
+                    mock_session = MagicMock()
+                    mock_session_class.return_value.__enter__.return_value = (
+                        mock_session
+                    )
+                    mock_session.commit.side_effect = SQLAlchemyError("Test exception")
 
-                with patch(
-                    "app.repositories.repository.__default_error_message__"
-                ) as mock_error_logger:
-                    result = user_repository.change_password(request_model)
+                    with patch(
+                        "app.repositories.repository.__default_error_message__"
+                    ) as mock_error_logger:
+                        result = user_repository.change_password(request_model)
 
-                    user_repository.user.assert_called_once_with(test_uuid)
-                    mock_session.add.assert_called_once_with(mock_user)
-                    mock_error_logger.assert_called_once()
-                    assert result is False
+                        user_repository.user.assert_called_once_with(test_uuid)
+                        assert mock_user.password == new_password
+                        mock_session.add.assert_called_once_with(mock_user)
+                        mock_error_logger.assert_called_once()
+                        assert result is False
 
     def test_change_username_success(
         self,
@@ -734,3 +750,140 @@ class TestUserRepository:
                 mock_session.query.assert_called_once_with(User)
                 mock_error_logger.assert_called_once()
                 assert result is False
+
+    def test_login_success(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test successful registration"""
+        email = "test@example.com"
+        password = "password123"
+        test_uuid = str(uuid.uuid4())
+        username = "testuser"
+        hashed_password = "hashed_password"
+
+        mock_user = MagicMock()
+        mock_user.user_id = test_uuid
+        mock_user.username = username
+        mock_user.password = hashed_password
+
+        request_model = UserLoginRequestModel(email=email, password=password)
+
+        expected_response = UserResponseModel(user_id=test_uuid, username=username)
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session = MagicMock()
+            mock_query = MagicMock()
+            mock_filter = MagicMock()
+
+            mock_session_class.return_value.__enter__.return_value = mock_session
+            mock_session.query.return_value = mock_query
+            mock_query.filter_by.return_value = mock_filter
+            mock_filter.first.return_value = mock_user
+
+            with patch(
+                "app.repositories.user_repository.check_password_hash",
+                return_value=True,
+            ):
+                with patch(
+                    "app.models.user.responses.user_response_model.UserResponseModel.convert",
+                    return_value=expected_response,
+                ):
+                    result = user_repository.login(request_model)
+
+                    mock_session.query.assert_called_once_with(User)
+                    mock_query.filter_by.assert_called_once_with(email=email)
+                    mock_filter.first.assert_called_once()
+                    assert result is not None
+                    assert result.user_id == test_uuid
+                    assert result.username == username
+
+    def test_login_user_not_found(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test login with non-existent user"""
+        email = "nonexistent@example.com"
+        password = "password123"
+
+        request_model = UserLoginRequestModel(email=email, password=password)
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session = MagicMock()
+            mock_query = MagicMock()
+            mock_filter = MagicMock()
+
+            mock_session_class.return_value.__enter__.return_value = mock_session
+            mock_session.query.return_value = mock_query
+            mock_query.filter_by.return_value = mock_filter
+            mock_filter.first.return_value = None
+
+            result = user_repository.login(request_model)
+
+            mock_session.query.assert_called_once_with(User)
+            mock_query.filter_by.assert_called_once_with(email=email)
+            mock_filter.first.assert_called_once()
+            assert result is None
+
+    def test_login_wrong_password(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test login with incorrect password"""
+        email = "test@example.com"
+        password = "wrong_password"
+        test_uuid = str(uuid.uuid4())
+        username = "testuser"
+        hashed_password = "hashed_password"
+
+        mock_user = MagicMock()
+        mock_user.user_id = test_uuid
+        mock_user.username = username
+        mock_user.password = hashed_password
+
+        request_model = UserLoginRequestModel(email=email, password=password)
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session = MagicMock()
+            mock_query = MagicMock()
+            mock_filter = MagicMock()
+
+            mock_session_class.return_value.__enter__.return_value = mock_session
+            mock_session.query.return_value = mock_query
+            mock_query.filter_by.return_value = mock_filter
+            mock_filter.first.return_value = mock_user
+
+            with patch(
+                "app.repositories.user_repository.check_password_hash",
+                return_value=False,
+            ):
+                result = user_repository.login(request_model)
+
+                mock_session.query.assert_called_once_with(User)
+                mock_query.filter_by.assert_called_once_with(email=email)
+                mock_filter.first.assert_called_once()
+                assert result is None
+
+    def test_login_exception(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test exception during login"""
+        email = "test@example.com"
+        password = "password123"
+
+        request_model = UserLoginRequestModel(email=email, password=password)
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session = MagicMock()
+            mock_session_class.return_value.__enter__.return_value = mock_session
+            mock_session.query.side_effect = SQLAlchemyError("Test exception")
+
+            with patch(
+                "app.repositories.repository.__default_error_message__"
+            ) as mock_error_logger:
+                result = user_repository.login(request_model)
+
+                mock_session.query.assert_called_once_with(User)
+                mock_error_logger.assert_called_once()
+                assert result is None
