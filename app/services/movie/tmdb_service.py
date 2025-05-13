@@ -7,14 +7,15 @@ from loguru import logger
 from app.models.movie.requests import MovieCreateRequestModel
 from app.utils.enums import SearchType
 
-# Load environment variables from the .env file
+# Load environment variables
 load_dotenv()
 LANGUAGE = os.getenv("TMDB_LANGUAGE")
+REGION = os.getenv("TMDB_REGION")
 
 
 def default_request(url: str, params: Dict[str, str]) -> Optional[Dict]:
     """
-    default request method for TMDB API with timeout and exception handling.
+    Default request method for TMDB API with timeout and exception handling.
 
     Args:
         url (str): The API endpoint URL.
@@ -37,6 +38,12 @@ def default_request(url: str, params: Dict[str, str]) -> Optional[Dict]:
 
 
 class TMDBInterface:
+    """
+    Interface to interact with the TMDB API v3.
+    Provides methods to search, fetch by ID, and retrieve popular movies.
+    Handles mapping of genre IDs to names and supports pagination.
+    """
+
     def __init__(self):
         self.api_key: str = os.getenv("TMDB_API_KEY")
         self.base_url: str = "https://api.themoviedb.org/3"
@@ -45,77 +52,79 @@ class TMDBInterface:
             logger.error("TMDB_API_KEY is not set in the environment variables.")
             raise ValueError("TMDB_API_KEY is required to initialize TMDBInterface.")
 
-        logger.info("TMDBInterface initialized")
+        # Load genre mapping once
+        self.genre_map: Dict[int, str] = self._load_genre_mapping()
+        logger.info("TMDBInterface (v3) initialized with genre mapping")
+
+    def _load_genre_mapping(self) -> Dict[int, str]:
+        """
+        Loads the movie genre mapping from TMDB and returns a dict {genre_id: genre_name}.
+        """
+        url = f"{self.base_url}/genre/movie/list"
+        params = {"api_key": self.api_key, "language": LANGUAGE}
+        response = default_request(url, params)
+        if not response or "genres" not in response:
+            logger.warning("Failed to load genre mapping; proceeding with empty map")
+            return {}
+        mapping = {g.get("id"): g.get("name") for g in response.get("genres", [])}
+        logger.info(f"Loaded {len(mapping)} genres from TMDB")
+        return mapping
 
     def _fetch_movies(
-        self, endpoint: str, params: Dict[str, str]
+            self, endpoint: str, params: Dict[str, str], pages: int = 1
     ) -> List[MovieCreateRequestModel]:
         """
-        fetches a list of movies from the TMDB API based on the specified endpoint and parameters.
+        Fetches a list of movies from the TMDB API based on the specified endpoint and parameters.
+        Supports fetching multiple pages.
 
         Args:
-            endpoint (str): The API endpoint to fetch data from (e.g., "discover/movie").
-            params (Dict[str, str]): The query parameters to include in the API request.
+            endpoint (str): API endpoint (e.g., "movie/popular").
+            params (Dict[str, str]): Query parameters.
+            pages (int): Number of pages to fetch (default 1).
 
         Returns:
-            List[MovieRequestModel]: A list of MovieRequestModel objects representing the movies retrieved from the API.
-                                     returns an empty list if no results are found or an error occurs.
-
-        notes:
-            - The method constructs the full API URL using the base URL and the provided endpoint.
-            - It adds the API key and language to the query parameters automatically.
-            - if the API response does not contain a "results" key, a warning is logged, and an empty list is returned.
-            - Each movie in the response is converted into a MovieRequestModel object.
-            - Errors during the processing of individual movies are logged, and the movie is skipped.
-
-        Raises:
-            KeyError: If a required key is missing in the movie data.
-            Exception: For any other unexpected errors during movie data processing.
+            List[MovieCreateRequestModel]: Aggregated list of movies.
         """
-        url = f"{self.base_url}/{endpoint}"
-        params["api_key"] = self.api_key
-        params["language"] = LANGUAGE
-        logger.info(f"Fetching movies from endpoint: {endpoint}")
-        response = default_request(url, params)
+        all_movies: List[MovieCreateRequestModel] = []
+        for page in range(1, pages + 1):
+            url = f"{self.base_url}/{endpoint}"
+            params.update({"api_key": self.api_key, "language": LANGUAGE, "page": str(page)})
+            logger.info(f"Fetching {endpoint}, page {page}")
+            response = default_request(url, params)
 
-        if not response or "results" not in response:
-            logger.warning(f"No results found for endpoint: {endpoint}")
-            return []
+            if not response or "results" not in response:
+                logger.warning(f"No results on page {page} for endpoint: {endpoint}")
+                break
 
-        movies = []
-        for movie in response["results"]:
-            try:
-                movies.append(
-                    MovieCreateRequestModel(
-                        movie_id=movie.get("id"),
-                        title=movie.get("title"),
-                        description=movie.get("overview", "No description available"),
-                        release_date=movie.get("release_date", "2025-01-01"),
-                        runtime=movie.get("runtime", 0),
-                        poster_path=movie.get("poster_path", ""),
-                        genres=[genre["name"] for genre in movie.get("genres", [])],
-                        vote_average=movie.get("vote_average", 0.0),
-                        streaming_availability=self.streaming_availability(
-                            movie.get("id")
-                        ),
+            for movie in response["results"]:
+                try:
+                    # Map genre IDs to names
+                    genre_ids = movie.get("genre_ids", [])
+                    genres = [self.genre_map.get(gid, "Unknown") for gid in genre_ids]
+
+                    all_movies.append(
+                        MovieCreateRequestModel(
+                            movie_id=movie.get("id"),
+                            title=movie.get("title"),
+                            description=movie.get("overview", "No description available"),
+                            release_date=movie.get("release_date", "0000-00-00"),
+                            runtime=movie.get("runtime", 0),
+                            poster_path=movie.get("poster_path", ""),
+                            genres=genres,
+                            vote_average=movie.get("vote_average", 0.0),
+                            streaming_availability=self.streaming_availability(
+                                movie.get("id")
+                            ),
+                        )
                     )
-                )
-            except KeyError as error:
-                logger.error(f"Missing key in movie data: {error}")
-            except Exception as exception:
-                logger.error(f"Error processing movie data: {movie}, {exception}")
-        logger.info(f"Fetched {len(movies)} movies from endpoint: {endpoint}")
-        return movies
+                except Exception as exception:
+                    logger.error(f"Error processing movie data: {movie}, {exception}")
+        logger.info(f"Fetched total {len(all_movies)} movies from {endpoint} across {pages} pages")
+        return all_movies
 
     def movie_by_id(self, movie_id: int) -> Optional[MovieCreateRequestModel]:
         """
         Fetches the details of a movie by its ID.
-
-        Args:
-            movie_id (int): The TMDB ID of the movie.
-
-        Returns:
-            MovieRequestModel | None: The movie details as a MovieRequestModel, or None if not found.
         """
         logger.info(f"Fetching movie details for ID: {movie_id}")
         url = f"{self.base_url}/movie/{movie_id}"
@@ -127,6 +136,7 @@ class TMDBInterface:
             return None
 
         try:
+            genres = [g.get("name") for g in movie_details.get("genres", [])]
             return MovieCreateRequestModel(
                 movie_id=movie_details.get("id"),
                 title=movie_details.get("title"),
@@ -134,69 +144,84 @@ class TMDBInterface:
                 release_date=movie_details.get("release_date", "0000-00-00"),
                 runtime=movie_details.get("runtime", 0),
                 poster_path=movie_details.get("poster_path", ""),
-                genres=[genre["name"] for genre in movie_details.get("genres", [])],
+                genres=genres,
                 vote_average=movie_details.get("vote_average", 0.0),
                 streaming_availability=self.streaming_availability(movie_id),
             )
         except Exception as exception:
             logger.error(
-                f"Error creating MovieRequestModel for ID {movie_id}: {exception}"
+                f"Error creating MovieCreateRequestModel for ID {movie_id}: {exception}"
             )
             return None
 
     def search_movies(
-        self, search_type: SearchType, value: str
+            self, search_type: SearchType, value: str, pages: int = 1
     ) -> List[MovieCreateRequestModel]:
         """
-        searches for movies based on a search type (e.g., title or genre).
+        Searches for movies based on a search type (e.g., title or genre) and supports pagination.
 
         Args:
-            search_type (SearchType): The type of search (e.g., title or genre).
-            value (str): The value to search for.
+            search_type (SearchType): Type of search.
+            value (str): Search value.
+            pages (int): Number of pages to fetch.
 
         Returns:
-            list[MovieRequestModel]: A list of movies matching the search criteria.
+            List[MovieCreateRequestModel]
         """
-        logger.info(f"Searching movies by {search_type.name} with value: {value}")
+        logger.info(f"Searching movies by {search_type.name} with value: {value} across {pages} pages")
         endpoint = (
             "discover/movie" if search_type == SearchType.GENRE else "search/movie"
         )
         params = {str(search_type.value): value}
-        return self._fetch_movies(endpoint, params)
+        return self._fetch_movies(endpoint, params, pages)
 
-    def streaming_availability(self, movie_id: int) -> list[dict]:
+    def popular_movies(
+            self, pages: int = 1
+    ) -> List[MovieCreateRequestModel]:
         """
-        Fetches the streaming availability for a specific movie by its ID.
+        Fetches the most popular movies from TMDB, supporting multiple pages.
 
         Args:
-            movie_id (int): The TMDB ID of the movie.
+            pages (int): Number of pages to fetch (default is 1).
 
         Returns:
-            list[dict]: A list of streaming providers where the movie is available.
-                        Returns an empty list if no providers are found or an error occurs.
-
-        Notes:
-            - The method constructs the API URL for fetching watch providers for the given movie ID.
-            - If the API response does not contain a "results" key, a warning is logged, and an empty list is returned.
-            - The method extracts "flatrate" providers from the response for all available countries.
-            - Errors during the processing of the response are logged, and the method returns an empty list.
-
-        Raises:
-            KeyError: If a required key is missing in the streaming availability data.
+            List[MovieCreateRequestModel]: A list of popular movies.
         """
-        url: str = f"{self.base_url}/movie/{movie_id}/watch/providers"
-        params: Dict[str, str] = {"api_key": self.api_key}
-        response = default_request(url, params)
+        logger.info(f"Fetching popular movies across {pages} pages")
+        return self._fetch_movies("movie/popular", {}, pages)
 
-        if not response or "results" not in response:
-            logger.warning(f"No streaming availability found for movie ID: {movie_id}")
+    def streaming_availability(self, movie_id: int) -> List[dict]:
+        """
+        Fetches the flatrate streaming providers for a given movie in the configured region.
+        Returns a deduplicated list of:
+          - provider_id
+          - provider_name
+          - logo_path
+        """
+        url = f"{self.base_url}/movie/{movie_id}/watch/providers"
+        params = {
+            "api_key": self.api_key,
+            "language": LANGUAGE,
+            "watch_region": REGION,
+        }
+        data = default_request(url, params)
+        if not data or "results" not in data or REGION not in data["results"]:
+            logger.warning(f"No providers for movie {movie_id} in region {REGION}")
             return []
 
-        providers = []
-        try:
-            for country_data in response["results"].values():
-                if "flatrate" in country_data:
-                    providers.extend(country_data["flatrate"])
-        except KeyError as error:
-            logger.error(f"Missing key in streaming availability data: {error}")
+        flatrate = data["results"][REGION].get("flatrate", [])
+        providers: List[dict] = []
+        seen_ids = set()
+
+        for p in flatrate:
+            pid = p.get("provider_id")
+            if pid and pid not in seen_ids:
+                seen_ids.add(pid)
+                providers.append({
+                    "provider_id": pid,
+                    "provider_name": p.get("provider_name", ""),
+                    "logo_path": p.get("logo_path", ""),
+                })
+
+        logger.info(f"Found {len(providers)} streaming providers for movie {movie_id} in {REGION}")
         return providers
