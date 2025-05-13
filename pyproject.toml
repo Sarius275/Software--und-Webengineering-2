@@ -20,7 +20,8 @@ dependencies = [
     "flask-jwt-extended>=4.7.1",
     "flasgger>=0.9.7.1",
     "cryptography>=44.0.3",
-    "pip>=25.0.1"
+    "pip>=25.0.1",
+    "bcrypt-flask>=1.0.2",
 ]
 
 [tool.ruff]
