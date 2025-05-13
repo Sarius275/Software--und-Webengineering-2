@@ -219,15 +219,15 @@ class TMDBInterface:
         providers: List[dict] = []
         seen_ids = set()
 
-        for p in flatrate:
-            pid = p.get("provider_id")
+        for provider in flatrate:
+            pid = provider.get("provider_id")
             if pid and pid not in seen_ids:
                 seen_ids.add(pid)
                 providers.append(
                     {
                         "provider_id": pid,
-                        "provider_name": p.get("provider_name", ""),
-                        "logo_path": p.get("logo_path", ""),
+                        "provider_name": provider.get("provider_name", ""),
+                        "logo_path": provider.get("logo_path", ""),
                     }
                 )
 
