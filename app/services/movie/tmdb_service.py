@@ -1,16 +1,13 @@
-import os
 import requests
-from dotenv import load_dotenv
 from typing import Optional, Dict, List
 from loguru import logger
 
 from app.models.movie.requests import MovieCreateRequestModel
 from app.utils.enums import SearchType
+from app.config import Settings
 
-# Load environment variables
-load_dotenv()
-LANGUAGE = os.getenv("TMDB_LANGUAGE")
-REGION = os.getenv("TMDB_REGION")
+LANGUAGE = Settings.LANGUAGE
+REGION = Settings.REGION
 
 
 def default_request(url: str, params: Dict[str, str]) -> Optional[Dict]:
@@ -45,7 +42,7 @@ class TMDBInterface:
     """
 
     def __init__(self):
-        self.api_key: str = os.getenv("TMDB_API_KEY")
+        self.api_key: str = Settings.TMDB_API_KEY
         self.base_url: str = "https://api.themoviedb.org/3"
 
         if not self.api_key:
