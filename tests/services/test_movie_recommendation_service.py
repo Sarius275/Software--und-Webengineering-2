@@ -112,5 +112,5 @@ class TestMovieRecommendationService:
 
             assert result is None
             mock_logger.assert_called_once_with(
-                "Error while fetching random movies: Test exception"
+                "Error while fetching popular movies: Test exception"
             )
