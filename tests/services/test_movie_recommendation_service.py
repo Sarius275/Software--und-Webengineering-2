@@ -38,7 +38,7 @@ class TestMovieRecommendationService:
         mock_repository: MagicMock,
     ):
         """Tests successful recommendations based on genres."""
-        mock_repository.mock_movies_by_genres.return_value = [
+        mock_repository.movies_by_genres.return_value = [
             MovieRecommendationResponseModel(
                 movie_id=1, title="Test Movie 1", genres=["Action"], vote_average=8.0
             ),
@@ -55,7 +55,7 @@ class TestMovieRecommendationService:
         assert len(result) == 2
         assert result[0].title == "Test Movie 1"
         assert result[1].title == "Test Movie 2"
-        mock_repository.mock_movies_by_genres.assert_called_once_with([1, 2])
+        mock_repository.movies_by_genres.assert_called_once_with([1, 2])
 
     def test_recommendations_popular_movies_success(
         self,
@@ -63,7 +63,7 @@ class TestMovieRecommendationService:
         mock_repository: MagicMock,
     ):
         """Tests successful recommendations for popular movies."""
-        mock_repository.mock_popular_movies.return_value = [
+        mock_repository.popular_movies.return_value = [
             MovieRecommendationResponseModel(
                 movie_id=3, title="Popular Movie 1", genres=["Comedy"], vote_average=9.0
             ),
@@ -77,7 +77,7 @@ class TestMovieRecommendationService:
         assert len(result) == 2
         assert result[0].title == "Popular Movie 1"
         assert result[1].title == "Popular Movie 2"
-        mock_repository.mock_popular_movies.assert_called_once()
+        mock_repository.popular_movies.assert_called_once()
 
     def test_recommendations_by_genres_exception(
         self,
@@ -85,10 +85,10 @@ class TestMovieRecommendationService:
         mock_repository: MagicMock,
     ):
         """Tests error handling when fetching recommendations by genres."""
-        mock_repository.mock_movies_by_genres.side_effect = Exception("Test exception")
+        mock_repository.movies_by_genres.side_effect = Exception("Test exception")
 
         with patch(
-            "app.services.movie_recommendation_services.logger.error"
+            "app.services.movie.movie_recommendation_services.logger.error"
         ) as mock_logger:
             result = recommendation_service._by_genres([1, 2])
 
@@ -103,14 +103,14 @@ class TestMovieRecommendationService:
         mock_repository: MagicMock,
     ):
         """Tests error handling when fetching popular movie recommendations."""
-        mock_repository.mock_popular_movies.side_effect = Exception("Test exception")
+        mock_repository.popular_movies.side_effect = Exception("Test exception")
 
         with patch(
-            "app.services.movie_recommendation_services.logger.error"
+            "app.services.movie.movie_recommendation_services.logger.error"
         ) as mock_logger:
             result = recommendation_service._popular_movies()
 
             assert result is None
             mock_logger.assert_called_once_with(
-                "Error while fetching random movies: Test exception"
+                "Error while fetching popular movies: Test exception"
             )
