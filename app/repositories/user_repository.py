@@ -1,4 +1,6 @@
 import uuid
+
+from flask_bcrypt import check_password_hash
 from sqlalchemy.orm import Session
 
 from app.models.user import User
@@ -8,6 +10,7 @@ from app.models.user.requests import (
     UserChangePasswordRequestModel,
     UserDeleteRequestModel,
     UserChangeUsernameRequestModel,
+    UserLoginRequestModel,
 )
 from app.models.user.responses.user_response_model import UserResponseModel
 from app.repositories import DatabaseConnector, Repository
@@ -41,6 +44,8 @@ class UserRepository(Repository):
              UserResponseModel: The created user as a response model, or None if an error occurs.
         """
 
+        logger.info(f"Create user request with email {request_model.email}")
+
         user = User(
             username=request_model.username,
             email=request_model.email,
@@ -49,6 +54,8 @@ class UserRepository(Repository):
 
         session.add(user)
         session.commit()
+        logger.info(f"Create user with email {request_model.email} successful")
+
         return UserResponseModel(user.user_id, user.username)
 
     @Repository.with_session(
@@ -87,9 +94,8 @@ class UserRepository(Repository):
             bool: True when the user is successfully deleted
         """
 
-        user = self.user(
-            request_model.user_id
-        )  # replace maybe later with the user_with_request_model
+        logger.info(f"Delete user request for user {request_model.user_id}")
+        user = self.user(request_model.user_id)
 
         if user is None:
             logger.warning(
@@ -106,6 +112,11 @@ class UserRepository(Repository):
 
         session.delete(user)
         session.commit()
+
+        logger.info(
+            f"Delete user request for user {request_model.user_id} successful, User deleted!"
+        )
+
         return True
 
     @Repository.with_session(
@@ -124,6 +135,7 @@ class UserRepository(Repository):
             bool: True when the password was successfully changed
         """
 
+        logger.info(f"Change password request for user {request_model.user_id}")
         user = self.user(request_model.user_id)
         if user is None:
             logger.warning(
@@ -131,7 +143,7 @@ class UserRepository(Repository):
             )
             return False
 
-        if user.password != request_model.old_password:
+        if not check_password_hash(user.password, request_model.old_password):
             logger.warning(
                 f"Attention! Change the password of the user {request_model.user_id} failed because the old password does not match"
             )
@@ -147,6 +159,11 @@ class UserRepository(Repository):
         user.password = request_model.new_password
         session.add(user)
         session.commit()
+
+        logger.info(
+            f"Change password request for user {request_model.user_id} successful, new password set!"
+        )
+
         return True
 
     @Repository.with_session(
@@ -165,7 +182,9 @@ class UserRepository(Repository):
             bool: True when the username was successfully changed
         """
 
+        logger.info(f"Change username request for user {request_model.user_id}")
         user = self.user(request_model.user_id)
+
         if user is None:
             logger.warning(
                 f"Attention! Change the username of the user {request_model.user_id} failed due to a data inconsistency"
@@ -181,7 +200,43 @@ class UserRepository(Repository):
         user.username = request_model.new_username
         session.add(user)
         session.commit()
+
+        logger.info(
+            f"Change username request for user {request_model.user_id} successful, new username set!"
+        )
+
         return True
+
+    @Repository.with_session("An error occurred when the user logged in")
+    def login(
+        self, request_model: UserLoginRequestModel, session: Session
+    ) -> UserResponseModel | None:
+        """
+        Method to login in the user
+
+        Args:
+            request_model (UserLoginRequestModel): Request model containing the login data
+            session (Session): Database session injected by the decorator (not relevant)
+
+        Returns:
+            UserResponseModel:
+        """
+        logger.info(f"Login try with email {request_model.email}")
+        user = session.query(User).filter_by(email=request_model.email).first()
+
+        if user is None:
+            logger.error(
+                f"No user was found during login attempts. Entered email: {request_model.email}"
+            )
+            return None
+
+        if check_password_hash(user.password, request_model.password):
+            logger.info(f"Login for email: {request_model.email} successful")
+            return UserResponseModel.convert(user)
+        logger.error(
+            f"Wrong password during login attempts. Entered email: {request_model.email}"
+        )
+        return None
 
     @Repository.with_session(
         "An error occurred while checking whether the username already exists",
