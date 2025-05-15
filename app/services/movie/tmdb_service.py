@@ -155,7 +155,10 @@ class TMDBInterface:
             return None
 
         try:
-            genre_list = [g.get("name") for g in detail_data.get("genres", [])]
+            raw_genre_ids = detail_data.get("genre_ids", [])
+            genre_names = [
+                self.genre_id_to_name.get(gid, "Unknown") for gid in raw_genre_ids
+            ]
             return MovieCreateRequestModel(
                 movie_id=detail_data.get("id"),
                 title=detail_data.get("title", ""),
@@ -163,7 +166,7 @@ class TMDBInterface:
                 release_date=detail_data.get("release_date", "0000-00-00"),
                 runtime=detail_data.get("runtime", 0),
                 poster_path=detail_data.get("poster_path", ""),
-                genres=genre_list,
+                genres=genre_names,
                 vote_average=detail_data.get("vote_average", 0.0),
                 streaming_availability=self.streaming_availability(movie_id),
             )
