@@ -88,7 +88,7 @@ class TestMovieRecommendationService:
         mock_repository.movies_by_genres.side_effect = Exception("Test exception")
 
         with patch(
-            "app.services.movie_recommendation_services.logger.error"
+            "app.services.movie.movie_recommendation_services.logger.error"
         ) as mock_logger:
             result = recommendation_service._by_genres([1, 2])
 
@@ -106,7 +106,7 @@ class TestMovieRecommendationService:
         mock_repository.popular_movies.side_effect = Exception("Test exception")
 
         with patch(
-            "app.services.movie_recommendation_services.logger.error"
+            "app.services.movie.movie_recommendation_services.logger.error"
         ) as mock_logger:
             result = recommendation_service._popular_movies()
 
