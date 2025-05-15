@@ -4,11 +4,11 @@ from loguru import logger
 
 from app.models.movie.requests import MovieCreateRequestModel
 from app.utils.enums import SearchType
-from app.config import Settings
+from app.config import settings
 
 # Load configuration from Settings
-LANGUAGE = Settings.LANGUAGE
-REGION = Settings.REGION
+LANGUAGE = settings.LANGUAGE
+REGION = settings.REGION
 
 
 def default_request(endpoint_url: str, query_params: Dict[str, str]) -> Optional[Dict]:
@@ -43,7 +43,7 @@ class TMDBInterface:
     """
 
     def __init__(self):
-        self.api_key: str = Settings.TMDB_API_KEY
+        self.api_key: str = settings.TMDB_API_KEY
         self.base_url: str = "https://api.themoviedb.org/3"
 
         if not self.api_key:
