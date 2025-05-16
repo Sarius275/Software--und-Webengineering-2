@@ -46,3 +46,24 @@ UserCreateResponse:
     username:
       type: string
       example: "testuser"
+
+UserLoginRequest:
+  type: object
+  properties:
+    username:
+      type: string
+      example: "testuser"
+    password:
+      type: string
+      format: password
+      example: "password123"
+  required:
+    - username
+    - password
+
+UserLoginResponse:
+  type: object
+  properties:
+    access_token:
+      type: string
+      example: "eyJ0eXAiOi
