@@ -1,11 +1,20 @@
 from app.models.movie import Movie
+from app.models.user import User
+
+
+# TODO: get user id from response model
 
 
 class Candidate:
-    votes = 0
+    dic_voters = {}
 
-    def __init__(self, movie: Movie):
+    def __init__(self, movie: Movie, user: User):
         self.movie = movie
+        self.user = user
 
-    def vote(self):
-        pass
+    # dcit für jeden user einen vote
+    def add_vote(self, user: User, vote: int):
+        self.dic_voters[user.id] = vote
+
+    def get_votes(self):
+        return self.votes
