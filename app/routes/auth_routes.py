@@ -60,14 +60,14 @@ def check_auth_redirect() -> Optional[Response]:
                 "name": "body",
                 "in": "body",
                 "required": True,
-                "schema": {"$ref": "schemas/user_schema#/UserCreateRequest"},
+                "schema": {"$ref": "./schemas/user_schema.yaml#/UserCreateRequest"},
                 "description": "Login credentials",
             }
         ],
         "responses": {
             200: {
                 "description": "Successful login; tokens set in cookies",
-                "schema": {"$ref": "schemas/user_schema#/User"},
+                "schema": {"$ref": "./schemas/user_schema.yaml#/User"},
             },
             400: {"description": "Missing or invalid credentials"},
             401: {"description": "Unauthorized"},
@@ -131,13 +131,13 @@ def login() -> Union[str, Response]:
                 "name": "body",
                 "in": "body",
                 "required": True,
-                "schema": {"$ref": "schemas/user_schema#/UserCreateRequest"},
+                "schema": {"$ref": "./schemas/user_schema.yaml#/UserCreateRequest"},
             }
         ],
         "responses": {
             200: {
                 "description": "Successful registration",
-                "schema": {"$ref": "schemas/user_schema#/UserResponse"},
+                "schema": {"$ref": "./schemas/user_schema.yaml#/UserResponse"},
             },
             400: {"description": "Validation errors or duplicate username/email"},
         },
@@ -257,7 +257,7 @@ def refresh() -> Response:
         "responses": {
             200: {
                 "description": "User account details",
-                "schema": {"$ref": "schemas/user_schema#/UserResponse"},
+                "schema": {"$ref": "./schemas/user_schema.yaml#/UserResponse"},
             },
             401: {"description": "Missing or invalid access token"},
         },
