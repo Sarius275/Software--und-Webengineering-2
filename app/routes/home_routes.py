@@ -9,18 +9,9 @@ bp = Blueprint("home_routes", __name__)
 @swag_from(
     {
         "tags": ["Home"],
-        "summary": "Render the home page",
-        "description": "Handles GET requests to the root URL and renders the home page.",
-        "responses": {
-            200: {
-                "description": "HTML content of the home page",
-                "content": {
-                    "text/html": {
-                        "example": "<html><body><h1>MovieMatcher</h1></body></html>"
-                    }
-                },
-            }
-        },
+        "summary": "Home page",
+        "description": "Main landing page of the application",
+        "responses": {200: {"description": "Successfully rendered home page"}},
     }
 )
 def index():
@@ -37,9 +28,15 @@ def index():
 @bp.route("/explore")
 @swag_from(
     {
-        "tags": ["Explore"],
-        "summary": "Render the explore page",
-        "description": "Handles GET requests to the explore page and renders the explore page.",
+        "tags": ["Movies"],
+        "summary": "Explore movies",
+        "description": "Browse and discover movies",
+        "responses": {
+            200: {
+                "description": "Movie exploration page",
+                "schema": {"$ref": "schemas/movie_schema#/MovieSearchResponse"},
+            }
+        },
     }
 )
 def explore():
@@ -56,9 +53,16 @@ def explore():
 @jwt_required(optional=True)
 @swag_from(
     {
-        "tags": ["Recommendations"],
-        "summary": "Render the recommendations page",
-        "description": "Handles GET requests to the recommendations page and renders the recommendations page.",
+        "tags": ["Movies"],
+        "summary": "Get movie recommendations",
+        "description": "Personalized movie recommendations for logged-in users, general recommendations for others",
+        "security": [{"bearer": []}],
+        "responses": {
+            200: {
+                "description": "Movie recommendations",
+                "schema": {"$ref": "schemas/movie_schema#/MovieRecommendationResponse"},
+            }
+        },
     }
 )
 def recommendations():
