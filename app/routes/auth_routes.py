@@ -1,3 +1,4 @@
+from flasgger import swag_from
 from flask import (
     Blueprint,
     render_template,
@@ -49,6 +50,30 @@ def check_auth_redirect() -> Optional[Response]:
 
 
 @bp.route("/login", methods=["GET", "POST"])
+@swag_from(
+    {
+        "tags": ["Authentication"],
+        "summary": "User login",
+        "description": "Handles GET and POST for user login. GET returns the login form; POST processes credentials and sets JWT cookies.",
+        "parameters": [
+            {
+                "name": "body",
+                "in": "body",
+                "required": True,
+                "schema": {"$ref": "schemas/user_schema#/UserCreateRequest"},
+                "description": "Login credentials",
+            }
+        ],
+        "responses": {
+            200: {
+                "description": "Successful login; tokens set in cookies",
+                "schema": {"$ref": "schemas/user_schema#/User"},
+            },
+            400: {"description": "Missing or invalid credentials"},
+            401: {"description": "Unauthorized"},
+        },
+    }
+)
 def login() -> Union[str, Response]:
     """
     Handle login requests.
@@ -96,6 +121,28 @@ def login() -> Union[str, Response]:
 
 
 @bp.route("/signup", methods=["GET", "POST"])
+@swag_from(
+    {
+        "tags": ["Authentication"],
+        "summary": "User signup",
+        "description": "Handles GET and POST for new user registration.",
+        "parameters": [
+            {
+                "name": "body",
+                "in": "body",
+                "required": True,
+                "schema": {"$ref": "schemas/user_schema#/UserCreateRequest"},
+            }
+        ],
+        "responses": {
+            200: {
+                "description": "Successful registration",
+                "schema": {"$ref": "schemas/user_schema#/UserResponse"},
+            },
+            400: {"description": "Validation errors or duplicate username/email"},
+        },
+    }
+)
 def signup() -> Union[str, Response]:
     """
     Handle signup requests.
@@ -154,6 +201,14 @@ def signup() -> Union[str, Response]:
 
 
 @bp.route("/logout")
+@swag_from(
+    {
+        "tags": ["Authentication"],
+        "summary": "User logout",
+        "description": "Clears JWT cookies and redirects to home page.",
+        "responses": {302: {"description": "Redirect to home page with cookies unset"}},
+    }
+)
 def logout() -> Response:
     """
     Handles logout requests by clearing JWT cookies.
@@ -169,6 +224,17 @@ def logout() -> Response:
 
 @bp.route("/refresh", methods=["GET", "POST"])
 @jwt_required(refresh=True)
+@swag_from(
+    {
+        "tags": ["Authentication"],
+        "summary": "Refresh access token",
+        "description": "Uses a valid refresh token to issue a new access token with rotation.",
+        "responses": {
+            200: {"description": "New tokens set in cookies"},
+            401: {"description": "Invalid or missing refresh token"},
+        },
+    }
+)
 def refresh() -> Response:
     """
     Refreshes the access token using a valid refresh token.
@@ -182,6 +248,21 @@ def refresh() -> Response:
 
 @bp.route("/account")
 @jwt_required()
+@swag_from(
+    {
+        "tags": ["Authentication"],
+        "summary": "Get account info",
+        "description": "Protected endpoint returning current user's account information.",
+        "security": [{"bearer": []}],
+        "responses": {
+            200: {
+                "description": "User account details",
+                "schema": {"$ref": "schemas/user_schema#/UserResponse"},
+            },
+            401: {"description": "Missing or invalid access token"},
+        },
+    }
+)
 def account() -> Union[str, Response]:
     """
     Protected route that displays user account information.
