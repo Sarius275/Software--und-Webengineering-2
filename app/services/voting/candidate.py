@@ -17,4 +17,7 @@ class Candidate:
         self.dic_voters[user.id] = vote
 
     def get_votes(self):
-        return self.votes
+        vote_count = 0
+        for user in self.dic_voters:
+            vote_count += self.dic_voters[user]
+        return vote_count
