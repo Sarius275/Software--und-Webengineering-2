@@ -34,7 +34,7 @@ def index():
         "responses": {
             200: {
                 "description": "Movie exploration page",
-                "schema": {"$ref": "schemas/movie_schema#/MovieSearchResponse"},
+                "schema": {"$ref": "./schemas/movie_schema.yaml#/MovieSearchResponse"},
             }
         },
     }
@@ -60,7 +60,9 @@ def explore():
         "responses": {
             200: {
                 "description": "Movie recommendations",
-                "schema": {"$ref": "schemas/movie_schema#/MovieRecommendationResponse"},
+                "schema": {
+                    "$ref": "./schemas/movie_schema.yaml#/MovieRecommendationResponse"
+                },
             }
         },
     }
