@@ -63,16 +63,16 @@ class TMDBInterface:
             Dict[int, str]: Dictionary mapping genre IDs to their names.
         """
         genres_url = f"{self.base_url}/genre/movie/list"
-        parameters = {"api_key": self.api_key, "language": LANGUAGE}
-        json_data = default_request(genres_url, parameters)
-        if not json_data or "genres" not in json_data:
+        api_request_parameters = {"api_key": self.api_key, "language": LANGUAGE}
+        genre_data = default_request(genres_url, api_request_parameters)
+        if not genre_data or "genres" not in genre_data:
             logger.warning("Genre mapping could not be loaded; using empty mapping.")
             return {}
-        mapping = {
-            entry.get("id"): entry.get("name") for entry in json_data.get("genres", [])
+        genre_id_to_name_map = {
+            entry.get("id"): entry.get("name") for entry in genre_data.get("genres", [])
         }
-        logger.info(f"Loaded {len(mapping)} genres from TMDB.")
-        return mapping
+        logger.info(f"Loaded {len(genre_id_to_name_map)} genres from TMDB.")
+        return genre_id_to_name_map
 
     def _fetch_movies(
         self,
