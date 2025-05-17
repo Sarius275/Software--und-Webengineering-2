@@ -1,0 +1,86 @@
+paths:
+  /groups:
+    get:
+      tags:
+        - Groups
+      summary: List user groups
+      description: Displays all groups that the current user is a member of
+      security:
+        - bearer: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+          description: Page number for pagination
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          description: Number of groups per page
+      responses:
+        '200':
+          description: List of user groups
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/group_schema.yaml#/components/schemas/GroupListResponse'
+        '401':
+          description: Unauthorized - User not logged in
+
+  /groups/create:
+    post:
+      tags:
+        - Groups
+      summary: Create new group
+      description: Create a new movie watching group
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/group_schema.yaml#/components/schemas/GroupCreateRequest'
+      responses:
+        '200':
+          description: Group successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/group_schema.yaml#/components/schemas/GroupResponse'
+        '400':
+          description: Invalid request data
+        '401':
+          description: Unauthorized - User not logged in
+
+  /groups/{group_id}:
+    get:
+      tags:
+        - Groups
+      summary: View group details
+      description: Displays detailed information about a specific group
+      security:
+        - bearer: []
+      parameters:
+        - name: group_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Unique identifier of the group
+      responses:
+        '200':
+          description: Group details
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/group_schema.yaml#/components/schemas/GroupDetailResponse'
+        '401':
+          description: Unauthorized - User not logged in
+        '404':
+          description: Group not found
