@@ -49,7 +49,7 @@ paths:
       summary: Get movie recommendations
       description: Personalized movie recommendations for logged-in users, general recommendations for others
       security:
-        - bearer: [ ]
+        - bearer: []
       responses:
         '200':
           description: Movie recommendations
@@ -65,7 +65,7 @@ paths:
       summary: List user groups
       description: Displays all groups that the current user is a member of
       security:
-        - bearer: [ ]
+        - bearer: []
       parameters:
         - name: page
           in: query
@@ -98,7 +98,7 @@ paths:
       summary: Create new group
       description: Create a new movie watching group
       security:
-        - bearer: [ ]
+        - bearer: []
       requestBody:
         required: true
         content:
@@ -124,7 +124,7 @@ paths:
       summary: View group details
       description: Displays detailed information about a specific group
       security:
-        - bearer: [ ]
+        - bearer: []
       parameters:
         - name: group_id
           in: path
@@ -245,7 +245,7 @@ paths:
       summary: Get account info
       description: Protected endpoint returning current user's account information.
       security:
-        - bearer: [ ]
+        - bearer: []
       responses:
         '200':
           description: User account details
@@ -507,7 +507,7 @@ components:
           example: "Batman"
         search_type:
           type: string
-          enum: [ TITLE, GENRE, ACTOR ]
+          enum: [TITLE, GENRE, ACTOR]
           example: "TITLE"
         offset:
           type: integer
