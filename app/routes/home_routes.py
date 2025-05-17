@@ -10,7 +10,6 @@ bp = Blueprint("home_routes", __name__)
     {
         "tags": ["Home"],
         "summary": "Render home page",
-        "description": "Handles GET requests to the root URL and renders the home page.",
         "responses": {200: {"description": "Home page content"}},
     }
 )
@@ -30,7 +29,6 @@ def index():
     {
         "tags": ["Home"],
         "summary": "Render explore page",
-        "description": "Handles GET requests to the explore page.",
         "responses": {200: {"description": "Explore page content"}},
     }
 )
@@ -50,16 +48,10 @@ def explore():
     {
         "tags": ["Home"],
         "summary": "Render recommendations page",
-        "description": "Renders recommendations, personalized if JWT present or general otherwise.",
         "responses": {
             200: {
                 "description": "Recommendation list",
-                "schema": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/components/schemas/MovieRecommendationResponse"
-                    },
-                },
+                "schema": {"$ref": "#/components/schemas/MovieSearchResponse"},
             }
         },
     }

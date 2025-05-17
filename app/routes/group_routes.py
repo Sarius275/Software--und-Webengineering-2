@@ -9,14 +9,10 @@ bp = Blueprint("group_routes", __name__, url_prefix="/groups")
     {
         "tags": ["Groups"],
         "summary": "List groups",
-        "description": "Displays all groups belonging to the authenticated user.",
         "responses": {
             200: {
                 "description": "List of groups",
-                "schema": {
-                    "type": "array",
-                    "items": {"$ref": "#/components/schemas/MovieCreateResponse"},
-                },
+                "schema": {"$ref": "#/components/schemas/GroupListResponse"},
             }
         },
     }
@@ -30,9 +26,23 @@ def list_groups():
 @swag_from(
     {
         "tags": ["Groups"],
-        "summary": "Create group form",
-        "description": "Renders a form for creating a new group.",
-        "responses": {200: {"description": "Group creation form"}},
+        "summary": "Create a new group",
+        "parameters": [
+            {
+                "name": "body",
+                "in": "body",
+                "required": True,
+                "schema": {"$ref": "#/components/schemas/GroupCreateRequest"},
+                "description": "Group creation payload",
+            }
+        ],
+        "responses": {
+            201: {
+                "description": "Group created successfully",
+                "schema": {"$ref": "#/components/schemas/GroupDetailResponse"},
+            },
+            400: {"description": "Validation errors"},
+        },
     }
 )
 def create_group():
@@ -44,21 +54,20 @@ def create_group():
 @swag_from(
     {
         "tags": ["Groups"],
-        "summary": "View group",
-        "description": "Displays detailed information for the group identified by group_id.",
+        "summary": "View group details",
         "parameters": [
             {
                 "name": "group_id",
                 "in": "path",
-                "type": "integer",
+                "schema": {"type": "integer"},
                 "required": True,
                 "description": "ID of the group",
             }
         ],
         "responses": {
             200: {
-                "description": "Group details",
-                "schema": {"$ref": "#/components/schemas/MovieRecommendationResponse"},
+                "description": "Group details fetched",
+                "schema": {"$ref": "#/components/schemas/GroupDetailResponse"},
             },
             404: {"description": "Group not found"},
         },

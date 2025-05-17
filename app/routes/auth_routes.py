@@ -125,7 +125,6 @@ def login() -> Union[str, Response]:
     {
         "tags": ["Authentication"],
         "summary": "User signup",
-        "description": "Handles GET and POST for new user registration.",
         "parameters": [
             {
                 "name": "body",
@@ -255,7 +254,6 @@ def refresh() -> Response:
     {
         "tags": ["Authentication"],
         "summary": "Get account info",
-        "description": "Protected endpoint returning current user's account information.",
         "responses": {
             200: {
                 "description": "Account details",
