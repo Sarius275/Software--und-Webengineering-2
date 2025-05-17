@@ -60,14 +60,14 @@ def check_auth_redirect() -> Optional[Response]:
                 "name": "body",
                 "in": "body",
                 "required": True,
-                "schema": {"$ref": "#/components/schemas/UserCreateRequest"},
-                "description": "Login credentials",
+                "schema": {"$ref": "#/components/schemas/UserLoginRequest"},
+                "description": "Login credentials payload",
             }
         ],
         "responses": {
             200: {
                 "description": "Successful login; tokens set in cookies",
-                "schema": {"$ref": "#/components/schemas/User"},
+                "schema": {"$ref": "#/components/schemas/UserLoginResponse"},
             },
             400: {"description": "Missing or invalid credentials"},
             401: {"description": "Unauthorized"},
@@ -125,14 +125,14 @@ def login() -> Union[str, Response]:
     {
         "tags": ["Authentication"],
         "summary": "User signup",
-        "description": "Handles GET and POST for new user registration. Validates input, creates user, and issues JWT cookies.",
+        "description": "Handles GET and POST for new user registration.",
         "parameters": [
             {
                 "name": "body",
                 "in": "body",
                 "required": True,
                 "schema": {"$ref": "#/components/schemas/UserCreateRequest"},
-                "description": "User registration payload",
+                "description": "Registration payload",
             }
         ],
         "responses": {
@@ -229,11 +229,10 @@ def logout() -> Response:
     {
         "tags": ["Authentication"],
         "summary": "Refresh access token",
-        "description": "Uses a valid refresh token to issue a new access token with rotation.",
         "responses": {
             200: {
                 "description": "New tokens set in cookies",
-                "schema": {"$ref": "#/components/schemas/User"},
+                "schema": {"$ref": "#/components/schemas/UserLoginResponse"},
             },
             401: {"description": "Invalid or missing refresh token"},
         },
