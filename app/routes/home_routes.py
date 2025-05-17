@@ -6,7 +6,14 @@ bp = Blueprint("home_routes", __name__)
 
 
 @bp.route("/")
-@swag_from("swagger_template.yaml")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render home page",
+        "description": "Handles GET requests to the root URL and renders the home page.",
+        "responses": {200: {"description": "Home page content"}},
+    }
+)
 def index():
     """
     Hands GET requests to the root URL (/).
@@ -19,7 +26,14 @@ def index():
 
 
 @bp.route("/explore")
-@swag_from("swagger_template.yaml")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render explore page",
+        "description": "Handles GET requests to the explore page.",
+        "responses": {200: {"description": "Explore page content"}},
+    }
+)
 def explore():
     """
     Handles GET requests to the explore page.
@@ -32,7 +46,24 @@ def explore():
 
 @bp.route("/recommendations")
 @jwt_required(optional=True)
-@swag_from("swagger_template.yaml")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render recommendations page",
+        "description": "Renders recommendations, personalized if JWT present or general otherwise.",
+        "responses": {
+            200: {
+                "description": "Recommendation list",
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/components/schemas/MovieRecommendationResponse"
+                    },
+                },
+            }
+        },
+    }
+)
 def recommendations():
     """
     Handles GET requests to the recommendations page.
