@@ -60,7 +60,7 @@ def check_auth_redirect() -> Optional[Response]:
                 "name": "body",
                 "in": "body",
                 "required": True,
-                "schema": {"$ref": "../schemas/user_schema.yaml#/UserCreateRequest"},
+                "schema": {"$ref": "app/schemas/user_schema.yaml#/UserCreateRequest"},
                 "description": "Login credentials",
             }
         ],
