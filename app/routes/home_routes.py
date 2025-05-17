@@ -46,7 +46,7 @@ def explore():
 @jwt_required(optional=True)
 @swag_from(
     {
-        "tags": ["Home"],
+        "tags": ["Movies"],
         "summary": "Render recommendations page",
         "responses": {
             200: {
