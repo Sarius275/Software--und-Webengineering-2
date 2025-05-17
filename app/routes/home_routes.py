@@ -6,14 +6,7 @@ bp = Blueprint("home_routes", __name__)
 
 
 @bp.route("/")
-@swag_from(
-    {
-        "tags": ["Home"],
-        "summary": "Home page",
-        "description": "Main landing page of the application",
-        "responses": {200: {"description": "Successfully rendered home page"}},
-    }
-)
+@swag_from("swagger_docs/home_routes.yaml")
 def index():
     """
     Hands GET requests to the root URL (/).
@@ -26,19 +19,7 @@ def index():
 
 
 @bp.route("/explore")
-@swag_from(
-    {
-        "tags": ["Movies"],
-        "summary": "Explore movies",
-        "description": "Browse and discover movies",
-        "responses": {
-            200: {
-                "description": "Movie exploration page",
-                "schema": {"$ref": "./schemas/movie_schema.yaml#/MovieSearchResponse"},
-            }
-        },
-    }
-)
+@swag_from("swagger_docs/home_routes.yaml")
 def explore():
     """
     Handles GET requests to the explore page.
@@ -51,22 +32,7 @@ def explore():
 
 @bp.route("/recommendations")
 @jwt_required(optional=True)
-@swag_from(
-    {
-        "tags": ["Movies"],
-        "summary": "Get movie recommendations",
-        "description": "Personalized movie recommendations for logged-in users, general recommendations for others",
-        "security": [{"bearer": []}],
-        "responses": {
-            200: {
-                "description": "Movie recommendations",
-                "schema": {
-                    "$ref": "./schemas/movie_schema.yaml#/MovieRecommendationResponse"
-                },
-            }
-        },
-    }
-)
+@swag_from("swagger_docs/home_routes.yaml")
 def recommendations():
     """
     Handles GET requests to the recommendations page.

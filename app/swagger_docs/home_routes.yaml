@@ -1,0 +1,40 @@
+paths:
+  /:
+    get:
+      tags:
+        - Home
+      summary: Home page
+      description: Main landing page of the application
+      responses:
+        '200':
+          description: Successfully rendered home page
+
+  /explore:
+    get:
+      tags:
+        - Movies
+      summary: Explore movies
+      description: Browse and discover movies
+      responses:
+        '200':
+          description: Movie exploration page
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/movie_schema.yaml#/components/schemas/MovieSearchResponse'
+
+  /recommendations:
+    get:
+      tags:
+        - Movies
+      summary: Get movie recommendations
+      description: Personalized movie recommendations for logged-in users, general recommendations for others
+      security:
+        - bearer: []
+      responses:
+        '200':
+          description: Movie recommendations
+          content:
+            application/json:
+              schema:
+                $ref: '../schemas/movie_schema.yaml#/components/schemas/MovieRecommendationResponse'
