@@ -6,7 +6,7 @@ bp = Blueprint("home_routes", __name__)
 
 
 @bp.route("/")
-@swag_from("swagger_docs/home_routes.yaml")
+@swag_from("../swagger_docs/home_routes.yaml")
 def index():
     """
     Hands GET requests to the root URL (/).
@@ -19,7 +19,7 @@ def index():
 
 
 @bp.route("/explore")
-@swag_from("swagger_docs/home_routes.yaml")
+@swag_from("../swagger_docs/home_routes.yaml")
 def explore():
     """
     Handles GET requests to the explore page.
@@ -32,7 +32,7 @@ def explore():
 
 @bp.route("/recommendations")
 @jwt_required(optional=True)
-@swag_from("swagger_docs/home_routes.yaml")
+@swag_from("../swagger_docs/home_routes.yaml")
 def recommendations():
     """
     Handles GET requests to the recommendations page.
