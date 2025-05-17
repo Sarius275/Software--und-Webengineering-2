@@ -1,3 +1,16 @@
+openapi: 3.0.3
+info:
+  title: Movie Matcher API
+  version: "0.0.1"
+  description: API documentation for the Movie Matcher application
+
+servers:
+  - url: /
+
+tags:
+    - name: Groups
+      description: Movie watching groups and related operations
+
 paths:
   /groups:
     get:
@@ -52,7 +65,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '../schemas/group_schema.yaml#/components/schemas/GroupResponse'
+                $ref: '../schemas/group_schema.yaml#/components/schemas/Group'
         '400':
           description: Invalid request data
         '401':

@@ -22,7 +22,7 @@ components:
         genres:
           type: array
           items:
-            $ref: './genre_schema.yaml#/Genre'
+            $ref: './genre_schema.yaml#/components/schemas/Genre'
         vote_average:
           type: number
           format: float
@@ -33,7 +33,7 @@ components:
         streaming_availability:
           type: array
           items:
-            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+            $ref: './streaming_availability_schema.yaml#/components/schemas/Streaming_availability'
 
     MovieCreateRequest:
       type: object
@@ -57,7 +57,7 @@ components:
         genres:
           type: array
           items:
-            $ref: './genre_schema.yaml#/Genre'
+            $ref: './genre_schema.yaml#/components/schemas/Genre'
         vote_average:
           type: number
           format: float
@@ -68,7 +68,7 @@ components:
         streaming_availability:
           type: array
           items:
-            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+            $ref: './streaming_availability_schema.yaml#/components/schemas/Streaming_availability'
       required:
         - movie_id
         - title
@@ -92,7 +92,7 @@ components:
         streaming_availability:
           type: array
           items:
-            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+            $ref: './streaming_availability_schema.yaml#/components/schemas/Streaming_availability'
 
     MovieRecommendationResponse:
       type: object
@@ -106,7 +106,7 @@ components:
         genres:
           type: array
           items:
-            $ref: './genre_schema.yaml#/Genre'
+            $ref: './genre_schema.yaml#/components/schemas/Genre'
         vote_average:
           type: number
           format: float
@@ -192,7 +192,7 @@ components:
         genres:
           type: array
           items:
-            $ref: './genre_schema.yaml#/Genre'
+            $ref: './genre_schema.yaml#/components/schemas/Genre'
         runtime:
           type: integer
           example: 148
@@ -207,6 +207,6 @@ components:
         streaming_availability:
           type: array
           items:
-            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+            $ref: './streaming_availability_schema.yaml#/components/schemas/Streaming_availability'
       required:
         - movie_id

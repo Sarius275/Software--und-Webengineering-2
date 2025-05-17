@@ -1,0 +1,52 @@
+components:
+  schemas:
+    GroupListResponse:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+        total_results:
+          type: integer
+          example: 42
+
+    Group:
+      type: object
+      properties:
+        group_id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        name:
+          type: string
+          example: "Test Group"
+        description:
+          type: string
+          example: "This is a test group."
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-01T12:00:00Z"
+
+    GroupCreateRequest:
+        type: object
+        properties:
+            name:
+              type: string
+              example: "Test Group"
+            description:
+              type: string
+              example: "This is a test group."
+        required:
+            - name
+            - description
+
+    GroupDetailResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/Group'
+        total_results:
+          type: integer
+          example: 1

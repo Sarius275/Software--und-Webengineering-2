@@ -1,3 +1,18 @@
+openapi: 3.0.3
+info:
+  title: Movie Matcher API
+  version: "0.0.1"
+  description: API documentation for the Movie Matcher application
+
+servers:
+  - url: /
+
+tags:
+  - name: Home
+    description: Home page and general endpoints
+  - name: Movies
+    description: Movie exploration and recommendations
+
 paths:
   /:
     get:
@@ -38,3 +53,10 @@ paths:
             application/json:
               schema:
                 $ref: '../schemas/movie_schema.yaml#/components/schemas/MovieRecommendationResponse'
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
