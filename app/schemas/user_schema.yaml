@@ -1,69 +1,71 @@
-User:
-  type: object
-  properties:
-    user_id:
-      type: string
-      format: uuid
-      example: "123e4567-e89b-12d3-a456-426614174000"
-    username:
-      type: string
-      example: "testuser"
-    email:
-      type: string
-      format: email
-      example: "test@example.com"
-    createdAt:
-      type: string
-      format: date-time
-      example: "2023-01-01T12:00:00Z"
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        username:
+          type: string
+          example: "testuser"
+        email:
+          type: string
+          format: email
+          example: "test@example.com"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-01T12:00:00Z"
 
-UserCreateRequest:
-  type: object
-  properties:
-    username:
-      type: string
-      example: "testuser"
-    email:
-      type: string
-      format: email
-      example: "test@example.com"
-    password:
-      type: string
-      format: password
-      example: "password123"
-  required:
-    - username
-    - email
-    - password
+    UserCreateRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: "testuser"
+        email:
+          type: string
+          format: email
+          example: "test@example.com"
+        password:
+          type: string
+          format: password
+          example: "password123"
+      required:
+        - username
+        - email
+        - password
 
-UserCreateResponse:
-  type: object
-  properties:
-    user_id:
-      type: string
-      format: uuid
-      example: "123e4567-e89b-12d3-a456-426614174000"
-    username:
-      type: string
-      example: "testuser"
+    UserCreateResponse:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        username:
+          type: string
+          example: "testuser"
 
-UserLoginRequest:
-  type: object
-  properties:
-    username:
-      type: string
-      example: "testuser"
-    password:
-      type: string
-      format: password
-      example: "password123"
-  required:
-    - username
-    - password
+    UserLoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: "testuser"
+        password:
+          type: string
+          format: password
+          example: "password123"
+      required:
+        - username
+        - password
 
-UserLoginResponse:
-  type: object
-  properties:
-    access_token:
-      type: string
-      example: "eyJ0eXAiOi
+    UserLoginResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          example: "eyJ0eXAiOi

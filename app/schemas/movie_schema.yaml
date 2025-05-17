@@ -1,210 +1,212 @@
-Movie:
-  type: object
-  properties:
-    movie_id:
-      type: integer
-      example: 123
-    title:
-      type: string
-      example: "Inception"
-    description:
-      type: string
-      example: "A mind-bending thriller"
-    release_date:
-      type: string
-      format: date
-      example: "2010-07-16"
-    runtime:
-      type: integer
-      example: 148
-    genres:
-      type: array
-      items:
-        $ref: './genre_schema.yaml#/Genre'
-    vote_average:
-      type: number
-      format: float
-      example: 8.8
-    poster_path:
-      type: string
-      example: "/poster.jpg"
-    streaming_availability:
-      type: array
-      items:
-        $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+components:
+  schemas:
+    Movie:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        release_date:
+          type: string
+          format: date
+          example: "2010-07-16"
+        runtime:
+          type: integer
+          example: 148
+        genres:
+          type: array
+          items:
+            $ref: './genre_schema.yaml#/Genre'
+        vote_average:
+          type: number
+          format: float
+          example: 8.8
+        poster_path:
+          type: string
+          example: "/poster.jpg"
+        streaming_availability:
+          type: array
+          items:
+            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
 
-MovieCreateRequest:
-  type: object
-  properties:
-    movie_id:
-      type: integer
-      example: 123
-    title:
-      type: string
-      example: "Inception"
-    description:
-      type: string
-      example: "A mind-bending thriller"
-    release_date:
-      type: string
-      format: date
-      example: "2010-07-16"
-    runtime:
-      type: integer
-      example: 148
-    genres:
-      type: array
-      items:
-        $ref: './genre_schema.yaml#/Genre'
-    vote_average:
-      type: number
-      format: float
-      example: 8.8
-    poster_path:
-      type: string
-      example: "/poster.jpg"
-    streaming_availability:
-      type: array
-      items:
-        $ref: './streaming_availability_schema.yaml#/Streaming_availability'
-  required:
-    - movie_id
-    - title
-    - description
-    - release_date
-    - runtime
-    - genres
+    MovieCreateRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        release_date:
+          type: string
+          format: date
+          example: "2010-07-16"
+        runtime:
+          type: integer
+          example: 148
+        genres:
+          type: array
+          items:
+            $ref: './genre_schema.yaml#/Genre'
+        vote_average:
+          type: number
+          format: float
+          example: 8.8
+        poster_path:
+          type: string
+          example: "/poster.jpg"
+        streaming_availability:
+          type: array
+          items:
+            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+      required:
+        - movie_id
+        - title
+        - description
+        - release_date
+        - runtime
+        - genres
 
-MovieCreateResponse:
-  type: object
-  properties:
-    movie_id:
-      type: integer
-      example: 123
-    title:
-      type: string
-      example: "Inception"
-    description:
-      type: string
-      example: "A mind-bending thriller"
-    streaming_availability:
-      type: array
-      items:
-        $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+    MovieCreateResponse:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        streaming_availability:
+          type: array
+          items:
+            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
 
-MovieRecommendationResponse:
-  type: object
-  properties:
-    movie_id:
-      type: integer
-      example: 1
-    title:
-      type: string
-      example: "The Dark Knight"
-    genres:
-      type: array
-      items:
-        $ref: './genre_schema.yaml#/Genre'
-    vote_average:
-      type: number
-      format: float
-      example: 9.0
+    MovieRecommendationResponse:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "The Dark Knight"
+        genres:
+          type: array
+          items:
+            $ref: './genre_schema.yaml#/Genre'
+        vote_average:
+          type: number
+          format: float
+          example: 9.0
 
-MovieSearchRequest:
-  type: object
-  properties:
-    value:
-      type: string
-      example: "Batman"
-    search_type:
-      type: string
-      enum: [TITLE, GENRE, ACTOR]
-      example: "TITLE"
-    offset:
-      type: integer
-      default: 0
-      example: 0
-    limit:
-      type: integer
-      default: 9
-      example: 9
-  required:
-    - value
-    - search_type
+    MovieSearchRequest:
+      type: object
+      properties:
+        value:
+          type: string
+          example: "Batman"
+        search_type:
+          type: string
+          enum: [TITLE, GENRE, ACTOR]
+          example: "TITLE"
+        offset:
+          type: integer
+          default: 0
+          example: 0
+        limit:
+          type: integer
+          default: 9
+          example: 9
+      required:
+        - value
+        - search_type
 
-MovieSearchResponse:
-  type: object
-  properties:
-    movies:
-      type: array
-      items:
-        $ref: '#/Movie'
-    total_results:
-      type: integer
-      example: 42
+    MovieSearchResponse:
+      type: object
+      properties:
+        movies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movie'
+        total_results:
+          type: integer
+          example: 42
 
-MoviePopularResponse:
-  type: object
-  properties:
-    movies:
-      type: array
-      items:
-        $ref: '#/Movie'
-    total_results:
-      type: integer
-      example: 20
+    MoviePopularResponse:
+      type: object
+      properties:
+        movies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movie'
+        total_results:
+          type: integer
+          example: 20
 
-MovieRequest:
-  type: object
-  properties:
-    movie_id:
-      type: integer
-      example: 123
-  required:
-    - movie_id
+    MovieRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+      required:
+        - movie_id
 
-MovieDeleteRequest:
-  type: object
-  properties:
-    movie_id:
-      type: integer
-      example: 123
-  required:
-    - movie_id
+    MovieDeleteRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+      required:
+        - movie_id
 
-MovieUpdateRequest:
-  type: object
-  properties:
-    movie_id:
-      type: integer
-      example: 123
-    title:
-      type: string
-      example: "Inception"
-    description:
-      type: string
-      example: "A mind-bending thriller"
-    poster_path:
-      type: string
-      example: "/poster.jpg"
-    genres:
-      type: array
-      items:
-        $ref: './genre_schema.yaml#/Genre'
-    runtime:
-      type: integer
-      example: 148
-    release_date:
-      type: string
-      format: date
-      example: "2010-07-16"
-    vote_average:
-      type: number
-      format: float
-      example: 8.8
-    streaming_availability:
-      type: array
-      items:
-        $ref: './streaming_availability_schema.yaml#/Streaming_availability'
-  required:
-    - movie_id
+    MovieUpdateRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        poster_path:
+          type: string
+          example: "/poster.jpg"
+        genres:
+          type: array
+          items:
+            $ref: './genre_schema.yaml#/Genre'
+        runtime:
+          type: integer
+          example: 148
+        release_date:
+          type: string
+          format: date
+          example: "2010-07-16"
+        vote_average:
+          type: number
+          format: float
+          example: 8.8
+        streaming_availability:
+          type: array
+          items:
+            $ref: './streaming_availability_schema.yaml#/Streaming_availability'
+      required:
+        - movie_id
