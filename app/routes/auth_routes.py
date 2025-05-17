@@ -50,7 +50,7 @@ def check_auth_redirect() -> Optional[Response]:
 
 
 @bp.route("/login", methods=["GET", "POST"])
-@swag_from("../swagger_docs/auth_routes.yaml")
+@swag_from("openapi.yaml")
 def login() -> Union[str, Response]:
     """
     Handle login requests.
@@ -98,7 +98,7 @@ def login() -> Union[str, Response]:
 
 
 @bp.route("/signup", methods=["GET", "POST"])
-@swag_from("../swagger_docs/auth_routes.yaml")
+@swag_from("openapi.yaml")
 def signup() -> Union[str, Response]:
     """
     Handle signup requests.
@@ -157,7 +157,7 @@ def signup() -> Union[str, Response]:
 
 
 @bp.route("/logout")
-@swag_from("../swagger_docs/auth_routes.yaml")
+@swag_from("openapi.yaml")
 def logout() -> Response:
     """
     Handles logout requests by clearing JWT cookies.
@@ -173,7 +173,7 @@ def logout() -> Response:
 
 @bp.route("/refresh", methods=["GET", "POST"])
 @jwt_required(refresh=True)
-@swag_from("../swagger_docs/auth_routes.yaml")
+@swag_from("openapi.yaml")
 def refresh() -> Response:
     """
     Refreshes the access token using a valid refresh token.
@@ -187,7 +187,7 @@ def refresh() -> Response:
 
 @bp.route("/account")
 @jwt_required()
-@swag_from("../swagger_docs/auth_routes.yaml")
+@swag_from("openapi.yaml")
 def account() -> Union[str, Response]:
     """
     Protected route that displays user account information.
