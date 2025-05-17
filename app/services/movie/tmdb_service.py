@@ -1,5 +1,5 @@
 import requests
-from typing import Optional, Dict, List
+from typing import Optional, Dict, List, Any
 from loguru import logger
 
 from app.models.movie.requests import MovieCreateRequestModel
@@ -81,65 +81,110 @@ class TMDBInterface:
         total_pages: int = 1,
     ) -> List[MovieCreateRequestModel]:
         """
-        Fetches movies from a specified TMDB endpoint with support for multiple pages.
+        Retrieve movies from a TMDB endpoint across multiple pages.
 
         Args:
-            api_endpoint (str): Path of the API endpoint (e.g., "movie/popular").
-            base_parameters (Dict[str, str]): Base query parameters (excluding API key, language, page).
+            api_endpoint (str): Relative path of TMDB API endpoint (e.g., "movie/popular").
+            base_parameters (Dict[str, str]): Query parameters excluding API key, language, and page.
             total_pages (int): Number of pages to retrieve.
 
         Returns:
-            List[MovieCreateRequestModel]: Aggregated list of movie models.
+            List[MovieCreateRequestModel]: Combined list of movie creation requests.
         """
-        accumulated_movies: List[MovieCreateRequestModel] = []
+        all_movies: List[MovieCreateRequestModel] = []
 
-        for page_index in range(1, total_pages + 1):
-            endpoint_url = f"{self.base_url}/{api_endpoint}"
-            query_parameters = {
-                **base_parameters,
-                "api_key": self.api_key,
-                "language": LANGUAGE,
-                "page": str(page_index),
-            }
-            logger.info(f"Fetching page {page_index} for endpoint '{api_endpoint}'")
-            page_data = default_request(endpoint_url, query_parameters)
-
-            if not page_data or "results" not in page_data:
-                logger.warning(f"No results on page {page_index} for '{api_endpoint}'")
+        for current_page in range(1, total_pages + 1):
+            page_movies = self._fetch_movies_from_page(
+                api_endpoint=api_endpoint,
+                base_parameters=base_parameters,
+                page_number=current_page,
+            )
+            if not page_movies:
+                logger.warning(
+                    f"No results on page {current_page} for endpoint '{api_endpoint}'"
+                )
                 break
-
-            for movie_item in page_data["results"]:
-                try:
-                    # Convert genre IDs to names
-                    raw_genre_ids = movie_item.get("genre_ids", [])
-                    genre_names = [
-                        self.genre_id_to_name.get(gid, "Unknown")
-                        for gid in raw_genre_ids
-                    ]
-
-                    movie_model = MovieCreateRequestModel(
-                        movie_id=movie_item.get("id"),
-                        title=movie_item.get("title", ""),
-                        description=movie_item.get(
-                            "overview", "No description available"
-                        ),
-                        release_date=movie_item.get("release_date", "0000-00-00"),
-                        runtime=movie_item.get("runtime", 0),
-                        poster_path=movie_item.get("poster_path", ""),
-                        genres=genre_names,
-                        vote_average=movie_item.get("vote_average", 0.0),
-                        streaming_availability=self.streaming_availability(
-                            movie_item.get("id")
-                        ),
-                    )
-                    accumulated_movies.append(movie_model)
-                except Exception as error:
-                    logger.error(f"Error processing movie item: {movie_item}: {error}")
+            all_movies.extend(page_movies)
 
         logger.info(
-            f"Retrieved {len(accumulated_movies)} total movies from '{api_endpoint}' across {total_pages} pages"
+            f"Retrieved {len(all_movies)} total movies from '{api_endpoint}' across {total_pages} pages"
         )
-        return accumulated_movies
+        return all_movies
+
+    def _fetch_movies_from_page(
+        self,
+        api_endpoint: str,
+        base_parameters: Dict[str, str],
+        page_number: int,
+    ) -> List[MovieCreateRequestModel]:
+        """
+        Fetches a single page of movies and processes each entry into a model.
+
+        Args:
+            api_endpoint (str): Relative path of TMDB API endpoint.
+            base_parameters (Dict[str, str]): Query parameters excluding API key, language, and page.
+            page_number (int): Page index to retrieve.
+
+        Returns:
+            List[MovieCreateRequestModel]: List of processed movie models for the page.
+        """
+        endpoint_url = f"{self.base_url}/{api_endpoint}"
+        query_parameters = {
+            **base_parameters,
+            "api_key": self.api_key,
+            "language": LANGUAGE,
+            "page": str(page_number),
+        }
+
+        logger.info(f"Fetching page {page_number} for endpoint '{api_endpoint}'")
+        response_data = default_request(endpoint_url, query_parameters)
+
+        if not response_data or "results" not in response_data:
+            return []
+
+        return self._process_movie_items(response_data["results"])
+
+    def _process_movie_items(
+        self,
+        raw_movie_items: List[Dict[str, Any]],
+    ) -> List[MovieCreateRequestModel]:
+        """
+        Converts a list of raw TMDB movie items into request models.
+
+        Args:
+            raw_movie_items (List[Dict[str, Any]]): Raw movie items from TMDB.
+
+        Returns:
+            List[MovieCreateRequestModel]: Processed movie models.
+        """
+        processed_movies: List[MovieCreateRequestModel] = []
+
+        for item in raw_movie_items:
+            try:
+                genre_identifiers = item.get("genre_ids", [])
+                genre_labels = [
+                    self.genre_id_to_name.get(identifier, "Unknown")
+                    for identifier in genre_identifiers
+                ]
+
+                movie_model = MovieCreateRequestModel(
+                    movie_id=item.get("id"),
+                    title=item.get("title", ""),
+                    description=item.get("overview", "No description available"),
+                    release_date=item.get("release_date", "0000-00-00"),
+                    runtime=item.get("runtime", 0),
+                    poster_path=item.get("poster_path", ""),
+                    genres=genre_labels,
+                    vote_average=item.get("vote_average", 0.0),
+                    streaming_availability=self.streaming_availability(item.get("id")),
+                )
+                processed_movies.append(movie_model)
+            except Exception as processing_error:
+                logger.error(
+                    f"Error processing movie item {item.get('id')}: {processing_error}"
+                )
+
+        return processed_movies
 
     def movie_by_id(self, movie_id: int) -> Optional[MovieCreateRequestModel]:
         """
