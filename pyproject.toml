@@ -7,21 +7,23 @@ requires-python = ">=3.13"
 dependencies = [
     "loguru>=0.7.3",
     "dotenv>=0.9.9",
-    "flask>=3.1.0",
+    "flask>=3.1.1",
     "mariadb>=1.1.12",
     "pre-commit>=4.2.0",
     "pytest>=8.3.5",
     "requests>=2.32.3",
-    "ruff>=0.11.5",
-    "sqlalchemy>=2.0.40",
+    "ruff>=0.11.10",
+    "sqlalchemy>=2.0.41",
     "uuid>=1.30",
     "pydantic-settings>=2.9.1",
     "pyjwt>=2.10.1",
     "flask-jwt-extended>=4.7.1",
     "flasgger>=0.9.7.1",
     "cryptography>=44.0.3",
-    "pip>=25.0.1",
+    "pip>=25.1.1",
     "bcrypt-flask>=1.0.2",
+    "python-dotenv>=1.1.0",
+    "filelock>=3.18.0",
 ]
 
 [tool.ruff]
