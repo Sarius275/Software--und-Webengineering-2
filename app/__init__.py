@@ -1,3 +1,4 @@
+import yaml
 from flasgger import Swagger
 import os
 from flask import Flask, redirect, url_for, request, Response
@@ -32,7 +33,9 @@ def create_app():
     )
 
     if not app.config["SWAGGER_UI_DISABLED"]:
-        Swagger(app)
+        with open("app/routes/swagger_template.yaml", "r") as template_file:
+            template = yaml.safe_load(template_file)
+        Swagger(app, template=template)
 
     # Secret keys
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-key")
