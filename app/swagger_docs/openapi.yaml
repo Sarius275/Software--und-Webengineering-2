@@ -1,0 +1,54 @@
+openapi: 3.0.3
+info:
+  title: Movie Matcher API
+  version: "0.0.1"
+  description: API documentation for the Movie Matcher application
+
+servers:
+  - url: /
+
+tags:
+  - name: Home
+    description: Home page and general endpoints
+  - name: Movies
+    description: Movie exploration and recommendations
+  - name: Groups
+    description: Movie watching groups and related operations
+  - name: Authentication
+    description: User authentication and account management
+
+paths:
+  # Home & Movies
+  /:
+    $ref: './home_routes.yaml#/paths/~1/get'
+  /explore:
+    $ref: './home_routes.yaml#/paths/~1explore/get'
+  /recommendations:
+    $ref: './home_routes.yaml#/paths/~1recommendations/get'
+
+  # Groups
+  /groups:
+    $ref: './group_routes.yaml#/paths/~1groups/get'
+  /groups/create:
+    $ref: './group_routes.yaml#/paths/~1groups~1create/post'
+  /groups/{group_id}:
+    $ref: './group_routes.yaml#/paths/~1groups~1{group_id}/get'
+
+  # Authentication
+  /login:
+    $ref: './auth_routes.yaml#/paths/~1login'
+  /signup:
+    $ref: './auth_routes.yaml#/paths/~1signup'
+  /logout:
+    $ref: './auth_routes.yaml#/paths/~1logout/get'
+  /refresh:
+    $ref: './auth_routes.yaml#/paths/~1refresh'
+  /account:
+    $ref: './auth_routes.yaml#/paths/~1account/get'
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
