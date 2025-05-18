@@ -95,7 +95,7 @@ class TMDBInterface:
         all_movies: List[MovieCreateRequestModel] = []
 
         for current_page in range(1, total_pages + 1):
-            page_movies = self._fetch_movies_from_page(
+            page_movies = self._fetch_movies_from_single_page(
                 api_endpoint=api_endpoint,
                 base_parameters=base_parameters,
                 page_number=current_page,
@@ -112,7 +112,7 @@ class TMDBInterface:
         )
         return all_movies
 
-    def _fetch_movies_from_page(
+    def _fetch_movies_from_single_page(
         self,
         api_endpoint: str,
         base_parameters: Dict[str, str],
@@ -143,9 +143,9 @@ class TMDBInterface:
         if not response_data or "results" not in response_data:
             return []
 
-        return self._process_movie_items(response_data["results"])
+        return self._convert_movie_items(response_data["results"])
 
-    def _process_movie_items(
+    def _convert_movie_items(
         self,
         raw_movie_items: List[Dict[str, Any]],
     ) -> List[MovieCreateRequestModel]:
