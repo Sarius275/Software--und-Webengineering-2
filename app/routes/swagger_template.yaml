@@ -1,0 +1,376 @@
+info:
+  title: Movie Matcher API
+  version: "0.0.1"
+  description: API documentation for the Movie Matcher application
+
+servers:
+  - url: /
+
+tags:
+  - name: Home
+    description: Home page and general endpoints
+  - name: Movies
+    description: Movie exploration and recommendations
+  - name: Groups
+    description: Movie watching groups and related operations
+  - name: Authentication
+    description: User authentication and account management
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        username:
+          type: string
+          example: "testuser"
+        email:
+          type: string
+          format: email
+          example: "test@example.com"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-01T12:00:00Z"
+
+    UserCreateRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: "testuser"
+        email:
+          type: string
+          format: email
+          example: "test@example.com"
+        password:
+          type: string
+          format: password
+          example: "password123"
+      required:
+        - username
+        - email
+        - password
+
+    UserCreateResponse:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        username:
+          type: string
+          example: "testuser"
+
+    UserLoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          example: "testuser"
+        password:
+          type: string
+          format: password
+          example: "password123"
+      required:
+        - username
+        - password
+
+    UserLoginResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          example: "eyJ0eXAiOi..."
+
+    GroupListResponse:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/Group'
+        total_results:
+          type: integer
+          example: 42
+
+    Group:
+      type: object
+      properties:
+        group_id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        name:
+          type: string
+          example: "Test Group"
+        description:
+          type: string
+          example: "This is a test group."
+        createdAt:
+          type: string
+          format: date-time
+          example: "2023-01-01T12:00:00Z"
+
+    GroupCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "Test Group"
+        description:
+          type: string
+          example: "This is a test group."
+      required:
+        - name
+        - description
+
+    GroupDetailResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/Group'
+        total_results:
+          type: integer
+          example: 1
+
+    Movie:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        release_date:
+          type: string
+          format: date
+          example: "2010-07-16"
+        runtime:
+          type: integer
+          example: 148
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genre'
+        vote_average:
+          type: number
+          format: float
+          example: 8.8
+        poster_path:
+          type: string
+          example: "/poster.jpg"
+        streaming_availability:
+          type: array
+          items:
+            $ref: '#/components/schemas/Streaming_availability'
+
+    MovieCreateRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        release_date:
+          type: string
+          format: date
+          example: "2010-07-16"
+        runtime:
+          type: integer
+          example: 148
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genre'
+        vote_average:
+          type: number
+          format: float
+          example: 8.8
+        poster_path:
+          type: string
+          example: "/poster.jpg"
+        streaming_availability:
+          type: array
+          items:
+            $ref: '#/components/schemas/Streaming_availability'
+      required:
+        - movie_id
+        - title
+        - description
+        - release_date
+        - runtime
+        - genres
+
+    MovieCreateResponse:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        streaming_availability:
+          type: array
+          items:
+            $ref: '#/components/schemas/Streaming_availability'
+
+    MovieRecommendationResponse:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "The Dark Knight"
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genre'
+        vote_average:
+          type: number
+          format: float
+          example: 9.0
+
+    MovieSearchRequest:
+      type: object
+      properties:
+        value:
+          type: string
+          example: "Batman"
+        search_type:
+          type: string
+          enum: [TITLE, GENRE, ACTOR]
+          example: "TITLE"
+        offset:
+          type: integer
+          default: 0
+          example: 0
+        limit:
+          type: integer
+          default: 9
+          example: 9
+      required:
+        - value
+        - search_type
+
+    MovieSearchResponse:
+      type: object
+      properties:
+        movies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movie'
+        total_results:
+          type: integer
+          example: 42
+
+    MoviePopularResponse:
+      type: object
+      properties:
+        movies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Movie'
+        total_results:
+          type: integer
+          example: 20
+
+    MovieRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+      required:
+        - movie_id
+
+    MovieDeleteRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+      required:
+        - movie_id
+
+    MovieUpdateRequest:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        title:
+          type: string
+          example: "Inception"
+        description:
+          type: string
+          example: "A mind-bending thriller"
+        poster_path:
+          type: string
+          example: "/poster.jpg"
+        genres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Genre'
+        runtime:
+          type: integer
+          example: 148
+        release_date:
+          type: string
+          format: date
+          example: "2010-07-16"
+        vote_average:
+          type: number
+          format: float
+          example: 8.8
+        streaming_availability:
+          type: array
+          items:
+            $ref: '#/components/schemas/Streaming_availability'
+      required:
+        - movie_id
+
+    Genre:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Action"
+
+    Streaming_availability:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Netflix"

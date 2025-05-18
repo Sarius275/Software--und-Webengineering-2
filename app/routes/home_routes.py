@@ -9,18 +9,8 @@ bp = Blueprint("home_routes", __name__)
 @swag_from(
     {
         "tags": ["Home"],
-        "summary": "Render the home page",
-        "description": "Handles GET requests to the root URL and renders the home page.",
-        "responses": {
-            200: {
-                "description": "HTML content of the home page",
-                "content": {
-                    "text/html": {
-                        "example": "<html><body><h1>MovieMatcher</h1></body></html>"
-                    }
-                },
-            }
-        },
+        "summary": "Render home page",
+        "responses": {200: {"description": "Home page content"}},
     }
 )
 def index():
@@ -37,9 +27,9 @@ def index():
 @bp.route("/explore")
 @swag_from(
     {
-        "tags": ["Explore"],
-        "summary": "Render the explore page",
-        "description": "Handles GET requests to the explore page and renders the explore page.",
+        "tags": ["Home"],
+        "summary": "Render explore page",
+        "responses": {200: {"description": "Explore page content"}},
     }
 )
 def explore():
@@ -56,9 +46,14 @@ def explore():
 @jwt_required(optional=True)
 @swag_from(
     {
-        "tags": ["Recommendations"],
-        "summary": "Render the recommendations page",
-        "description": "Handles GET requests to the recommendations page and renders the recommendations page.",
+        "tags": ["Movies"],
+        "summary": "Render recommendations page",
+        "responses": {
+            200: {
+                "description": "Recommendation list",
+                "schema": {"$ref": "#/components/schemas/MovieSearchResponse"},
+            }
+        },
     }
 )
 def recommendations():
