@@ -33,7 +33,7 @@ class MovieRecommendationService:
     ) -> list[MovieRecommendationResponseModel] | None:
         """
         Fetches movie recommendations based on the user's preferences.
-        If no user is provided, fetch random movies.
+        If no user is provided, fetch popular movies.
 
         Args:
             user (User): The user object (optional).
@@ -47,7 +47,7 @@ class MovieRecommendationService:
                     f"Fetching recommendations for user with genre preferences: {user.genre_preferences}"
                 )
                 return self._by_genres(user.genre_preferences)
-            logger.info("Fetching random movie recommendations.")
+            logger.info("Fetching popular movie recommendations.")
             return self._popular_movies()
         except Exception as exception:
             logger.error(f"Error while fetching recommendations: {exception}")
@@ -67,7 +67,7 @@ class MovieRecommendationService:
         """
         try:
             logger.info(f"Fetching movies by genres: {genre_ids}")
-            movies = self.movie_repository.mock_movies_by_genres(genre_ids)
+            movies = self.movie_repository.movies_by_genres(genre_ids)
 
             def calculate_score(movie: MovieRecommendationResponseModel) -> float:
                 """Add a scoring mechanism based on genre match and vote_average
@@ -92,16 +92,16 @@ class MovieRecommendationService:
 
     def _popular_movies(self) -> list[MovieRecommendationResponseModel] | None:
         """
-        Fetches random movies from the database.
+        Fetches popular movies from the database.
 
         Returns:
-            list[MovieResponseModel]: A list of random movies.
+            list[MovieResponseModel]: A list of popular movies.
         """
         try:
-            logger.info("Fetching random movies from the database.")
-            movies = self.movie_repository.mock_popular_movies()
-            logger.info(f"Successfully fetched {len(movies)} random movies.")
+            logger.info("Fetching popular movies from the database.")
+            movies = self.movie_repository.popular_movies()
+            logger.info(f"Successfully fetched {len(movies)} popular movies.")
             return movies
         except Exception as exception:
-            logger.error(f"Error while fetching random movies: {exception}")
+            logger.error(f"Error while fetching popular movies: {exception}")
             return None
