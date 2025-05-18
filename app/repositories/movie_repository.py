@@ -319,6 +319,18 @@ class MovieRepository(Repository):
     def popular_movies(self):
         pass
 
+    def movies_by_genres(self, genre_ids: list[int]):
+        """
+        Search for movies by genre_preferences from a user
+        Args:
+            genre_ids (list[int]): List of genre IDs to search for movies
+
+        Returns:
+            list[MovieRecommendationResponseModel]: A list of movies matching the genre preferences
+
+        """
+        pass
+
     @Repository.with_session(
         error_message="An error occurred when checking whether the movie exists in the database based on the ID",
         exception_return_value=False,
