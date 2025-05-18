@@ -24,7 +24,9 @@ def default_request(endpoint_url: str, query_params: Dict[str, str]) -> Optional
         Optional[Dict]: Parsed JSON response on success, otherwise None.
     """
     try:
-        logger.info(f"Requesting {endpoint_url} with parameters: {query_params}")
+        logger.info(
+            f"Requesting {endpoint_url} with parameters: { {k: v for k, v in query_params.items() if k != 'api_key'} }"
+        )
         http_response = requests.get(endpoint_url, params=query_params, timeout=10)
         http_response.raise_for_status()
         logger.info(f"Successful response from {endpoint_url}")
