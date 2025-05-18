@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     TMDB_API_KEY: str = ""
     TMDB_LANGUAGE: str = ""
     TMDB_REGION: str = ""
+    TMDB_URL: str = "https://api.themoviedb.org/3"
 
     # Authentication configuration
     SECRET_KEY: str = "123"

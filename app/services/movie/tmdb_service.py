@@ -7,8 +7,9 @@ from app.utils.enums import SearchType
 from app.config import settings
 
 # Load configuration from Settings
-LANGUAGE = settings.LANGUAGE
-REGION = settings.REGION
+LANGUAGE = settings.TMDB_LANGUAGE
+REGION = settings.TMDB_REGION
+TMDB_URL = settings.TMDB_URL
 
 
 def default_request(endpoint_url: str, query_params: Dict[str, str]) -> Optional[Dict]:
@@ -44,7 +45,7 @@ class TMDBInterface:
 
     def __init__(self):
         self.api_key: str = settings.TMDB_API_KEY
-        self.base_url: str = "https://api.themoviedb.org/3"
+        self.base_url: str = TMDB_URL
 
         if not self.api_key:
             logger.error("TMDB_API_KEY must be configured in Settings.")
