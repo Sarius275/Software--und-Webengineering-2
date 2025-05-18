@@ -205,7 +205,8 @@ class TMDBInterface:
         try:
             raw_genre_ids = detail_data.get("genre_ids", [])
             genre_names = [
-                self.genre_id_to_name.get(gid, "Unknown") for gid in raw_genre_ids
+                self.genre_id_to_name.get(genre_id, "Unknown")
+                for genre_id in raw_genre_ids
             ]
             return MovieCreateRequestModel(
                 movie_id=detail_data.get("id"),
