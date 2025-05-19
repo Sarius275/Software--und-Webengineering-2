@@ -52,9 +52,18 @@
                         <div class="profile-info">
                             <div class="profile-label">Password</div>
                             <div class="profile-value" id="password-display">••••••••••••••••••</div>
-                            <label for="password-input"></label><input type="password" id="password-input"
-                                                                       class="profile-input" style="display: none;"
-                                                                       placeholder="Enter new password">
+                            <div class="password-fields" style="display: none;">
+                                <label for="current-password-input">Current Password</label>
+                                <input type="password" id="current-password-input" class="profile-input" placeholder="Enter current password" required>
+                                
+                                <label for="new-password-input">New Password</label>
+                                <input type="password" id="new-password-input" class="profile-input" placeholder="Enter new password" required>
+                                
+                                <label for="confirm-password-input">Confirm New Password</label>
+                                <input type="password" id="confirm-password-input" class="profile-input" placeholder="Confirm new password" required>
+                                
+                                <div id="password-error" class="error-message" style="display: none; color: red;"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
