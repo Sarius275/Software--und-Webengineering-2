@@ -441,31 +441,30 @@ class TestAuthService:
         """Test JWT refresh when token has invalid signature"""
         with app.test_request_context("/"):
             response = MagicMock()
-            
+
             with (
                 patch(
                     "app.services.security.auth_service.verify_jwt_in_request",
-                    side_effect=jwt.exceptions.InvalidSignatureError("Invalid signature"),
+                    side_effect=jwt.exceptions.InvalidSignatureError(
+                        "Invalid signature"
+                    ),
                 ) as mock_verify,
                 patch(
                     "app.services.security.auth_service.make_response"
                 ) as mock_make_response,
-                patch(
-                    "app.services.security.auth_service.redirect"
-                ) as mock_redirect,
+                patch("app.services.security.auth_service.redirect") as mock_redirect,
                 patch(
                     "app.services.security.auth_service.unset_jwt_cookies"
                 ) as mock_unset_cookies,
                 patch(
-                    "app.services.security.auth_service.url_for",
-                    return_value="/login"
+                    "app.services.security.auth_service.url_for", return_value="/login"
                 ) as mock_url_for,
             ):
                 mock_redirect.return_value = "redirect_response"
                 mock_make_response.return_value = "final_response"
-                
+
                 result = refresh_expiring_jwts(response)
-                
+
                 mock_verify.assert_called_once_with(optional=True)
                 mock_url_for.assert_called_once_with("auth_routes.login")
                 mock_redirect.assert_called_once_with("/login")
@@ -477,13 +476,13 @@ class TestAuthService:
         """Test JWT refresh when refresh token has invalid signature"""
         with app.test_request_context("/"):
             response = MagicMock()
-            
+
             # First call raises ExpiredSignatureError, second call raises InvalidSignatureError
             verify_side_effects = [
                 jwt.exceptions.ExpiredSignatureError("Token expired"),
                 jwt.exceptions.InvalidSignatureError("Invalid signature"),
             ]
-            
+
             with (
                 patch(
                     "app.services.security.auth_service.verify_jwt_in_request",
@@ -492,22 +491,19 @@ class TestAuthService:
                 patch(
                     "app.services.security.auth_service.make_response"
                 ) as mock_make_response,
-                patch(
-                    "app.services.security.auth_service.redirect"
-                ) as mock_redirect,
+                patch("app.services.security.auth_service.redirect") as mock_redirect,
                 patch(
                     "app.services.security.auth_service.unset_jwt_cookies"
                 ) as mock_unset_cookies,
                 patch(
-                    "app.services.security.auth_service.url_for",
-                    return_value="/login"
+                    "app.services.security.auth_service.url_for", return_value="/login"
                 ) as mock_url_for,
             ):
                 mock_redirect.return_value = "redirect_response"
                 mock_make_response.return_value = "final_response"
-                
+
                 result = refresh_expiring_jwts(response)
-                
+
                 assert mock_verify.call_count == 2
                 mock_verify.assert_any_call(optional=True)
                 mock_verify.assert_any_call(refresh=True)
