@@ -298,14 +298,7 @@ class TMDBInterface:
             provider_id = provider_entry.get("provider_id")
             if provider_id and provider_id not in observed_ids:
                 observed_ids.add(provider_id)
-                unique_providers.append(
-                    {
-                        "provider_id": provider_id,
-                        "provider_name": provider_entry.get("provider_name", ""),
-                        "logo_path": provider_entry.get("logo_path", ""),
-                    }
-                )
-
+                unique_providers.append(provider_entry.get("provider_name", ""))
         logger.info(
             f"Identified {len(unique_providers)} unique providers for movie {movie_id} in {REGION}"
         )
