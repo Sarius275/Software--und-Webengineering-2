@@ -137,6 +137,12 @@ def refresh_expiring_jwts(response: Response) -> Response:
             set_tokens_cookies(response, new_access_token)
             logger.debug(f"Auto-refreshed access token for {current_user}")
 
+    except jwt.exceptions.InvalidSignatureError as e:
+        logger.warning(f"Invalid token signature detected: {e}, forcing logout")
+        resp = make_response(redirect(url_for("auth_routes.login")))
+        unset_jwt_cookies(resp)
+        return resp
+        
     except jwt.exceptions.ExpiredSignatureError:
         # Check if a valid refresh token exists and use it
         try:
@@ -155,6 +161,11 @@ def refresh_expiring_jwts(response: Response) -> Response:
                 )
                 # TODO: implement reload site? because html stuff wont update instantly
                 return response
+        except jwt.exceptions.InvalidSignatureError as e:
+            logger.warning(f"Invalid refresh token signature detected: {e}, forcing logout")
+            resp = make_response(redirect(url_for("auth_routes.login")))
+            unset_jwt_cookies(resp)
+            return resp
         except Exception as e:
             # If refresh token verification fails, clear all cookies
             logger.debug(f"Refresh token invalid or expired: {e}, clearing cookies")
