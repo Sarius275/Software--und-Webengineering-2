@@ -52,7 +52,4 @@ class Candidate:
         Returns:
             int: The total number of votes.
         """
-        vote_count = 0
-        for user in self.dic_voters:
-            vote_count += self.dic_voters[user]
-        return vote_count
+        return sum(self.dic_voters.values())
