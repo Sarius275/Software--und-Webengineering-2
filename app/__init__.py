@@ -1,6 +1,6 @@
 from flasgger import Swagger
 import os
-from flask import Flask, redirect, url_for, request, Response
+from flask import Flask, redirect, url_for, request, Response, render_template
 from flask_jwt_extended import JWTManager
 from loguru import logger
 from datetime import timedelta
@@ -68,6 +68,27 @@ def create_app():
     @jwt_manager.invalid_token_loader
     def invalid_token_callback(error: str) -> Response:
         logger.debug(f"JWT invalid_token_loader: {error}")
+        return redirect(url_for("auth_routes.login"))
+
+    # Register custom error handlers
+    @app.errorhandler(404)
+    def page_not_found(e):
+        logger.debug(f"404 error: {e}")
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def internal_server_error(e):
+        logger.error(f"500 error: {e}")
+        return render_template("errors/500.html"), 500
+
+    @app.errorhandler(403)
+    def forbidden(e):
+        logger.debug(f"403 error: {e}")
+        return render_template("errors/403.html"), 403
+
+    @app.errorhandler(401)
+    def unauthorized(e):
+        logger.debug(f"401 error: {e}")
         return redirect(url_for("auth_routes.login"))
 
     # Register blueprints
