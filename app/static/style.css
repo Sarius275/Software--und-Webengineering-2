@@ -380,6 +380,12 @@ main {
     /* Match visual height better */
 }
 
+.button--sm {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-size-md);
+    border-radius: var(--border-radius-md);
+}
+
 .button--primary {
     background-color: var(--color-primary);
     color: var(--color-text-primary);
@@ -1590,9 +1596,27 @@ main {
 
 .profile-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
     margin-bottom: var(--spacing-md);
+    gap: var(--spacing-md);
+}
+
+.profile-avatar-container {
+    flex-shrink: 0;
+}
+
+.profile-title-container {
+    flex-grow: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.profile-actions {
+    display: flex;
+    gap: var(--spacing-sm);
 }
 
 .profile-title {
@@ -1716,6 +1740,38 @@ main {
     opacity: 0.9;
 }
 
+.password-field-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.password-field-group label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-md);
+}
+
+.password-error {
+    background-color: var(--color-danger-bg);
+    color: var(--color-text-primary);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    margin-top: var(--spacing-md);
+    font-size: var(--font-size-md);
+    border: 1px solid var(--color-danger-border);
+}
+
+.password-success {
+    background-color: var(--color-success-bg);
+    color: var(--color-text-primary);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    margin-top: var(--spacing-md);
+    font-size: var(--font-size-md);
+    border: 1px solid var(--color-success-border);
+    text-align: center;
+}
+
 /* Media queries for account page */
 @media (max-width: 767px) {
     .account-section {
@@ -1725,8 +1781,19 @@ main {
 
     .profile-header {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        text-align: center;
         gap: var(--spacing-md);
+    }
+
+    .profile-title-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .profile-actions {
+        width: 100%;
+        justify-content: center;
     }
 
     .account-actions {

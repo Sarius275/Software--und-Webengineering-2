@@ -8,72 +8,84 @@
 {% block description %}Manage your MovieMatcher account and preferences.{% endblock %}
 
 {% block content %}
-    <script src="{{ url_for('static', filename='scripts/account.js') }}?v=1"></script>
-    <section class="account-section">
-        <div class="container">
-            <div class="account-container">
-                <div class="account-header">
-                    <h2 class="account-greeting">Hello</h2>
-                    <h1 class="account-name">{{ user.username }}</h1>
-                </div>
+<script src="{{ url_for('static', filename='scripts/account.js') }}?v=2"></script>
+<section class="account-section">
+    <div class="container">
+        <div class="account-container">
+            <div class="account-header">
+                <h2 class="account-greeting">Hello</h2>
+                <h1 class="account-name">{{ user.username }}</h1>
+            </div>
 
-                <div class="auth-card profile-details">
-                    <div class="profile-header">
+            <div class="auth-card profile-details">
+                <div class="profile-header">
+                    <div class="profile-avatar-container">
                         <img src="{{ url_for('static', filename='images/profile-image-2.jpg') }}" alt="Profile Image"
-                             class="profile-avatar-img" id="current-profile-img">
+                            class="profile-avatar-img" id="current-profile-img">
+                    </div>
+                    <div class="profile-title-container">
                         <h2 class="profile-title">Profile details</h2>
-                        <button id="edit-profile-btn" class="profile-edit-link">Edit profile</button>
-                        <button id="save-profile-btn" class="profile-edit-link" style="display: none;">Save</button>
-                    </div>
-
-
-                    <div class="profile-image-selection" id="profile-image-selection">
-                        <div class="profile-image-grid">
-                            {% for i in range(1, 10) %}
-                                <img src="{{ url_for('static', filename='images/profile-image-' ~ i ~ '.jpg') }}"
-                                     alt="Profile Image {{ i }}"
-                                     class="profile-image-option"
-                                     data-image="profile-image-{{ i }}">
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="profile-content">
-                        <div class="profile-info">
-                            <div class="profile-label">Email address</div>
-                            <div class="profile-value" id="email-display">{{ user.email }}</div>
-                            <label for="email-input"></label><input type="email" id="email-input" class="profile-input"
-                                                                    style="display: none;"
-                                                                    value="{{ user.email }}">
-                        </div>
-
-                        <div class="profile-divider"></div>
-
-                        <div class="profile-info">
-                            <div class="profile-label">Password</div>
-                            <div class="profile-value" id="password-display">••••••••••••••••••</div>
-                            <div class="password-fields" style="display: none;">
-                                <label for="current-password-input">Current Password</label>
-                                <input type="password" id="current-password-input" class="profile-input" placeholder="Enter current password" required>
-                                
-                                <label for="new-password-input">New Password</label>
-                                <input type="password" id="new-password-input" class="profile-input" placeholder="Enter new password" required>
-                                
-                                <label for="confirm-password-input">Confirm New Password</label>
-                                <input type="password" id="confirm-password-input" class="profile-input" placeholder="Confirm new password" required>
-                                
-                                <div id="password-error" class="error-message" style="display: none; color: red;"></div>
-                            </div>
+                        <div class="profile-actions">
+                            <button id="edit-profile-btn" class="button button--secondary button--sm">Edit
+                                Profile</button>
+                            <button id="save-profile-btn" class="button button--primary button--sm"
+                                style="display: none;">Save Changes</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="account-actions">
-                    <a href="{{ url_for('home_routes.index') }}" class="button button--secondary">Back to Home</a>
-                    <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary button--danger">Log
-                        Out</a>
+                <div class="profile-image-selection" id="profile-image-selection">
+                    <div class="profile-image-grid">
+                        {% for i in range(1, 10) %}
+                        <img src="{{ url_for('static', filename='images/profile-image-' ~ i ~ '.jpg') }}"
+                            alt="Profile Image {{ i }}" class="profile-image-option" data-image="profile-image-{{ i }}">
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="profile-content">
+                    <div class="profile-info">
+                        <div class="profile-label">Email address</div>
+                        <div class="profile-value" id="email-display">{{ user.email }}</div>
+                        <input type="email" id="email-input" class="profile-input" style="display: none;"
+                            value="{{ user.email }}">
+                    </div>
+
+                    <div class="profile-divider"></div>
+
+                    <div class="profile-info">
+                        <div class="profile-label">Password</div>
+                        <div class="profile-value" id="password-display">••••••••••••••••••</div>
+                        <div class="password-fields" style="display: none;">
+                            <div class="password-field-group">
+                                <label for="current-password-input">Current Password</label>
+                                <input type="password" id="current-password-input" class="profile-input"
+                                    placeholder="Enter current password" required>
+                            </div>
+
+                            <div class="password-field-group">
+                                <label for="new-password-input">New Password</label>
+                                <input type="password" id="new-password-input" class="profile-input"
+                                    placeholder="Enter new password" required>
+                            </div>
+
+                            <div class="password-field-group">
+                                <label for="confirm-password-input">Confirm New Password</label>
+                                <input type="password" id="confirm-password-input" class="profile-input"
+                                    placeholder="Confirm new password" required>
+                            </div>
+
+                            <div id="password-error" class="password-error" style="display: none;"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <div class="account-actions">
+                <a href="{{ url_for('home_routes.index') }}" class="button button--secondary">Back to Home</a>
+                <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary button--danger">Log Out</a>
+            </div>
         </div>
-    </section>
+    </div>
+</section>
 {% endblock %}
