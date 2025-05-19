@@ -12,7 +12,6 @@ class Candidate:
         self.movie = movie
         self.user = user
 
-    # dcit für jeden user einen vote
     def add_vote(self, user: User, vote: int):
         self.dic_voters[user.id] = vote
 
