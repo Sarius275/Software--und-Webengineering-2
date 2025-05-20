@@ -167,3 +167,28 @@ To expand the config, just add a new variable to the `Settings` class in the `ap
 class Settings(BaseSettings):
     NEW_VARIABLE: str = "new_value" # "new_value" is the default value if not set in the .env file
 ```
+
+## Singleton
+
+To use the instances like `MovieRepository`, `UserRepository`, `DatabaseConnector` or `TMBDBInterface`
+use the following:
+
+UserRepository:
+```python
+user_repository = user_repo()
+```
+
+MovieRepository
+```python
+movie_repository = movie_repo()
+```
+
+DatabaseConnector
+```python
+connector = db_connector()
+```
+
+TMDBInterface:
+```python
+tmdb_interface = tmdb_interface()
+```

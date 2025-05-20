@@ -2,11 +2,8 @@ import time
 
 from app import create_app
 from app.models.movie.requests import MovieSearchRequestModel
-from app.repositories import DatabaseConnector
-from app.repositories.database_connection import default_connection
-from app.repositories.movie_repository import MovieRepository
-from app.repositories.user_repository import UserRepository
-from app.services.movie import TMDBInterface
+from app.repositories import db_connector, user_repo, movie_repo
+from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import SearchType
 
@@ -15,12 +12,12 @@ app = create_app()
 # Temporary main method for testing
 if __name__ == "__main__":
     logger = setup_logging(app_name="movie-matcher")
-    tmdb_interface = TMDBInterface()
-    connector = DatabaseConnector(connection=default_connection())
+    tmdb_interface = tmdb_interface()
+    connector = db_connector()
     connector.connect()
     connector.create_tables()
 
-    user_repository = UserRepository(database=connector)
+    user_repository = user_repo()
     # user_repository.create_user(
     #    request_model=UserCreateRequestModel(
     #         username="test", email="test@gmail.com", password="test123"
@@ -37,7 +34,7 @@ if __name__ == "__main__":
     # logger.info(random_movie_from_mock_data())
     # request_model = request_model_from_random_json()
 
-    movie_repository = MovieRepository(database=connector, movie_api=tmdb_interface)
+    movie_repository = movie_repo()
     # movie_repository.create_movie(request_model=request_model)
 
     search_results = movie_repository.search_movies(
