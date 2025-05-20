@@ -3,6 +3,7 @@ from unittest.mock import patch, MagicMock
 from datetime import datetime, timezone, timedelta
 from flask import Flask
 import jwt
+import uuid
 
 from app.routes.auth_routes import bp as auth_bp
 from app.routes.home_routes import bp as home_bp
@@ -26,8 +27,13 @@ class TestAuthService:
         app.config["JWT_REFRESH_TOKEN_EXPIRES"] = timedelta(days=30)
         return app
 
-    def test_generate_tokens(self):
-        """Test token generation"""
+    @pytest.fixture
+    def user_id(self):
+        """Create a test user ID"""
+        return str(uuid.uuid4())
+
+    def test_generate_tokens(self, user_id):
+        """Test token generation with UUID identity"""
         with (
             patch(
                 "app.services.security.auth_service.create_access_token"
@@ -39,14 +45,35 @@ class TestAuthService:
             mock_access.return_value = "test_access_token"
             mock_refresh.return_value = "test_refresh_token"
 
-            access_token, refresh_token = generate_tokens("test@example.com")
+            access_token, refresh_token = generate_tokens(user_id)
 
-            mock_access.assert_called_once_with(identity="test@example.com")
-            mock_refresh.assert_called_once_with(identity="test@example.com")
+            mock_access.assert_called_once_with(identity=user_id)
+            mock_refresh.assert_called_once_with(identity=user_id)
             assert access_token == "test_access_token"
             assert refresh_token == "test_refresh_token"
 
-    def test_get_current_user_authenticated(self):
+    def test_generate_tokens_with_uuid_object(self):
+        """Test token generation with UUID object"""
+        test_uuid = uuid.uuid4()
+        with (
+            patch(
+                "app.services.security.auth_service.create_access_token"
+            ) as mock_access,
+            patch(
+                "app.services.security.auth_service.create_refresh_token"
+            ) as mock_refresh,
+        ):
+            mock_access.return_value = "test_access_token"
+            mock_refresh.return_value = "test_refresh_token"
+
+            access_token, refresh_token = generate_tokens(test_uuid)
+
+            mock_access.assert_called_once_with(identity=str(test_uuid))
+            mock_refresh.assert_called_once_with(identity=str(test_uuid))
+            assert access_token == "test_access_token"
+            assert refresh_token == "test_refresh_token"
+
+    def test_get_current_user_authenticated(self, user_id):
         """Test getting current user when authenticated"""
         with (
             patch(
@@ -57,13 +84,13 @@ class TestAuthService:
             ) as mock_identity,
         ):
             mock_verify.return_value = None
-            mock_identity.return_value = "test@example.com"
+            mock_identity.return_value = user_id
 
             user = get_current_user()
 
             mock_verify.assert_called_once()
             mock_identity.assert_called_once()
-            assert user == "test@example.com"
+            assert user == user_id
 
     def test_get_current_user_not_authenticated(self):
         """Test getting current user when not authenticated"""
@@ -77,7 +104,7 @@ class TestAuthService:
             mock_verify.assert_called_once()
             assert user is None
 
-    def test_is_authenticated_true(self):
+    def test_is_authenticated_true(self, user_id):
         """Test authentication check when user is authenticated"""
         with (
             patch(
@@ -88,7 +115,7 @@ class TestAuthService:
             ) as mock_identity,
         ):
             mock_verify.return_value = None
-            mock_identity.return_value = "test@example.com"
+            mock_identity.return_value = user_id
 
             result = is_authenticated()
 
@@ -135,7 +162,7 @@ class TestAuthService:
             result = refresh_expiring_jwts(response)
             assert result == response
 
-    def test_refresh_expiring_jwts_refresh_token(self, app):
+    def test_refresh_expiring_jwts_refresh_token(self, app, user_id):
         """Test JWT refresh with refresh token"""
         with app.test_request_context("/"):
             response = MagicMock()
@@ -153,7 +180,7 @@ class TestAuthService:
                 ),
                 patch(
                     "app.services.security.auth_service.get_jwt_identity",
-                    return_value="test@example.com",
+                    return_value=user_id,
                 ),
                 patch(
                     "app.services.security.auth_service.create_access_token",
@@ -197,7 +224,7 @@ class TestAuthService:
                 mock_verify.assert_called_once_with(optional=True)
                 assert result == response
 
-    def test_refresh_expiring_jwts_access_token_expiring(self, app):
+    def test_refresh_expiring_jwts_access_token_expiring(self, app, user_id):
         """Test JWT refresh when access token is close to expiring"""
         with app.test_request_context("/"):
             response = MagicMock()
@@ -216,7 +243,7 @@ class TestAuthService:
                 ),
                 patch(
                     "app.services.security.auth_service.get_jwt_identity",
-                    return_value="test@example.com",
+                    return_value=user_id,
                 ),
                 patch(
                     "app.services.security.auth_service.create_access_token",
@@ -228,7 +255,7 @@ class TestAuthService:
                 mock_verify.assert_called_once_with(optional=True)
                 assert result == response
 
-    def test_handle_token_refresh_success_get(self, app):
+    def test_handle_token_refresh_success_get(self, app, user_id):
         """Test successful token refresh with GET request"""
         app.register_blueprint(auth_bp)
         app.register_blueprint(home_bp)
@@ -240,7 +267,7 @@ class TestAuthService:
             with (
                 patch(
                     "app.services.security.auth_service.get_jwt_identity",
-                    return_value="test@example.com",
+                    return_value=user_id,
                 ),
                 patch(
                     "app.services.security.auth_service.get_jwt", return_value=mock_jwt
@@ -271,7 +298,7 @@ class TestAuthService:
                 mock_set_refresh.assert_called_once_with(response, "new_refresh_token")
                 assert result == response
 
-    def test_handle_token_refresh_success_post(self, app):
+    def test_handle_token_refresh_success_post(self, app, user_id):
         """Test successful token refresh with POST request"""
         with app.test_request_context("/refresh", method="POST"):
             response = MagicMock()
@@ -280,7 +307,7 @@ class TestAuthService:
             with (
                 patch(
                     "app.services.security.auth_service.get_jwt_identity",
-                    return_value="test@example.com",
+                    return_value=user_id,
                 ),
                 patch(
                     "app.services.security.auth_service.get_jwt", return_value=mock_jwt
@@ -329,7 +356,7 @@ class TestAuthService:
                 mock_redirect.assert_called_once()
                 assert result == "redirect_response"
 
-    def test_refresh_expiring_jwts_expired_token_with_refresh(self, app):
+    def test_refresh_expiring_jwts_expired_token_with_refresh(self, app, user_id):
         """Test JWT refresh when access token is expired but valid refresh token exists"""
         with app.test_request_context("/"):
             response = MagicMock()
@@ -348,7 +375,7 @@ class TestAuthService:
                 with (
                     patch(
                         "app.services.security.auth_service.get_jwt_identity",
-                        return_value="test@example.com",
+                        return_value=user_id,
                     ),
                     patch(
                         "app.services.security.auth_service.get_jwt",

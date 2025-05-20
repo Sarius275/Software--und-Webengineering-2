@@ -12,6 +12,7 @@ from datetime import datetime, timezone, timedelta
 from loguru import logger
 from flask import request, make_response, jsonify, redirect, url_for, Response
 import jwt
+import uuid
 from typing import Optional, Any, Tuple
 
 # TODO: move to utils, as these are here just for code duplication
@@ -22,11 +23,14 @@ def generate_tokens(identity: Any) -> Tuple[str, str]:
     Generate access and refresh tokens for a user.
 
     Args:
-        identity (Any): User identifier (email or user_id)
+        identity (Any): User identifier (user_id as UUID or string)
 
     Returns:
         tuple: (access_token, refresh_token)
     """
+    if isinstance(identity, uuid.UUID):
+        identity = str(identity)
+
     access_token = create_access_token(identity=identity)
     refresh_token = create_refresh_token(identity=identity)
     logger.debug(f"Generated tokens for user {identity}")
@@ -58,7 +62,7 @@ def get_current_user() -> Optional[Any]:
     Returns the current authenticated user's identity.
 
     Returns:
-        Any: The user's identity (email/user_id) or None if not authenticated
+        Any: The user's identity (user_id) or None if not authenticated
     """
     try:
         verify_jwt_in_request()

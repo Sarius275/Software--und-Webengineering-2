@@ -22,14 +22,17 @@ from app.services.security import (
     set_tokens_cookies,
     generate_tokens,
 )
+from app.models.user.requests import UserCreateRequestModel, UserLoginRequestModel
 from loguru import logger
 from typing import Optional, Union
+import uuid
 
 bp = Blueprint("auth_routes", __name__)
 
 # Initialize database connector and user repository
-db_connector = DatabaseConnector(default_connection())
-user_repository = UserRepository(db_connector)
+connector = DatabaseConnector(connection=default_connection())
+connector.connect()
+user_repository = UserRepository(database=connector)
 
 
 def check_auth_redirect() -> Optional[Response]:
@@ -100,12 +103,13 @@ def login() -> Union[str, Response]:
                 error="Email and password are required",
             )
 
-        # TODO: remove dummy and replace with actual logic
-        if email == "test@gmail.com" and password == "test":
-            access_token, refresh_token = generate_tokens(email)
+        login_request = UserLoginRequestModel(email=email, password=password)
+        user = user_repository.login(login_request)
+
+        if user:
+            access_token, refresh_token = generate_tokens(str(user.user_id))
 
             response = make_response(redirect(url_for("home_routes.index")))
-
             set_tokens_cookies(response, access_token, refresh_token)
 
             logger.debug(f"Login successful for {email}")
@@ -163,7 +167,7 @@ def signup() -> Union[str, Response]:
         password = request.form.get("password")
         confirm_password = request.form.get("confirm-password")
 
-        # Validate inputs
+        # Validate inputs as the signup repo has no validation
         if not username or not email or not password or not confirm_password:
             return render_template(
                 "signup.html", active_page="signup", error="All fields are required"
@@ -184,12 +188,26 @@ def signup() -> Union[str, Response]:
                 "signup.html", active_page="signup", error="Username already in use"
             )
 
-        # TODO: create user in db
+        # For best security practice, we should check if the password is already used!!!!💯
+        # if not user_repository.is_password_already_used(password):
+        #     return render_template(
+        #         "signup.html", active_page="signup", error="Password already in use"
+        #     )
 
-        access_token, refresh_token = generate_tokens(email)
+        create_request = UserCreateRequestModel(
+            username=username, email=email, password=password
+        )
+
+        user = user_repository.create_user(create_request)
+
+        if not user:
+            return render_template(
+                "signup.html", active_page="signup", error="Failed to create user"
+            )
+
+        access_token, refresh_token = generate_tokens(str(user.user_id))
 
         response = make_response(redirect(url_for("home_routes.index")))
-
         set_tokens_cookies(response, access_token, refresh_token)
 
         logger.debug(f"Signup successful for {email}")
@@ -272,10 +290,14 @@ def account() -> Union[str, Response]:
         Union[str, Response]: Rendered template or redirect response
     """
     try:
-        current_user = get_jwt_identity()
-        return render_template(
-            "account.html", active_page="account", user_email=current_user
-        )
-    except Exception as e:  # TODO: check if necessary
+        user_id = uuid.UUID(get_jwt_identity())
+        user = user_repository.user(user_id)
+
+        if not user:
+            logger.error(f"User not found for ID: {user_id}")
+            return redirect(url_for("auth_routes.login"))
+
+        return render_template("account.html", active_page="account", user=user)
+    except Exception as e:
         logger.error(f"Error in account route: {e}")
         return redirect(url_for("auth_routes.login"))
