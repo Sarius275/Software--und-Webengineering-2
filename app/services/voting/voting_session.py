@@ -1,7 +1,7 @@
 from app.services.voting.session_user import SessionUser
 
 
-class Session:
+class VotingSession:
     """
     Represents a voting session.
 
