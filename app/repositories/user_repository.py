@@ -25,6 +25,14 @@ def __default_error_message__(message: str, exception: Exception):
 class UserRepository(Repository):
     """Class to manage the users in the database"""
 
+    _instance = None
+
+    def __new__(cls, database: DatabaseConnector):
+        if cls._instance is None:
+            cls._instance = super(UserRepository, cls).__new__(cls)
+            cls._instance.__init__(database=database)
+        return cls._instance
+
     def __init__(self, database: DatabaseConnector):
         super().__init__(database)
 

@@ -26,6 +26,14 @@ from app.utils.enums import SearchType
 class MovieRepository(Repository):
     """Class to manage the movies in the database"""
 
+    _instance = None
+
+    def __new__(cls, database: DatabaseConnector, movie_api: TMDBInterface):
+        if cls._instance is None:
+            cls._instance = super(MovieRepository, cls).__new__(cls)
+            cls._instance.__init__(database=database, movie_api=movie_api)
+        return cls._instance
+
     def __init__(self, database: DatabaseConnector, movie_api: TMDBInterface):
         super().__init__(database)
         self.database = database
