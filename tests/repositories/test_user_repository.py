@@ -1026,3 +1026,26 @@ class TestUserRepository:
                         mock_session.add.assert_called_once_with(mock_user)
                         mock_error_logger.assert_called_once()
                         assert result is False
+
+    def test_change_profile_picture_invalid_picture_value(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test change profile picture with a specific invalid picture value (10.webp)"""
+        test_uuid = str(uuid.uuid4())
+        old_profile_picture = ProfilePicture.DEFAULT.value
+        invalid_profile_picture = "10.webp"
+
+        mock_user = MagicMock()
+        mock_user.user_id = test_uuid
+        mock_user.profile_picture = old_profile_picture
+
+        request_model = UserChangeProfilePictureRequestModel(
+            user_id=test_uuid, profile_picture=invalid_profile_picture
+        )
+
+        with patch.object(user_repository, "user", return_value=mock_user):
+            result = user_repository.change_profile_picture(request_model)
+            user_repository.user.assert_called_once_with(test_uuid)
+            assert mock_user.profile_picture == old_profile_picture
+            assert result is False

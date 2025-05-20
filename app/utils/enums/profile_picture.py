@@ -13,7 +13,6 @@ class ProfilePicture(Enum):
     PICTURE_7 = "7.webp"
     PICTURE_8 = "8.webp"
     PICTURE_9 = "9.webp"
-    PICTURE_10 = "10.webp"
 
     @classmethod
     def is_valid_picture(cls, picture_value: str) -> bool:
