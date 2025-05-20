@@ -1,5 +1,5 @@
 from app.services.voting.candidate import Candidate
-from app.services.voting.voting_session import Session
+from app.services.voting.voting_session import VotingSession
 
 
 class Nominees:
@@ -34,7 +34,7 @@ class Nominees:
     """
 
     def __init__(
-        self, session: Session, max_count_nominees=5
+        self, session: VotingSession, max_count_nominees=5
     ):  # TODO: add session to code
         """
         Initializes a new Nominees instance.
