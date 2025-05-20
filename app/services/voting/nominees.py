@@ -1,3 +1,7 @@
+from app.services.voting.candidate import Candidate
+from app.services.voting.voting_session import Session
+
+
 class Nominees:
     """
     Represents a collection of nominees in a voting system.
@@ -29,7 +33,9 @@ class Nominees:
             Submits the nominees if the nomination is complete.
     """
 
-    def __init__(self, session, max_count_nominees=5):  # TODO: add session to code
+    def __init__(
+        self, session: Session, max_count_nominees=5
+    ):  # TODO: add session to code
         """
         Initializes a new Nominees instance.
 
@@ -40,7 +46,7 @@ class Nominees:
         self.nominees = []
         self.max_count_nominees = max_count_nominees
 
-    def add(self, candidate):
+    def add(self, candidate: Candidate):
         """
         Adds a candidate to the nominees list.
 
@@ -49,7 +55,7 @@ class Nominees:
         """
         self.nominees.append(candidate)
 
-    def remove(self, candidate):
+    def remove(self, candidate: Candidate):
         """
         Removes a candidate from the nominees list.
 
@@ -82,7 +88,7 @@ class Nominees:
         """
         return len(self.nominees)
 
-    def nomination_complete(self):
+    def nomination_complete(self) -> int:
         """
         Checks if the maximum number of nominees has been reached.
 
@@ -91,12 +97,24 @@ class Nominees:
         """
         return self.count() >= self.max_count_nominees
 
-    def submit(self):
+    def submit(self) -> list:
         """
         Submits the nominees if the nomination is complete.
 
+        This method checks whether the maximum number of nominees has been reached.
+        If the condition is met, it returns the list of nominees. Otherwise, it raises
+        a ValueError indicating that more nominees need to be added.
+
         Returns:
             list: The list of nominees if the nomination is complete.
+
+        Raises:
+            ValueError: If the maximum number of nominees has not been reached.
         """
         if self.nomination_complete():
             return self.nominees
+        else:
+            raise ValueError(
+                "The maximum number of nominees has not been reached."
+                " Please add more nominees."
+            )  # ToDo check for alternative proceedure
