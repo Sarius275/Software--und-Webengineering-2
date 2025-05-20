@@ -1,5 +1,6 @@
 from app.models.movie import Movie
 from app.models.user import User
+from app.services.voting.session_user import SessionUser
 
 
 # TODO: get user id from response model
@@ -35,15 +36,15 @@ class Candidate:
         self.movie = movie
         self.initial_user = initial_user
 
-    def add_vote(self, user: User, vote: int):
+    def add_vote(self, session_user: SessionUser, vote: int):
         """
         Adds or updates a vote for a user.
 
         Args:
-            user (User): The user casting the vote.
+            session_user (User): The user casting the vote.
             vote (int): The vote value.
         """
-        self.dic_voters[user.id] = vote
+        self.dic_voters[session_user.id] = vote
 
     def get_votes(self) -> int:
         """
