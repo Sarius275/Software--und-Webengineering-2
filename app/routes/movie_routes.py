@@ -44,28 +44,14 @@ movie_recommendation_service = MovieRecommendationService(
                 "name": "body",
                 "in": "body",
                 "required": True,
-                "schema": {
-                    "properties": {
-                        "rating": {
-                            "type": "boolean",
-                            "description": "True for like, False for dislike",
-                        }
-                    }
-                },
+                "schema": {"$ref": "#/components/schemas/MovieRatingRequest"},
                 "description": "Rating data",
             },
         ],
         "responses": {
             200: {
                 "description": "Rating successfully added or updated",
-                "schema": {
-                    "properties": {
-                        "success": {"type": "boolean"},
-                        "user_id": {"type": "string"},
-                        "movie_id": {"type": "integer"},
-                        "rating": {"type": "boolean"},
-                    }
-                },
+                "schema": {"$ref": "#/components/schemas/MovieRatingResponse"},
             },
             400: {"description": "Invalid request parameters"},
             401: {"description": "Unauthorized"},
@@ -149,12 +135,7 @@ def rate_movie(movie_id):
         "responses": {
             200: {
                 "description": "Rating information",
-                "schema": {
-                    "properties": {
-                        "movie_id": {"type": "integer"},
-                        "user_rating": {"type": ["boolean", "null"]},
-                    }
-                },
+                "schema": {"$ref": "#/components/schemas/MovieRatingInfo"},
             },
             404: {"description": "Movie not found"},
             500: {"description": "Server error"},
