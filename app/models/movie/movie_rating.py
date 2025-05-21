@@ -14,7 +14,7 @@ from app.repositories import Base
 
 
 class MovieRating(Base):
-    """ORM Movie Rating Model Class"""
+    """ORM Movie Rating Class"""
 
     __tablename__ = "movie_ratings"
     user_id = Column(String(64), ForeignKey("users.user_id"), primary_key=True)
@@ -24,16 +24,10 @@ class MovieRating(Base):
         DateTime, nullable=False, default=func.now(), onupdate=func.now()
     )
 
-    # Define relationships with string references to avoid circular imports
-    user = relationship(
-        "app.models.user.user.User",
-        back_populates="movie_ratings",
-        foreign_keys=[user_id],
-    )
+    # Define relationships with string identifiers to avoid circular imports
+    user = relationship("User", back_populates="movie_ratings", foreign_keys=[user_id])
     movie = relationship(
-        "app.models.movie.movie.Movie",
-        back_populates="user_ratings",
-        foreign_keys=[movie_id],
+        "Movie", back_populates="user_ratings", foreign_keys=[movie_id]
     )
 
     # Composite primary key Constraint
