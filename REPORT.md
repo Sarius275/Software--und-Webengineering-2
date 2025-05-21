@@ -116,13 +116,13 @@ In diesem SPrint habe ich mich mit der Fertigstellung der Figma Prototypen besch
 # Report for 08.05.2025
 
 ### Reflection Team Member: Fabian
-Diese Woche habe ich einige Html seiten erstellt auf der Vorlage von Eriks Home seite 
--> Ich habe eine Account-Page, eine Recommendations und eine Explore seite erstellt. Und diese auch alle resposive gestaltet.
-Ich hab mit Erik zusammen den JWT weiter implementiert: Nun läuft ein dummy-login in, dabei wird dem User ein JWT 
-übergeben und dieser in einem cookie gespeichert wird. Es hat richtig Spaß gemacht mit Erik zusammen zu arbeiten und dabei viel zu lernen
-Nach wie vor arbeiten Marvin und Erik auf einem super hohen Niveau, es fällt mir manchmal schwer den beidne zu folgen. 
-Ich habe Erik manchmal abgebremst um mitzukommen. Er ist dabei aber sehr geduldig und erklärt seine Schritte sehr gut.
 
+Diese Woche habe ich einige Html seiten erstellt auf der Vorlage von Eriks Home seite
+-> Ich habe eine Account-Page, eine Recommendations und eine Explore seite erstellt. Und diese auch alle resposive gestaltet.
+Ich hab mit Erik zusammen den JWT weiter implementiert: Nun läuft ein dummy-login in, dabei wird dem User ein JWT
+übergeben und dieser in einem cookie gespeichert wird. Es hat richtig Spaß gemacht mit Erik zusammen zu arbeiten und dabei viel zu lernen
+Nach wie vor arbeiten Marvin und Erik auf einem super hohen Niveau, es fällt mir manchmal schwer den beidne zu folgen.
+Ich habe Erik manchmal abgebremst um mitzukommen. Er ist dabei aber sehr geduldig und erklärt seine Schritte sehr gut.
 
 ### Reflection Team Member: Marvin
 
@@ -140,3 +140,9 @@ ist uns aufgefallen, dass unser Projekt zerschossen wurde, somit haben wir den m
 Die Absprache innerhalb der Gruppe hat wie erwartet nach dem letzten Meating am Donnerstag sehr stark verbessert. Ich bin sehr
 zufrieden mit unserem Stand der Dinge, dass wir die Zettel im großen und ganzen ohne Wissen vorarbeiten hilft uns sehr, uns auf das
 Projekt zu konzentrieren. Ich hab Bock weiter so durchzuziehen, vor allem da wir uns mittlerweile als Team fest eingespielt haben.
+
+# Report for 22.05.2025
+
+### Reflection Team Member: Erik
+
+In diesem Spring habe ich mehrere kleinere Sachen gefixt/ verbessert, hab die Datenbank erweitert sowie migriert und migrationsscripts erstellt. Habe die verbindung vom backend mit dem frontend verbessert, so kann man nun sein passwort und profilbild ändern. Auch habe ich die wichtigsten 4xx und 5xx Fehlerseiten erstellt. Test laufen jetzt im precommit check. Configs sind fertig. Absprachen mit dem Team haben auch geklappt, Meetings liefen auch gut. Ich fand die Woche sehr produktiv und habe auch jeden fall viel geschafft und zusammengebracht, so dass vieles jetzt miteinander funktioniert, was sehr befriedigend ist.
