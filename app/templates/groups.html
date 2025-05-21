@@ -22,7 +22,6 @@
     <section class="group-section">
         <div class="container">
             <div class="group-grid">
-
                 <!-- Group Nr. 1 -->
                 <article class="group-card">
                     <div class="group-card__poster-wrapper">
@@ -46,6 +45,36 @@
                                          class="group-card__member-image"/>
                                     <span class="group-card__member-name">Alice</span>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="group-card__genres">
+                            <span class="genre-tag">Family</span>
+                            <span class="genre-tag">Comedy</span>
+                        </div>
+                        <div class="group-card__group-match">
+                            <div class="group-match__info">
+                                <span class="group-match__label">Group Match</span>
+                                <span class="group-match__percentage">60%</span>
+                            </div>
+                            <div class="group-match__progress-bar">
+                                <div class="group-match__progress-fill" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Group Nr. 2 -->
+                <article class="group-card">
+                    <div class="group-card__poster-wrapper">
+                        <img src="{{ url_for('static', filename='images/profile-image-6.jpg') }}" alt="Group Image"
+                             class="movie-card__poster">
+                        <img src="{{ url_for('static', filename='icons/icon-movie.svg') }}" alt="Movie Icon"
+                             class="icon icon--overlay">
+                    </div>
+                    <div class="group-card__content">
+                        <h3 class="group-card__title">Action Fans</h3>
+                        <div class="group-card__meta">
+                            <div class="group-card__members">
                                 <div class="group-card__member">
                                     <img src="{{ url_for('static', filename='images/profile-image-4.jpg') }}" alt="Bob"
                                          class="group-card__member-image"/>
@@ -60,32 +89,60 @@
                             </div>
                         </div>
                         <div class="group-card__genres">
-                            <span class="genre-tag">Family</span>
-                            <span class="genre-tag">Comedy</span>
-                            <span class="genre-tag">Fantasy</span>
+                            <span class="genre-tag">Action</span>
+                            <span class="genre-tag">Thriller</span>
                         </div>
                         <div class="group-card__group-match">
                             <div class="group-match__info">
                                 <span class="group-match__label">Group Match</span>
-                                <span class="group-match__percentage">60%</span>
+                                <span class="group-match__percentage">75%</span>
                             </div>
                             <div class="group-match__progress-bar">
-                                <div class="group-match__progress-fill" style="width: 60%"></div>
+                                <div class="group-match__progress-fill" style="width: 75%"></div>
                             </div>
-                            <p class="movie-card__group-info">
-                                3 of 5 group members have voted
-                            </p>
-                        </div>
-                        <div class="group-card__actions">
-                            <button class="button button--icon" aria-label="Add">
-                                <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}"
-                                     alt="invite new group member"
-                                     class="icon icon--square"/>
-                            </button>
                         </div>
                     </div>
                 </article>
 
+                <!-- Group Nr. 3 -->
+                <article class="group-card">
+                    <div class="group-card__poster-wrapper">
+                        <img src="{{ url_for('static', filename='images/profile-image-7.jpg') }}" alt="Group Image"
+                             class="movie-card__poster">
+                        <img src="{{ url_for('static', filename='icons/icon-star.svg') }}" alt="Star Icon"
+                             class="icon icon--overlay">
+                    </div>
+                    <div class="group-card__content">
+                        <h3 class="group-card__title">Drama Lovers</h3>
+                        <div class="group-card__meta">
+                            <div class="group-card__members">
+                                <div class="group-card__member">
+                                    <img src="{{ url_for('static', filename='images/profile-image-8.jpg') }}" alt="Emma"
+                                         class="group-card__member-image"/>
+                                    <span class="group-card__member-name">Emma</span>
+                                </div>
+                                <div class="group-card__member">
+                                    <img src="{{ url_for('static', filename='images/profile-image-9.jpg') }}" alt="Liam"
+                                         class="group-card__member-image"/>
+                                    <span class="group-card__member-name">Liam</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="group-card__genres">
+                            <span class="genre-tag">Drama</span>
+                            <span class="genre-tag">Romance</span>
+                        </div>
+                        <div class="group-card__group-match">
+                            <div class="group-match__info">
+                                <span class="group-match__label">Group Match</span>
+                                <span class="group-match__percentage">80%</span>
+                            </div>
+                            <div class="group-match__progress-bar">
+                                <div class="group-match__progress-fill" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
             </div>
         </div>
     </section>

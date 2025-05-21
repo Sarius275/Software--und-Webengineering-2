@@ -1788,6 +1788,12 @@ main {
     position: relative;
 }
 
+.group-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+}
+
 .icon--overlay {
     position: absolute;
     top: 10px;
