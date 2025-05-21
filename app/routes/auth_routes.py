@@ -25,7 +25,6 @@ from app.services.security import (
 from app.models.user.requests import UserCreateRequestModel, UserLoginRequestModel
 from loguru import logger
 from typing import Optional, Union
-import uuid
 
 bp = Blueprint("auth_routes", __name__)
 
@@ -47,8 +46,8 @@ def check_auth_redirect() -> Optional[Response]:
         if get_jwt_identity():
             return redirect(url_for("home_routes.index"))
         return None
-    except Exception as e:
-        logger.debug(f"JWT verification failed: {e}")
+    except Exception as exception:
+        logger.debug(f"JWT verification failed: {exception}")
         return None
 
 
@@ -264,40 +263,3 @@ def refresh() -> Response:
         Response: Response with refreshed tokens
     """
     return handle_token_refresh()
-
-
-@bp.route("/account")
-@jwt_required()
-@swag_from(
-    {
-        "tags": ["Authentication"],
-        "summary": "Get account info",
-        "responses": {
-            200: {
-                "description": "Account details",
-                "schema": {"$ref": "#/components/schemas/User"},
-            },
-            401: {"description": "Missing or invalid access token"},
-        },
-    }
-)
-def account() -> Union[str, Response]:
-    """
-    Protected route that displays user account information.
-    Requires valid JWT authentication.
-
-    Returns:
-        Union[str, Response]: Rendered template or redirect response
-    """
-    try:
-        user_id = uuid.UUID(get_jwt_identity())
-        user = user_repository.user(user_id)
-
-        if not user:
-            logger.error(f"User not found for ID: {user_id}")
-            return redirect(url_for("auth_routes.login"))
-
-        return render_template("account.html", active_page="account", user=user)
-    except Exception as e:
-        logger.error(f"Error in account route: {e}")
-        return redirect(url_for("auth_routes.login"))

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - MovieMatcher{% endblock %}
+{% block description %}Something went wrong on our side.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero__container">
+        <h1 class="hero__title">500</h1>
+        <h2 class="hero__subtitle">Server Error</h2>
+        <p class="hero__description">
+            Something went wrong on our servers. We're working to fix the issue.
+        </p>
+        <a href="{{ url_for('home_routes.index') }}" class="button button--primary hero__cta">
+            Back to Home
+        </a>
+    </div>
+</section>
+{% endblock %}
