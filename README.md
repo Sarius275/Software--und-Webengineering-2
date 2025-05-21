@@ -167,3 +167,56 @@ To expand the config, just add a new variable to the `Settings` class in the `ap
 class Settings(BaseSettings):
     NEW_VARIABLE: str = "new_value" # "new_value" is the default value if not set in the .env file
 ```
+
+## Singleton
+
+To use the instances like `MovieRepository`, `UserRepository`, `DatabaseConnector` or `TMBDBInterface`
+use the following:
+
+UserRepository:
+
+```python
+user_repository = user_repo()
+```
+
+MovieRepository
+
+```python
+movie_repository = movie_repo()
+```
+
+DatabaseConnector
+
+```python
+connector = db_connector()
+```
+
+TMDBInterface:
+
+```python
+tmdb_interface = tmdb_interface()
+```
+
+## Migrations
+
+### Resetting the Database (removing all data)
+
+If you need to completely reset the database (removing all data):
+
+```bash
+docker-compose down
+docker volume rm team18_mariadb_mm_data
+docker-compose up -d
+```
+
+### Running Migrations
+
+For database schema updates (such as adding new columns), create/ run standalone migration scripts:
+
+```bash
+python scripts/migrations/add_profile_picture_column.py
+```
+
+#### Available Migrations
+
+- `add_profile_picture_column.py`: Adds the profile_picture column to the users table

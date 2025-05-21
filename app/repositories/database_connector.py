@@ -7,8 +7,16 @@ from loguru import logger
 class DatabaseConnector:
     """Class to handle the connection to mariadb"""
 
+    _instance = None
+
     # Define the engine connector
     engine = None
+
+    def __new__(cls, connection: DatabaseConnection):
+        if cls._instance is None:
+            cls._instance = super(DatabaseConnector, cls).__new__(cls)
+            cls._instance.__init__(connection=connection)
+        return cls._instance
 
     def __init__(self, connection: DatabaseConnection):
         self.connection = connection

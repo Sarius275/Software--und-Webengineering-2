@@ -12,10 +12,12 @@ from app.models.user.requests import (
     UserChangePasswordRequestModel,
     UserChangeUsernameRequestModel,
     UserLoginRequestModel,
+    UserChangeProfilePictureRequestModel,
 )
 from app.models.user.responses.user_response_model import UserResponseModel
 from app.repositories.database_connector import DatabaseConnector
 from app.repositories.user_repository import UserRepository
+from app.utils.enums import ProfilePicture
 
 import pytest
 
@@ -57,6 +59,7 @@ class TestUserRepository:
         test_uuid = str(uuid.uuid4())
         mock_user.user_id = test_uuid
         mock_user.username = "testuser"
+        mock_user.profile_picture = ProfilePicture.DEFAULT.value
 
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session = MagicMock()
@@ -78,6 +81,7 @@ class TestUserRepository:
                 assert isinstance(result, UserResponseModel)
                 assert result.user_id == test_uuid
                 assert result.username == "testuser"
+                assert result.profile_picture == ProfilePicture.DEFAULT.value
 
     def test_create_user_exception(
         self,
@@ -887,3 +891,161 @@ class TestUserRepository:
                 mock_session.query.assert_called_once_with(User)
                 mock_error_logger.assert_called_once()
                 assert result is None
+
+    def test_change_profile_picture_success(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test successful change of profile picture"""
+        test_uuid = str(uuid.uuid4())
+        old_profile_picture = ProfilePicture.DEFAULT.value
+        new_profile_picture = ProfilePicture.PICTURE_5.value
+
+        mock_user = MagicMock()
+        mock_user.user_id = test_uuid
+        mock_user.profile_picture = old_profile_picture
+
+        request_model = UserChangeProfilePictureRequestModel(
+            user_id=test_uuid, profile_picture=new_profile_picture
+        )
+
+        with patch.object(user_repository, "user", return_value=mock_user):
+            with patch.object(ProfilePicture, "is_valid_picture", return_value=True):
+                with patch("app.repositories.repository.Session") as mock_session_class:
+                    mock_session = MagicMock()
+                    mock_session_class.return_value.__enter__.return_value = (
+                        mock_session
+                    )
+
+                    result = user_repository.change_profile_picture(request_model)
+
+                    user_repository.user.assert_called_once_with(test_uuid)
+                    ProfilePicture.is_valid_picture.assert_called_once_with(
+                        new_profile_picture
+                    )
+                    assert mock_user.profile_picture == new_profile_picture
+                    mock_session.add.assert_called_once_with(mock_user)
+                    mock_session.commit.assert_called_once()
+                    assert result is True
+
+    def test_change_profile_picture_user_not_found(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test change profile picture if user is not found"""
+        test_uuid = str(uuid.uuid4())
+        new_profile_picture = ProfilePicture.PICTURE_3.value
+
+        request_model = UserChangeProfilePictureRequestModel(
+            user_id=test_uuid, profile_picture=new_profile_picture
+        )
+
+        with patch.object(user_repository, "user", return_value=None):
+            with patch("app.repositories.repository.Session") as mock_session_class:
+                mock_session = MagicMock()
+                mock_session_class.return_value.__enter__.return_value = mock_session
+
+                result = user_repository.change_profile_picture(request_model)
+
+                user_repository.user.assert_called_once_with(test_uuid)
+                mock_session.add.assert_not_called()
+                mock_session.commit.assert_not_called()
+                assert result is False
+
+    def test_change_profile_picture_invalid_picture(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test change profile picture with invalid picture value"""
+        test_uuid = str(uuid.uuid4())
+        old_profile_picture = ProfilePicture.DEFAULT.value
+        invalid_profile_picture = "invalid.webp"
+
+        mock_user = MagicMock()
+        mock_user.user_id = test_uuid
+        mock_user.profile_picture = old_profile_picture
+
+        request_model = UserChangeProfilePictureRequestModel(
+            user_id=test_uuid, profile_picture=invalid_profile_picture
+        )
+
+        with patch.object(user_repository, "user", return_value=mock_user):
+            with patch.object(ProfilePicture, "is_valid_picture", return_value=False):
+                with patch("app.repositories.repository.Session") as mock_session_class:
+                    mock_session = MagicMock()
+                    mock_session_class.return_value.__enter__.return_value = (
+                        mock_session
+                    )
+
+                    result = user_repository.change_profile_picture(request_model)
+
+                    user_repository.user.assert_called_once_with(test_uuid)
+                    ProfilePicture.is_valid_picture.assert_called_once_with(
+                        invalid_profile_picture
+                    )
+                    assert mock_user.profile_picture == old_profile_picture
+                    mock_session.add.assert_not_called()
+                    mock_session.commit.assert_not_called()
+                    assert result is False
+
+    def test_change_profile_picture_exception(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test exception during profile picture change"""
+        test_uuid = str(uuid.uuid4())
+        old_profile_picture = ProfilePicture.DEFAULT.value
+        new_profile_picture = ProfilePicture.PICTURE_7.value
+
+        mock_user = MagicMock()
+        mock_user.user_id = test_uuid
+        mock_user.profile_picture = old_profile_picture
+
+        request_model = UserChangeProfilePictureRequestModel(
+            user_id=test_uuid, profile_picture=new_profile_picture
+        )
+
+        with patch.object(user_repository, "user", return_value=mock_user):
+            with patch.object(ProfilePicture, "is_valid_picture", return_value=True):
+                with patch("app.repositories.repository.Session") as mock_session_class:
+                    mock_session = MagicMock()
+                    mock_session_class.return_value.__enter__.return_value = (
+                        mock_session
+                    )
+                    mock_session.commit.side_effect = SQLAlchemyError("Test exception")
+
+                    with patch(
+                        "app.repositories.repository.__default_error_message__"
+                    ) as mock_error_logger:
+                        result = user_repository.change_profile_picture(request_model)
+
+                        user_repository.user.assert_called_once_with(test_uuid)
+                        ProfilePicture.is_valid_picture.assert_called_once_with(
+                            new_profile_picture
+                        )
+                        mock_session.add.assert_called_once_with(mock_user)
+                        mock_error_logger.assert_called_once()
+                        assert result is False
+
+    def test_change_profile_picture_invalid_picture_value(
+        self,
+        user_repository: UserRepository,
+    ):
+        """Test change profile picture with a specific invalid picture value (10.webp)"""
+        test_uuid = str(uuid.uuid4())
+        old_profile_picture = ProfilePicture.DEFAULT.value
+        invalid_profile_picture = "10.webp"
+
+        mock_user = MagicMock()
+        mock_user.user_id = test_uuid
+        mock_user.profile_picture = old_profile_picture
+
+        request_model = UserChangeProfilePictureRequestModel(
+            user_id=test_uuid, profile_picture=invalid_profile_picture
+        )
+
+        with patch.object(user_repository, "user", return_value=mock_user):
+            result = user_repository.change_profile_picture(request_model)
+            user_repository.user.assert_called_once_with(test_uuid)
+            assert mock_user.profile_picture == old_profile_picture
+            assert result is False

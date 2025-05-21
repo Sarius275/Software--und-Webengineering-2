@@ -4,6 +4,7 @@ from flask_bcrypt import generate_password_hash
 from sqlalchemy import Column, String, DateTime, func, event
 
 from app.repositories import Base
+from app.utils.enums import ProfilePicture
 
 
 class User(Base):
@@ -14,6 +15,9 @@ class User(Base):
     username = Column(String(32), nullable=False, unique=True)
     email = Column(String(128), nullable=False, unique=True)
     password = Column(String(512), nullable=False)
+    profile_picture = Column(
+        String(20), nullable=False, default=ProfilePicture.DEFAULT.value
+    )
     createdAt = Column(DateTime, nullable=False, default=func.now())
 
 

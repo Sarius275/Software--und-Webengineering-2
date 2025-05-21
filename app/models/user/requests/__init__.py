@@ -8,6 +8,9 @@ from app.models.user.requests.user_create_request_model import UserCreateRequest
 from app.models.user.requests.user_delete_request_model import UserDeleteRequestModel
 from app.models.user.requests.user_login_request_model import UserLoginRequestModel
 from app.models.user.requests.user_request_model import UserRequestModel
+from app.models.user.requests.user_change_profile_picture_request_model import (
+    UserChangeProfilePictureRequestModel,
+)
 
 __all__ = [
     "UserCreateRequestModel",
@@ -16,4 +19,5 @@ __all__ = [
     "UserChangeUsernameRequestModel",
     "UserDeleteRequestModel",
     "UserLoginRequestModel",
+    "UserChangeProfilePictureRequestModel",
 ]

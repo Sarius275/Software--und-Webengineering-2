@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.movie import Genre
+from app.models.movie import Genre, StreamingServices
 from app.models.movie.movie import Movie, build_movie_hash
 from app.models.movie.requests import (
     MovieCreateRequestModel,
@@ -25,6 +25,14 @@ from app.utils.enums import SearchType
 
 class MovieRepository(Repository):
     """Class to manage the movies in the database"""
+
+    _instance = None
+
+    def __new__(cls, database: DatabaseConnector, movie_api: TMDBInterface):
+        if cls._instance is None:
+            cls._instance = super(MovieRepository, cls).__new__(cls)
+            cls._instance.__init__(database=database, movie_api=movie_api)
+        return cls._instance
 
     def __init__(self, database: DatabaseConnector, movie_api: TMDBInterface):
         super().__init__(database)
@@ -164,7 +172,7 @@ class MovieRepository(Repository):
             or len(movies_as_response_models) + 1 != request_model.limit
         ):
             movies_from_api = self.movie_api.search_movies(
-                search_type=request_model.search_type, value=request_model.value
+                search_type=request_model.search_type, query_value=request_model.value
             )
             if not movies_from_api:
                 return movies_as_response_models
@@ -377,18 +385,15 @@ class MovieRepository(Repository):
                 genre = Genre(name=genre_data)
             movie.genres.append(genre)
 
-        # for streaming_service in request_model.streaming_availability:
-        #     service_name = (
-        #        streaming_service.get("provider_name")
-        #        if isinstance(streaming_service, dict)
-        #        else streaming_service
-        #    )
-        #    service = (
-        #        session.query(StreamingServices).filter_by(name=service_name).first()
-        #    )
-        #    if not service:
-        #        service = StreamingServices(name=service_name)
-        #    movie.streaming_availability.append(service)
+        for streaming_service in request_model.streaming_availability:
+            service = (
+                session.query(StreamingServices)
+                .filter_by(name=streaming_service)
+                .first()
+            )
+            if not service:
+                service = StreamingServices(name=streaming_service)
+            movie.streaming_availability.append(service)
 
         session.flush()
 
