@@ -74,3 +74,14 @@ def recommendations():
         active_page="recommendations",
         recommendation_type=recommendation_type,
     )
+
+
+@bp.route("/groups")
+def groups():
+    """
+    Handles GET requests to the groups page.
+
+    Returns:
+        Response: Render HTML template for groups page
+    """
+    return render_template("groups.html", active_page="groups")
