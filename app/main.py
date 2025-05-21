@@ -1,7 +1,6 @@
 import time
 
 from app import create_app
-from app.models.movie.requests import MovieSearchRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -11,7 +10,7 @@ from app.models.user.requests import (
 from app.repositories import db_connector, user_repo, movie_repo
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
-from app.utils.enums import SearchType, ProfilePicture
+from app.utils.enums import ProfilePicture
 
 app = create_app()
 
@@ -57,19 +56,25 @@ if __name__ == "__main__":
     # request_model = request_model_from_random_json()
 
     movie_repository = movie_repo()
+    popular_movies = movie_repository.popular_movies()
+
+    # if popular_movies:
+    #    for movie in popular_movies:
+    #        logger.info(f"Currently is {movie.title} a popular movie!")
+
     # movie_repository.create_movie(request_model=request_model)
 
-    search_results = movie_repository.search_movies(
-        request_model=MovieSearchRequestModel(
-            search_type=SearchType.TITLE, value="Fuck ju"
-        )
-    )
+    # search_results = movie_repository.search_movies(
+    #     request_model=MovieSearchRequestModel(
+    #        search_type=SearchType.TITLE, value="Fuck ju"
+    #    )
+    # )
 
-    if search_results:
-        for movie in search_results:
-            logger.info(movie.title)
-    else:
-        logger.warning("No movies found or an error occurred during search")
+    # if search_results:
+    #    for movie in search_results:
+    #        logger.info(movie.title)
+    # else:
+    #    logger.warning("No movies found or an error occurred during search")
     # logger.info(request_model.title)
     # logger.info(request_model.streaming_availability)
 

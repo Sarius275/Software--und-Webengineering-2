@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.movie import Genre, StreamingServices
-from app.models.movie.movie import Movie, build_movie_hash
+from app.models.movie.movie import Movie, build_movie_hash, PopularMovie
 from app.models.movie.requests import (
     MovieCreateRequestModel,
     MovieRequestModel,
@@ -322,22 +322,63 @@ class MovieRepository(Repository):
         session.commit()
         return True
 
-    # Need to save popular movies in the table
-    # But needs the implementation from the TMDBInterface
-    def popular_movies(self):
-        pass
+    @Repository.with_session(
+        error_message="An error occurred while trying to retrieve the popular movies"
+    )
+    def popular_movies(self, session: Session) -> list[MovieResponseModel] | None:
+        logger.info("Try to get popular movies")
 
-    def movies_by_genres(self, genre_ids: list[int]):
-        """
-        Search for movies by genre_preferences from a user
-        Args:
-            genre_ids (list[int]): List of genre IDs to search for movies
+        any_records = session.query(PopularMovie).all()
+        if not any_records:
+            logger.info("No popular movies recorded try to fetch from api")
+            return self._fetch_or_update_popular_movies()
+        else:
+            if (datetime.now() - any_records[0].last_updated) > timedelta(hours=24):
+                logger.info(
+                    "Popular movies are older then 24 hours, start update from api!"
+                )
+                session.query(PopularMovie).delete()
+                session.commit()
+                return self._fetch_or_update_popular_movies()
+            else:
+                logger.info("Popular movies from database will be returned!")
+                return [
+                    self.search_movie_by_id(
+                        request_model=MovieRequestModel(movie_id=movie.movie_id)
+                    )
+                    for movie in any_records
+                ]
+        return None
 
-        Returns:
-            list[MovieRecommendationResponseModel]: A list of movies matching the genre preferences
+    @Repository.with_session(error_message="")
+    def _fetch_or_update_popular_movies(
+        self, session: Session
+    ) -> list[MovieResponseModel] | None:
+        popular_movies_from_api = self.movie_api.popular_movies()
 
-        """
-        pass
+        if not popular_movies_from_api:
+            logger.warning("No popular movie found in api!")
+            return None
+
+        response_models = []
+        for movie in popular_movies_from_api:
+            if not self.is_movie_in_database(movie_id=movie.movie_id):
+                movie_response = self.create_movie(request_model=movie)
+            else:
+                movie_response = self.check_and_update(movie_id=movie.movie_id)
+                if not movie_response:
+                    movie_response = MovieResponseModel.convert(
+                        self.movie(movie.movie_id)
+                    )
+
+            if movie_response:
+                response_models.append(movie_response)
+
+            popular_movie = PopularMovie(movie_id=movie.movie_id)
+            session.add(popular_movie)
+        logger.info("Fetching of popular movies is completed and will be added now")
+        session.commit()
+        return response_models
 
     @Repository.with_session(
         error_message="An error occurred when checking whether the movie exists in the database based on the ID",
