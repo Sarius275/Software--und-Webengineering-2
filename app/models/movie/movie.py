@@ -61,7 +61,7 @@ def build_movie_hash(
     genres: list,
 ) -> str:
     """
-    methode to generate hash to the movie data
+    Method to generate hash for the movie data
 
     Args:
         movie_id:
