@@ -350,6 +350,18 @@ class MovieRepository(Repository):
                 ]
         return None
 
+    def movies_by_genres(self, genre_ids: list[int]):
+        """
+        Search for movies by genre_preferences from a user
+        Args:
+            genre_ids (list[int]): List of genre IDs to search for movies
+
+        Returns:
+            list[MovieRecommendationResponseModel]: A list of movies matching the genre preferences
+
+        """
+        pass
+
     @Repository.with_session(error_message="")
     def _fetch_or_update_popular_movies(
         self, session: Session
