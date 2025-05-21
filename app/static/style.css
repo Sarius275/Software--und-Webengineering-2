@@ -1804,13 +1804,18 @@ main {
 
 .group-card__members {
     display: flex;
-    gap: var(--spacing-sm);
+    align-items: center;
+    gap: 0;
 }
 
 .group-card__member {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-xs);
+    position: relative;
+    margin-left: -10px; /* Überlappung */
+    z-index: 1;
+}
+
+.group-card__member:first-child {
+    margin-left: 0; /* Kein negativer Abstand für das erste Bild */
 }
 
 .icon--group {
@@ -1893,6 +1898,21 @@ main {
     height: 32px;
     border-radius: 50%;
     object-fit: cover;
+    border: 2px solid var(--color-surface); /* Rand für bessere Sichtbarkeit */
+}
+
+.group-card__member--more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--color-border);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: bold;
+    z-index: 0;
 }
 
 .group-card__member-name {
