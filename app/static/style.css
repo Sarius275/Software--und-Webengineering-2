@@ -1715,6 +1715,127 @@ main {
     background-color: var(--color-danger);
     opacity: 0.9;
 }
+.groups {
+    padding: 2rem 0;
+}
+
+.groups__container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.groups__title {
+    font-size: 2rem;
+    color: var(--color-text-primary);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.group-card {
+    display: flex;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.group-card__image-wrapper {
+    flex-shrink: 0;
+    width: 150px;
+    height: 150px;
+    overflow: hidden;
+}
+
+.group-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.group-card__content {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex-grow: 1;
+}
+
+.group-card__name {
+    font-size: 1.5rem;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.group-card__date,
+.group-card__members,
+.group-card__status {
+    font-size: 1rem;
+    color: var(--color-text-secondary);
+}
+
+.group-card__status strong {
+    color: var(--color-success);
+}
+
+.group-card__status em {
+    font-style: italic;
+    color: var(--color-primary);
+}
+
+.group-card__poster-wrapper {
+    position: relative;
+}
+
+.icon--overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 24px;
+    height: 24px;
+}
+
+.button--primary {
+    align-self: flex-start;
+    margin-top: 1rem;
+}
+
+.group-card__members {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-sm);
+}
+
+.group-card__member {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.group-card__member-image {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.group-card__member-name {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+}
+
+.group-card__actions {
+    position: absolute;
+    top: 10px; /* Gleiche Höhe wie das Personen-Icon */
+    right: 10px; /* Rechtsbündig */
+}
+
+.icon--square {
+    width: 24px;
+    height: 24px;
+    object-fit: contain; /* Stellt sicher, dass das Icon korrekt skaliert wird */
+}
 
 /* Media queries for account page */
 @media (max-width: 767px) {
@@ -1738,4 +1859,5 @@ main {
         width: 100%;
         text-align: center;
     }
+
 }
