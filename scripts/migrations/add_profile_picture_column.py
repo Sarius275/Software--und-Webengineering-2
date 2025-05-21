@@ -34,8 +34,8 @@ def get_db_connection():
             database=os.getenv("DB_DATABASE"),
         )
         return conn
-    except mariadb.Error as e:
-        logger.error(f"Error connecting to MariaDB: {e}")
+    except mariadb.Error as exception:
+        logger.error(f"Error connecting to MariaDB: {exception}")
         sys.exit(1)
 
 
@@ -69,8 +69,8 @@ def add_profile_picture_column():
         conn.commit()
         logger.success("Successfully added 'profile_picture' column to users table!")
 
-    except mariadb.Error as e:
-        logger.error(f"Migration failed: {e}")
+    except mariadb.Error as exception:
+        logger.error(f"Migration failed: {exception}")
         conn.rollback()
     finally:
         cursor.close()

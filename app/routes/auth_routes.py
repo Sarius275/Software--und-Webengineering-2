@@ -46,8 +46,8 @@ def check_auth_redirect() -> Optional[Response]:
         if get_jwt_identity():
             return redirect(url_for("home_routes.index"))
         return None
-    except Exception as e:
-        logger.debug(f"JWT verification failed: {e}")
+    except Exception as exception:
+        logger.debug(f"JWT verification failed: {exception}")
         return None
 
 

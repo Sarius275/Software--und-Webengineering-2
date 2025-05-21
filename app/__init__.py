@@ -75,18 +75,18 @@ def create_app():
 
     # Register custom error handlers
     @app.errorhandler(404)
-    def page_not_found(e):
-        logger.debug(f"404 error: {e}")
+    def page_not_found(error):
+        logger.debug(f"404 error: {error}")
         return render_template("errors/404.html"), 404
 
     @app.errorhandler(500)
-    def internal_server_error(e):
-        logger.error(f"500 error: {e}")
+    def internal_server_error(error):
+        logger.error(f"500 error: {error}")
         return render_template("errors/500.html"), 500
 
     @app.errorhandler(403)
-    def forbidden(e):
-        logger.debug(f"403 error: {e}")
+    def forbidden(error):
+        logger.debug(f"403 error: {error}")
         return render_template("errors/403.html"), 403
 
     @app.errorhandler(401)

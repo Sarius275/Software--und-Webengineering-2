@@ -63,8 +63,8 @@ def account() -> Union[str, Response]:
             return redirect(url_for("auth_routes.login"))
 
         return render_template("account.html", active_page="account", user=user)
-    except Exception as e:
-        logger.error(f"Error in account route: {e}")
+    except Exception as exception:
+        logger.error(f"Error in account route: {exception}")
         return redirect(url_for("auth_routes.login"))
 
 
@@ -160,6 +160,6 @@ def update_password() -> Dict[str, Any]:
                 }
             ), 400
 
-    except Exception as e:
-        logger.error(f"Error in update_password route: {e}")
+    except Exception as exception:
+        logger.error(f"Error in update_password route: {exception}")
         return jsonify({"error": "An error occurred while updating password"}), 500
