@@ -411,7 +411,6 @@ main {
     height: 30px;
     /* Increased size from 25px */
     opacity: var(--color-icon-muted);
-    display: flex;
     /* Ensure icon inside is centered */
     align-items: center;
     justify-content: center;
@@ -494,7 +493,6 @@ main {
 /* Extra small devices */
 @media (max-width: 400px) {
     /* ... existing code ... */
-
     /* Make buttons more visible */
     .button--icon {
         background-color: var(--color-background) !important;
@@ -990,8 +988,8 @@ main {
     height: 200px;
     /* Adjust height as needed */
     background: linear-gradient(to bottom,
-            var(--color-footer-gradient-start),
-            var(--color-footer-gradient-end));
+    var(--color-footer-gradient-start),
+    var(--color-footer-gradient-end));
     pointer-events: none;
     /* Allow clicks through the gradient */
     z-index: 5;
@@ -1554,6 +1552,7 @@ main {
         font-size: var(--font-size-md);
     }
 }
+
 /* ---------------------------------------- */
 /* Account Page Styles                      */
 /* ---------------------------------------- */
@@ -1615,6 +1614,7 @@ main {
     flex-direction: column;
     gap: var(--spacing-lg);
 }
+
 .profile-image-selection {
     display: none;
     position: absolute;
@@ -1645,7 +1645,6 @@ main {
 .profile-image-option:hover {
     transform: scale(1.1);
 }
-
 
 
 .profile-info {
@@ -1715,6 +1714,7 @@ main {
     background-color: var(--color-danger);
     opacity: 0.9;
 }
+
 .groups {
     padding: 2rem 0;
 }
@@ -1800,11 +1800,6 @@ main {
     left: 10px;
     width: 24px;
     height: 24px;
-}
-
-.button--primary {
-    align-self: flex-start;
-    margin-top: 1rem;
 }
 
 .group-card__members {
