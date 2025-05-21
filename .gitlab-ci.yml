@@ -121,6 +121,8 @@ generate-docs:
   artifacts:
     paths:
       - public
+  except:
+    - main
 
 # Deploy stage
 pages:
@@ -133,13 +135,15 @@ pages:
   artifacts:
     paths:
       - public
+  except:
+    - main
 
 # Clean stage
 cleanup:
   image: python:3.13-alpine
   stage: clean
   needs:
-    - generate-docs
+    - pages
   script:
     - echo "Cleaning up temporary files and resources"
     - rm -rf .venv/ dist/ app/__pycache__/
