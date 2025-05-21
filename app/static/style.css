@@ -417,7 +417,6 @@ main {
     height: 30px;
     /* Increased size from 25px */
     opacity: var(--color-icon-muted);
-    display: flex;
     /* Ensure icon inside is centered */
     align-items: center;
     justify-content: center;
@@ -500,7 +499,6 @@ main {
 /* Extra small devices */
 @media (max-width: 400px) {
     /* ... existing code ... */
-
     /* Make buttons more visible */
     .button--icon {
         background-color: var(--color-background) !important;
@@ -996,8 +994,8 @@ main {
     height: 200px;
     /* Adjust height as needed */
     background: linear-gradient(to bottom,
-            var(--color-footer-gradient-start),
-            var(--color-footer-gradient-end));
+    var(--color-footer-gradient-start),
+    var(--color-footer-gradient-end));
     pointer-events: none;
     /* Allow clicks through the gradient */
     z-index: 5;
@@ -1601,6 +1599,29 @@ main {
     font-weight: 500;
 }
 
+/* Media queries for account page */
+@media (max-width: 767px) {
+    .account-section {
+        padding-top: var(--spacing-xl);
+        padding-bottom: var(--spacing-xl);
+    }
+
+    .profile-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-md);
+    }
+
+    .account-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .account-actions .button {
+        width: 100%;
+        text-align: center;
+    } }
+
 .profile-details {
     margin-bottom: var(--spacing-xl);
 }
@@ -1650,6 +1671,7 @@ main {
     flex-direction: column;
     gap: var(--spacing-lg);
 }
+
 .profile-image-selection {
     display: none;
     position: absolute;
@@ -1680,7 +1702,6 @@ main {
 .profile-image-option:hover {
     transform: scale(1.1);
 }
-
 
 
 .profile-info {
@@ -1864,3 +1885,260 @@ label {
 .form-group {
     margin-bottom: var(--spacing-md);
 }
+
+
+.groups {
+    padding: 2rem 0;
+}
+
+.groups__container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.groups__title {
+    font-size: 2rem;
+    color: var(--color-text-primary);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.group-card {
+    display: flex;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.group-card__image-wrapper {
+    flex-shrink: 0;
+    width: 150px;
+    height: 150px;
+    overflow: hidden;
+}
+
+.group-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.group-card__content {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex-grow: 1;
+}
+
+.group-card__name {
+    font-size: 1.5rem;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.group-card__date,
+.group-card__members,
+.group-card__status {
+    font-size: 1rem;
+    color: var(--color-text-secondary);
+}
+
+.group-card__status strong {
+    color: var(--color-success);
+}
+
+.group-card__status em {
+    font-style: italic;
+    color: var(--color-primary);
+}
+
+.group-card__poster-wrapper {
+    position: relative;
+}
+
+.group-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.icon--overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 24px;
+    height: 24px;
+}
+
+.group-card__members {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.group-card__member {
+    position: relative;
+    margin-left: -10px; /* Überlappung */
+    z-index: 1;
+}
+
+.group-card__member:first-child {
+    margin-left: 0; /* Kein negativer Abstand für das erste Bild */
+}
+
+.icon--group {
+    width: 30px;
+    height: 30px;
+    opacity: 0.6;
+}
+
+.group-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.group-page .button--icon {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.group-card__title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+}
+
+.group-card--add {
+    overflow: visible;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    transition: border-color 0.2s ease;
+    flex: 1 1 auto; /* Passt sich der Größe der anderen Karten an */
+
+}
+
+
+.group-card__add-button {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    border: none;
+    border-radius: var(--border-radius-lg);
+    transition: transform 0.2s ease;
+}
+
+.group-card--add:hover {
+    border-color: var(--color-text-primary); /* Hebt den Rand hervor */
+}
+
+
+.group-card__add-button:hover .icon {
+    transform: scale(1.2); /* Vergrößert das Icon um 20% */
+    transition: transform 0.2s ease; /* Sanfte Animation */
+}
+
+
+.group-card__icon {
+    width: calc(var(--font-size-sm) * 2);
+    height: calc(var(--font-size-sm) * 2);
+}
+
+.group-card__icon-members {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.group-card__member-image {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-surface); /* Rand für bessere Sichtbarkeit */
+}
+
+.group-card__member--more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--color-border);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: bold;
+    z-index: 2; /* Höher als die anderen Profilbilder */
+    margin-left: -10px; /* Überlagert das vorherige Bild */
+}
+
+.group-card__member-name {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+}
+
+.group-card__actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.icon--square {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.group-card__icon {
+    display: inline-block;
+    margin: var(--spacing-sm) 0;
+    width: var(--font-size-sm); /* Gleiche Größe wie das Calendar-Icon */
+    height: var(--font-size-sm);
+    color: var(--color-icon-muted); /* Gleiche Farbe wie das Calendar-Icon */
+    vertical-align: middle;
+}
+
+.group-card__votes-info {
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+.group-card__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    background-color: var(--color-surface);
+}
+
+.group-card__created-by,
+.group-card__created-date {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-placeholder);
+}
+
+
+
+
