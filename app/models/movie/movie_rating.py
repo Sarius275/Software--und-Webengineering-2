@@ -24,9 +24,17 @@ class MovieRating(Base):
         DateTime, nullable=False, default=func.now(), onupdate=func.now()
     )
 
-    # Beziehungen definieren
-    user = relationship("User", back_populates="movie_ratings")
-    movie = relationship("Movie", back_populates="user_ratings")
+    # Define relationships with string references to avoid circular imports
+    user = relationship(
+        "app.models.user.user.User",
+        back_populates="movie_ratings",
+        foreign_keys=[user_id],
+    )
+    movie = relationship(
+        "app.models.movie.movie.Movie",
+        back_populates="user_ratings",
+        foreign_keys=[movie_id],
+    )
 
     # Composite primary key Constraint
     __table_args__ = (
