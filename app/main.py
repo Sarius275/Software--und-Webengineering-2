@@ -18,12 +18,14 @@ app = create_app()
 # Temporary main method for testing
 if __name__ == "__main__":
     logger = setup_logging(app_name="movie-matcher")
-    tmdb_interface = tmdb_interface()
+
     connector = db_connector()
     connector.connect()
     connector.create_tables()
 
+    tmdb_interface = tmdb_interface()
     user_repository = user_repo()
+
     user_repository.create_user(
         request_model=UserCreateRequestModel(
             username="test", email="test@gmail.com", password="test123"

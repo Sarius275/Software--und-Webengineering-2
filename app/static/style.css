@@ -1149,8 +1149,26 @@ main {
     }
 
     .nav__auth {
-        display: block;
-        /* Show auth buttons in mobile menu */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--spacing-md);
+        padding-top: var(--spacing-xl);
+    }
+
+    .nav__auth .button {
+        margin: 0;
+        width: 180px;
+    }
+    
+    .header__auth .button {
+        margin-left: var(--spacing-sm);
+    }
+    
+    .account-link {
+        padding-left: var(--spacing-md);
+        padding-right: var(--spacing-xl);
+        min-width: 120px;
     }
 
     .header__menu-toggle {
@@ -1886,6 +1904,24 @@ label {
     margin-bottom: var(--spacing-md);
 }
 
+.header-profile-img {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-right: 4px;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+.account-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: calc(var(--spacing-sm) - 1px);
+    padding-right: calc(var(--spacing-lg) + 3px);
+    box-sizing: border-box;
+}
+
 
 .groups {
     padding: 2rem 0;
@@ -2138,7 +2174,3 @@ label {
     font-size: var(--font-size-sm);
     color: var(--color-text-placeholder);
 }
-
-
-
-
