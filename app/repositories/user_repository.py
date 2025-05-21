@@ -11,9 +11,11 @@ from app.models.user.requests import (
     UserDeleteRequestModel,
     UserChangeUsernameRequestModel,
     UserLoginRequestModel,
+    UserChangeProfilePictureRequestModel,
 )
 from app.models.user.responses.user_response_model import UserResponseModel
 from app.repositories import DatabaseConnector, Repository
+from app.utils.enums import ProfilePicture
 
 from loguru import logger
 
@@ -24,6 +26,14 @@ def __default_error_message__(message: str, exception: Exception):
 
 class UserRepository(Repository):
     """Class to manage the users in the database"""
+
+    _instance = None
+
+    def __new__(cls, database: DatabaseConnector):
+        if cls._instance is None:
+            cls._instance = super(UserRepository, cls).__new__(cls)
+            cls._instance.__init__(database=database)
+        return cls._instance
 
     def __init__(self, database: DatabaseConnector):
         super().__init__(database)
@@ -56,7 +66,7 @@ class UserRepository(Repository):
         session.commit()
         logger.info(f"Create user with email {request_model.email} successful")
 
-        return UserResponseModel(user.user_id, user.username)
+        return UserResponseModel(user.user_id, user.username, user.profile_picture)
 
     @Repository.with_session(
         error_message="An error occurred when try to get the user!"
@@ -271,3 +281,45 @@ class UserRepository(Repository):
         """
 
         return session.query(User).filter_by(email=email).first() is not None
+
+    @Repository.with_session(
+        "An error occurred while changing the profile picture",
+        exception_return_value=False,
+    )
+    def change_profile_picture(
+        self, request_model: UserChangeProfilePictureRequestModel, session: Session
+    ) -> bool:
+        """
+        Change the profile picture of a user
+
+        Args:
+            request_model (UserChangeProfilePictureRequestModel): Request model containing the profile picture data
+            session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+            bool: True when the profile picture was successfully changed
+        """
+
+        logger.info(f"Change profile picture request for user {request_model.user_id}")
+        user = self.user(request_model.user_id)
+
+        if user is None:
+            logger.warning(
+                f"Attention! Change the profile picture of the user {request_model.user_id} failed due to a data inconsistency"
+            )
+            return False
+
+        if not ProfilePicture.is_valid_picture(request_model.profile_picture):
+            logger.warning(
+                f"Attention! Change the profile picture of the user {request_model.user_id} failed because the provided picture '{request_model.profile_picture}' is not valid"
+            )
+            return False
+
+        user.profile_picture = request_model.profile_picture
+        session.add(user)
+        session.commit()
+
+        logger.info(
+            f"Change profile picture request for user {request_model.user_id} successful, new profile picture set!"
+        )
+
+        return True

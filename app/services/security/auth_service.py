@@ -70,8 +70,8 @@ def get_current_user() -> Optional[Any]:
     except jwt.exceptions.ExpiredSignatureError:
         logger.debug("Token has expired")
         return None
-    except Exception as e:
-        logger.debug(f"Failed to get current user: {e}")
+    except Exception as exception:
+        logger.debug(f"Failed to get current user: {exception}")
         return None
 
 
@@ -89,8 +89,8 @@ def is_authenticated() -> bool:
     except jwt.exceptions.ExpiredSignatureError:
         logger.debug("Token has expired")
         return False
-    except Exception as e:
-        logger.debug(f"Authentication check failed: {e}")
+    except Exception as exception:
+        logger.debug(f"Authentication check failed: {exception}")
         return False
 
 
@@ -137,6 +137,12 @@ def refresh_expiring_jwts(response: Response) -> Response:
             set_tokens_cookies(response, new_access_token)
             logger.debug(f"Auto-refreshed access token for {current_user}")
 
+    except jwt.exceptions.InvalidSignatureError as exception:
+        logger.warning(f"Invalid token signature detected: {exception}, forcing logout")
+        response = make_response(redirect(url_for("auth_routes.login")))
+        unset_jwt_cookies(response)
+        return response
+
     except jwt.exceptions.ExpiredSignatureError:
         # Check if a valid refresh token exists and use it
         try:
@@ -155,14 +161,23 @@ def refresh_expiring_jwts(response: Response) -> Response:
                 )
                 # TODO: implement reload site? because html stuff wont update instantly
                 return response
-        except Exception as e:
+        except jwt.exceptions.InvalidSignatureError as exception:
+            logger.warning(
+                f"Invalid refresh token signature detected: {exception}, forcing logout"
+            )
+            response = make_response(redirect(url_for("auth_routes.login")))
+            unset_jwt_cookies(response)
+            return response
+        except Exception as exception:
             # If refresh token verification fails, clear all cookies
-            logger.debug(f"Refresh token invalid or expired: {e}, clearing cookies")
+            logger.debug(
+                f"Refresh token invalid or expired: {exception}, clearing cookies"
+            )
             unset_jwt_cookies(response)
             return response
 
-    except (RuntimeError, KeyError) as e:
-        logger.debug(f"No valid JWT found or error during refresh: {e}")
+    except (RuntimeError, KeyError) as exception:
+        logger.debug(f"No valid JWT found or error during refresh: {exception}")
         return response
 
     return response
@@ -192,6 +207,6 @@ def handle_token_refresh() -> Response:
         logger.debug(f"Tokens rotated for {current_user}")
         return response
 
-    except Exception as e:
-        logger.error(f"Error during token refresh: {e}")
+    except Exception as exception:
+        logger.error(f"Error during token refresh: {exception}")
         return redirect(url_for("auth_routes.login"))
