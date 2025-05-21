@@ -139,9 +139,9 @@ def refresh_expiring_jwts(response: Response) -> Response:
 
     except jwt.exceptions.InvalidSignatureError as exception:
         logger.warning(f"Invalid token signature detected: {exception}, forcing logout")
-        resp = make_response(redirect(url_for("auth_routes.login")))
-        unset_jwt_cookies(resp)
-        return resp
+        response = make_response(redirect(url_for("auth_routes.login")))
+        unset_jwt_cookies(response)
+        return response
 
     except jwt.exceptions.ExpiredSignatureError:
         # Check if a valid refresh token exists and use it
@@ -165,9 +165,9 @@ def refresh_expiring_jwts(response: Response) -> Response:
             logger.warning(
                 f"Invalid refresh token signature detected: {exception}, forcing logout"
             )
-            resp = make_response(redirect(url_for("auth_routes.login")))
-            unset_jwt_cookies(resp)
-            return resp
+            response = make_response(redirect(url_for("auth_routes.login")))
+            unset_jwt_cookies(response)
+            return response
         except Exception as exception:
             # If refresh token verification fails, clear all cookies
             logger.debug(
