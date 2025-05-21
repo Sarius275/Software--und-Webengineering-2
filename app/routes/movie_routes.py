@@ -2,9 +2,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
-from app.repositories import DatabaseConnector
-from app.repositories.database_connection import default_connection
-from app.repositories.movie_repository import MovieRepository
+from app.repositories import get_db_connector, get_movie_repository
 from app.repositories.movie_rating_repository import MovieRatingRepository
 from app.services.movie import TMDBInterface
 from app.services.movie.movie_rating_service import MovieRatingService
@@ -13,17 +11,51 @@ from loguru import logger
 
 bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 
-# Initialize services and repositories
-db_connector = DatabaseConnector(default_connection())
-movie_api = TMDBInterface()
-movie_repository = MovieRepository(database=db_connector, movie_api=movie_api)
-movie_rating_repository = MovieRatingRepository(database=db_connector)
-movie_rating_service = MovieRatingService(
-    movie_rating_repository=movie_rating_repository
-)
-movie_recommendation_service = MovieRecommendationService(
-    movie_repository=movie_repository, movie_rating_repository=movie_rating_repository
-)
+# Global variables for singleton instances
+_db_connector = None
+_movie_api = None
+_movie_repository = None
+_movie_rating_repository = None
+_movie_rating_service = None
+_movie_recommendation_service = None
+
+
+# Lazy initialization functions to ensure singleton pattern
+def get_movie_api():
+    """Get the TMDBInterface singleton instance"""
+    global _movie_api
+    if _movie_api is None:
+        _movie_api = TMDBInterface()
+    return _movie_api
+
+
+def get_movie_rating_repository():
+    """Get the MovieRatingRepository singleton instance"""
+    global _movie_rating_repository
+    if _movie_rating_repository is None:
+        _movie_rating_repository = MovieRatingRepository(database=get_db_connector())
+    return _movie_rating_repository
+
+
+def get_movie_rating_service():
+    """Get the MovieRatingService singleton instance"""
+    global _movie_rating_service
+    if _movie_rating_service is None:
+        _movie_rating_service = MovieRatingService(
+            movie_rating_repository=get_movie_rating_repository()
+        )
+    return _movie_rating_service
+
+
+def get_movie_recommendation_service():
+    """Get the MovieRecommendationService singleton instance"""
+    global _movie_recommendation_service
+    if _movie_recommendation_service is None:
+        _movie_recommendation_service = MovieRecommendationService(
+            movie_repository=get_movie_repository(),
+            movie_rating_repository=get_movie_rating_repository(),
+        )
+    return _movie_recommendation_service
 
 
 @bp.route("/<int:movie_id>/rate", methods=["POST"])
@@ -74,7 +106,7 @@ def rate_movie(movie_id):
             return jsonify({"error": "Unauthorized"}), 401
 
         # Check if movie exists
-        movie = movie_repository.movie(movie_id)
+        movie = get_movie_repository().movie(movie_id)
         if not movie:
             logger.warning(f"Attempt to rate non-existent movie ID: {movie_id}")
             return jsonify({"error": "Movie not found"}), 404
@@ -93,7 +125,7 @@ def rate_movie(movie_id):
             ), 400
 
         # Create and save rating
-        rating_response = movie_rating_service.rate_movie(
+        rating_response = get_movie_rating_service().rate_movie(
             user_id=current_user_id, movie_id=movie_id, rating=rating_value
         )
 
@@ -151,7 +183,7 @@ def get_movie_rating(movie_id):
     """
     try:
         # Check if movie exists
-        movie = movie_repository.movie(movie_id)
+        movie = get_movie_repository().movie(movie_id)
         if not movie:
             logger.warning(
                 f"Attempt to get rating for non-existent movie ID: {movie_id}"
@@ -163,7 +195,7 @@ def get_movie_rating(movie_id):
         user_rating = None
 
         if current_user_id:
-            rating = movie_rating_service.get_user_rating_for_movie(
+            rating = get_movie_rating_service().get_user_rating_for_movie(
                 current_user_id, movie_id
             )
             user_rating = rating.rating if rating else None
