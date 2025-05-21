@@ -11,6 +11,7 @@ from flask_jwt_extended import (
     get_jwt_identity,
     jwt_required,
 )
+from flasgger import swag_from
 from app.repositories.user_repository import UserRepository
 from app.repositories import DatabaseConnector
 from app.repositories.database_connection import default_connection
@@ -32,6 +33,19 @@ user_repository = UserRepository(database=connector)
 
 @bp.route("/account")
 @jwt_required()
+@swag_from(
+    {
+        "tags": ["Authentication"],
+        "summary": "Get account info",
+        "responses": {
+            200: {
+                "description": "Account details",
+                "schema": {"$ref": "#/components/schemas/User"},
+            },
+            401: {"description": "Missing or invalid access token"},
+        },
+    }
+)
 def account() -> Union[str, Response]:
     """
     Protected route that displays user account information.
@@ -56,6 +70,58 @@ def account() -> Union[str, Response]:
 
 @bp.route("/update-password", methods=["POST"])
 @jwt_required()
+@swag_from(
+    {
+        "tags": ["Authentication"],
+        "summary": "Update user password",
+        "description": "Update authenticated user's password",
+        "parameters": [
+            {
+                "name": "body",
+                "in": "body",
+                "required": True,
+                "schema": {
+                    "type": "object",
+                    "required": ["current_password", "new_password"],
+                    "properties": {
+                        "current_password": {
+                            "type": "string",
+                            "description": "User's current password",
+                        },
+                        "new_password": {
+                            "type": "string",
+                            "description": "New password to set",
+                        },
+                    },
+                },
+            }
+        ],
+        "responses": {
+            200: {
+                "description": "Password updated successfully",
+                "schema": {
+                    "type": "object",
+                    "properties": {"message": {"type": "string"}},
+                },
+            },
+            400: {
+                "description": "Bad request - missing data or incorrect current password",
+                "schema": {
+                    "type": "object",
+                    "properties": {"error": {"type": "string"}},
+                },
+            },
+            401: {"description": "Missing or invalid access token"},
+            500: {
+                "description": "Server error",
+                "schema": {
+                    "type": "object",
+                    "properties": {"error": {"type": "string"}},
+                },
+            },
+        },
+    }
+)
 def update_password() -> Dict[str, Any]:
     """
     Update user password endpoint.
