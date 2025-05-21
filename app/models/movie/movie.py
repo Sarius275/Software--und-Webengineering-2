@@ -100,6 +100,11 @@ class Movie(Base):
     last_update = Column(DateTime, nullable=False, default=func.now())
     hash = Column(String(512), nullable=False)
 
+    # Relationship to user ratings
+    user_ratings = relationship(
+        "MovieRating", back_populates="movie", cascade="all, delete-orphan"
+    )
+
 
 @event.listens_for(Movie, "before_insert")
 def generate_movie_hash(mapper, connection, target: Movie):

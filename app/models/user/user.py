@@ -2,6 +2,7 @@ import uuid
 
 from flask_bcrypt import generate_password_hash
 from sqlalchemy import Column, String, DateTime, func, event
+from sqlalchemy.orm import relationship
 
 from app.repositories import Base
 from app.utils.enums import ProfilePicture
@@ -19,6 +20,11 @@ class User(Base):
         String(20), nullable=False, default=ProfilePicture.DEFAULT.value
     )
     createdAt = Column(DateTime, nullable=False, default=func.now())
+
+    # Relationship to movie ratings
+    movie_ratings = relationship(
+        "MovieRating", back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 @event.listens_for(User, "before_insert")
