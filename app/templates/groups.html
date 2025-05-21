@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% set active_page = 'groups' %}
+
+{% block title %}Explore Movies - MovieMatcher{% endblock %}
+{% block description %}Discover new movies, explore genres, and find your next favorite film with
+    MovieMatcher.{% endblock %}
+
+{% block additional_scripts %}
+
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="container hero__container">
+        <h2 class="hero__subtitle">Groups</h2>
+        <h1 class="hero__title">Vote with friends!</h1>
+    </div>
+</section>
+
+<section class="group-section">
+    <div class="container">
+        <div class="group-grid">
+
+            <!-- Group Nr. 1 -->
+            <article class="group-card">
+                <div class="group-card__poster-wrapper">
+                    <img src="{{ url_for('static', filename='images/profile-image-2.jpg') }}" alt="Group Image"
+                         class="movie-card__poster" id="current-profile-img">
+                </div>
+                <div class="group-card__content">
+                    <h3 class="group-card__title">Christmas Movie Night</h3>
+                    <div class="group-card__meta">
+                        <span class="group-card__meta-item">
+                            <img src="{{ url_for('static', filename='icons/icon-calendar.svg') }}" alt="" class="icon"/>
+                            2025-12-24
+                        </span>
+                        <span class="group-card__meta-item">
+                            <img src="{{ url_for('static', filename='images/profile-image-1.jpg') }}" alt=""
+                                 class="streaming-logo"/>
+                            John
+                        </span>
+                    </div>
+                    <div class="group-card__genres">
+                        <span class="genre-tag">Family</span>
+                        <span class="genre-tag">Comedy</span>
+                        <span class="genre-tag">Fantasy</span>
+                    </div>
+                    <div class="group-card__group-match">
+                        <div class="group-match__info">
+                            <span class="group-match__label">Group Match</span>
+                            <span class="group-match__percentage">60%</span>
+                        </div>
+                        <div class="group-match__progress-bar">
+                            <div class="group-match__progress-fill" style="width: 60%"></div>
+                        </div>
+                        <p class="movie-card__group-info">
+                            3 of 5 group members have voted
+                        </p>
+                    </div>
+                    <button class="button button--icon" aria-label="Add">
+                        <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}"
+                             alt="invite new group member"
+                             class="icon icon--md"/>
+                    </button>
+                    <div class="group-card__streaming">
+                        <a href="https://www.amazon.com" target="_blank" rel="noopener">
+                            <img src="{{ url_for('static', filename='images/logo-prime.png') }}"
+                                 alt="Available on Prime Video" class="streaming-logo"/>
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
