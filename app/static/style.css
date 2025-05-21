@@ -1809,14 +1809,88 @@ main {
 
 .group-card__members {
     display: flex;
-    gap: var(--spacing-md);
-    margin-top: var(--spacing-sm);
+    gap: var(--spacing-sm);
 }
 
 .group-card__member {
     display: flex;
     align-items: center;
     gap: var(--spacing-xs);
+}
+
+.icon--group {
+    width: 30px;
+    height: 30px;
+    opacity: 0.6;
+}
+
+.group-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.group-page .button--icon {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.group-card__title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+}
+
+.group-card--add {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--color-surface);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--border-radius-lg);
+    height: 250px; /* Gleiche Höhe wie andere Karten */
+}
+
+
+.group-card__add-button {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+    /* Remove padding for icon-only buttons initially */
+    border: var(--border-width) solid var(--color-icon-border);
+    border-radius: var(--border-radius-sm);
+    opacity: var(--color-icon-muted);
+}
+
+.group-card__add-button:hover,
+.group-card__add-button:focus {
+    opacity: 1;
+    border-color: var(--color-text-primary);
+}
+
+.group-card__add-button.button--active {
+    opacity: 1;
+    background-color: var(--color-success-bg);
+    border-color: var(--color-success-border);
+}
+
+.group-card__icon {
+    width: calc(var(--font-size-sm) * 2);
+    height: calc(var(--font-size-sm) * 2);
+}
+
+.group-card__icon-members {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
 }
 
 .group-card__member-image {
@@ -1833,15 +1907,32 @@ main {
 
 .group-card__actions {
     position: absolute;
-    top: 10px; /* Gleiche Höhe wie das Personen-Icon */
-    right: 10px; /* Rechtsbündig */
+    top: 10px;
+    right: 10px;
 }
 
 .icon--square {
     width: 24px;
     height: 24px;
-    object-fit: contain; /* Stellt sicher, dass das Icon korrekt skaliert wird */
+    object-fit: contain;
 }
+
+.group-card__icon {
+    display: inline-block;
+    margin: var(--spacing-sm) 0;
+    width: var(--font-size-sm); /* Gleiche Größe wie das Calendar-Icon */
+    height: var(--font-size-sm);
+    color: var(--color-icon-muted); /* Gleiche Farbe wie das Calendar-Icon */
+    vertical-align: middle;
+}
+
+.group-card__votes-info {
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
 
 /* Media queries for account page */
 @media (max-width: 767px) {
