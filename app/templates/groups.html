@@ -25,40 +25,55 @@
                 <!-- Group Nr. 1 -->
                 <article class="group-card">
                     <div class="group-card__poster-wrapper">
+
                         <img src="{{ url_for('static', filename='images/profile-image-2.jpg') }}" alt="Group Image"
                              class="movie-card__poster" id="current-profile-img">
-                        <img src="{{ url_for('static', filename='icons/icon-person.svg') }}" alt="Person Icon"
-                             class="icon icon--overlay">
                     </div>
                     <div class="group-card__content">
-                        <h3 class="group-card__title">Christmas Movie Night</h3>
+                        <div class="group-card__header">
+                            <h3 class="group-card__title">Christmas Special</h3>
+                            <button class="button button--icon" aria-label="Add friend to Group">
+                                <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt=""
+                                     class="icon icon--md"/>
+                            </button>
+                        </div>
                         <div class="group-card__meta">
-                            <div class="group-card__members">
-                                <div class="group-card__member">
-                                    <img src="{{ url_for('static', filename='images/profile-image-1.jpg') }}" alt="John"
-                                         class="group-card__member-image"/>
-                                    <span class="group-card__member-name">John</span>
-                                </div>
-                                <div class="group-card__member">
-                                    <img src="{{ url_for('static', filename='images/profile-image-3.jpg') }}"
-                                         alt="Alice"
-                                         class="group-card__member-image"/>
-                                    <span class="group-card__member-name">Alice</span>
+                            <div class="group-card__icon-members">
+                                <img src="{{ url_for('static', filename='icons/icon-person.svg') }}" alt="Person Icon"
+                                     class="icon icon--group">
+                                <div class="group-card__members">
+                                    <div class="group-card__member">
+                                        <img src="{{ url_for('static', filename='images/profile-image-1.jpg') }}"
+                                             alt="John"
+                                             class="group-card__member-image"/>
+                                        <span class="group-card__member-name">John</span>
+                                    </div>
+                                    <div class="group-card__member">
+                                        <img src="{{ url_for('static', filename='images/profile-image-3.jpg') }}"
+                                             alt="Alice"
+                                             class="group-card__member-image"/>
+                                        <span class="group-card__member-name">Alice</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <span class="movie-card__meta-item">
+            <img src="{{ url_for('static', filename='icons/icon-calendar.svg') }}" alt="" class="icon icon--group"/>
+            2025-10-24
+        </span>
                         <div class="group-card__genres">
                             <span class="genre-tag">Family</span>
                             <span class="genre-tag">Comedy</span>
                         </div>
                         <div class="group-card__group-match">
                             <div class="group-match__info">
-                                <span class="group-match__label">Group Match</span>
+                                <span class="group-match__label">Group votes</span>
                                 <span class="group-match__percentage">60%</span>
                             </div>
                             <div class="group-match__progress-bar">
                                 <div class="group-match__progress-fill" style="width: 60%"></div>
                             </div>
+                            <p class="group-card__votes-info">3 of 5 members voted</p>
                         </div>
                     </div>
                 </article>
@@ -67,81 +82,63 @@
                 <article class="group-card">
                     <div class="group-card__poster-wrapper">
                         <img src="{{ url_for('static', filename='images/profile-image-6.jpg') }}" alt="Group Image"
-                             class="movie-card__poster">
-                        <img src="{{ url_for('static', filename='icons/icon-movie.svg') }}" alt="Movie Icon"
-                             class="icon icon--overlay">
+                             class="movie-card__poster" id="current-profile-img">
                     </div>
                     <div class="group-card__content">
-                        <h3 class="group-card__title">Action Fans</h3>
+                        <div class="group-card__header">
+                            <h3 class="group-card__title">Action Fans</h3>
+                            <button class="button button--icon" aria-label="Add friend to Group">
+                                <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt=""
+                                     class="icon icon--md"/>
+                            </button>
+                        </div>
                         <div class="group-card__meta">
-                            <div class="group-card__members">
-                                <div class="group-card__member">
-                                    <img src="{{ url_for('static', filename='images/profile-image-4.jpg') }}" alt="Bob"
-                                         class="group-card__member-image"/>
-                                    <span class="group-card__member-name">Bob</span>
-                                </div>
-                                <div class="group-card__member">
-                                    <img src="{{ url_for('static', filename='images/profile-image-5.jpg') }}"
-                                         alt="Charlie"
-                                         class="group-card__member-image"/>
-                                    <span class="group-card__member-name">Charlie</span>
+                            <div class="group-card__icon-members">
+                                <img src="{{ url_for('static', filename='icons/icon-person.svg') }}" alt="Person Icon"
+                                     class="icon icon--group">
+                                <div class="group-card__members">
+                                    <div class="group-card__member">
+                                        <img src="{{ url_for('static', filename='images/profile-image-4.jpg') }}"
+                                             alt="Bob"
+                                             class="group-card__member-image"/>
+                                        <span class="group-card__member-name">Bob</span>
+                                    </div>
+                                    <div class="group-card__member">
+                                        <img src="{{ url_for('static', filename='images/profile-image-5.jpg') }}"
+                                             alt="Charlie"
+                                             class="group-card__member-image"/>
+                                        <span class="group-card__member-name">Charlie</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <span class="movie-card__meta-item">
+            <img src="{{ url_for('static', filename='icons/icon-calendar.svg') }}" alt="" class="icon icon--group"/>
+            2025-10-24
+        </span>
                         <div class="group-card__genres">
                             <span class="genre-tag">Action</span>
                             <span class="genre-tag">Thriller</span>
                         </div>
                         <div class="group-card__group-match">
                             <div class="group-match__info">
-                                <span class="group-match__label">Group Match</span>
+                                <span class="group-match__label">Group votes</span>
                                 <span class="group-match__percentage">75%</span>
                             </div>
                             <div class="group-match__progress-bar">
                                 <div class="group-match__progress-fill" style="width: 75%"></div>
                             </div>
+                            <p class="group-card__votes-info">3 of 5 members voted</p>
                         </div>
                     </div>
                 </article>
 
                 <!-- Group Nr. 3 -->
-                <article class="group-card">
-                    <div class="group-card__poster-wrapper">
-                        <img src="{{ url_for('static', filename='images/profile-image-7.jpg') }}" alt="Group Image"
-                             class="movie-card__poster">
-                        <img src="{{ url_for('static', filename='icons/icon-star.svg') }}" alt="Star Icon"
-                             class="icon icon--overlay">
-                    </div>
-                    <div class="group-card__content">
-                        <h3 class="group-card__title">Drama Lovers</h3>
-                        <div class="group-card__meta">
-                            <div class="group-card__members">
-                                <div class="group-card__member">
-                                    <img src="{{ url_for('static', filename='images/profile-image-8.jpg') }}" alt="Emma"
-                                         class="group-card__member-image"/>
-                                    <span class="group-card__member-name">Emma</span>
-                                </div>
-                                <div class="group-card__member">
-                                    <img src="{{ url_for('static', filename='images/profile-image-9.jpg') }}" alt="Liam"
-                                         class="group-card__member-image"/>
-                                    <span class="group-card__member-name">Liam</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="group-card__genres">
-                            <span class="genre-tag">Drama</span>
-                            <span class="genre-tag">Romance</span>
-                        </div>
-                        <div class="group-card__group-match">
-                            <div class="group-match__info">
-                                <span class="group-match__label">Group Match</span>
-                                <span class="group-match__percentage">80%</span>
-                            </div>
-                            <div class="group-match__progress-bar">
-                                <div class="group-match__progress-fill" style="width: 80%"></div>
-                            </div>
-                        </div>
-                    </div>
+                <article class="group-card group-card--add">
+                    <button class="button button--icon group-card__add-button" aria-label="Start a new Group">
+                        <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt=""
+                             class="icon icon--md"/>
+                    </button>
                 </article>
             </div>
         </div>
