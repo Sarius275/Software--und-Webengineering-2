@@ -143,6 +143,14 @@ Projekt zu konzentrieren. Ich hab Bock weiter so durchzuziehen, vor allem da wir
 
 # Report for 22.05.2025
 
+### Reflection Team Member: Fabian
+
+In diesem Sprint habe ich meinen Docker und die Verbindung zur DB bei mir auf dem PC etabliert.
+Das hat quälend lange gedauert. Hab noch einen Bug für jwt gefixt, das hat auch viel Zeit in anspruch genommen.
+Ich hab die group html gebaut: Eine Seite auf der die Gruppen der User angezeigt werden.
+Ich habe angefangen den voter-Algorithmus zu implementieren. Das hat Spaß gemacht, leider bin ich nicht fertig geworden.
+
+
 ### Reflection Team Member: Erik
 
 In diesem Spring habe ich mehrere kleinere Sachen gefixt/ verbessert, hab die Datenbank erweitert sowie migriert und migrationsscripts erstellt. Habe die verbindung vom backend mit dem frontend verbessert, so kann man nun sein passwort und profilbild ändern. Auch habe ich die wichtigsten 4xx und 5xx Fehlerseiten erstellt. Test laufen jetzt im precommit check. Configs sind fertig. Absprachen mit dem Team haben auch geklappt, Meetings liefen auch gut. Ich fand die Woche sehr produktiv und habe auch jeden fall viel geschafft und zusammengebracht, so dass vieles jetzt miteinander funktioniert, was sehr befriedigend ist.
