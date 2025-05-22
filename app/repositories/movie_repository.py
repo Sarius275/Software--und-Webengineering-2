@@ -326,6 +326,16 @@ class MovieRepository(Repository):
         error_message="An error occurred while trying to retrieve the popular movies"
     )
     def popular_movies(self, session: Session) -> list[MovieResponseModel] | None:
+        """
+        Updates the movie
+
+        Args:
+            session (Session): Database session injected by the decorator (not relevant)
+
+        Returns:
+            list[MovieResponseModel]:
+        """
+
         logger.info("Try to get popular movies")
 
         any_records = session.query(PopularMovie).all()
@@ -402,7 +412,7 @@ class MovieRepository(Repository):
 
         Args:
             movie_id (int): The id of the movie that should be checked if it exists or not
-            session (Session): Database session injected by the decorator (not relevant):
+            session (Session): Database session injected by the decorator (not relevant)
 
         Returns:
             bool
