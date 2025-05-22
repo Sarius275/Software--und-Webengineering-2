@@ -146,3 +146,9 @@ Projekt zu konzentrieren. Ich hab Bock weiter so durchzuziehen, vor allem da wir
 ### Reflection Team Member: Erik
 
 In diesem Spring habe ich mehrere kleinere Sachen gefixt/ verbessert, hab die Datenbank erweitert sowie migriert und migrationsscripts erstellt. Habe die verbindung vom backend mit dem frontend verbessert, so kann man nun sein passwort und profilbild ändern. Auch habe ich die wichtigsten 4xx und 5xx Fehlerseiten erstellt. Test laufen jetzt im precommit check. Configs sind fertig. Absprachen mit dem Team haben auch geklappt, Meetings liefen auch gut. Ich fand die Woche sehr produktiv und habe auch jeden fall viel geschafft und zusammengebracht, so dass vieles jetzt miteinander funktioniert, was sehr befriedigend ist.
+
+
+### Reflection Team Member: Marvin
+
+In diesem Sprint habe ich mich um die MovieRepository gekümmert, weil dort mit der API ein Fehler aufgetreten war, den ich dann an Simon weitergeleitet habe.
+Ansonsten habe ich mich um eher kleine Punkte gekümmert und habe angefangen die Popular Movie Tabelle zu erstellen und den Repository-Teil dazu zuerstellen.
