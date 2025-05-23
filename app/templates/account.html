@@ -20,8 +20,8 @@
             <div class="auth-card profile-details">
                 <div class="profile-header">
                     <div class="profile-avatar-container">
-                        <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}" alt="Profile Image"
-                            class="profile-avatar-img" id="current-profile-img">
+                        <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}"
+                            alt="Profile Image" class="profile-avatar-img" id="current-profile-img">
                     </div>
                     <div class="profile-title-container">
                         <h2 class="profile-title">Profile details</h2>
@@ -34,11 +34,25 @@
                     </div>
                 </div>
 
-                <div class="profile-image-selection" id="profile-image-selection">
+                <div class="profile-image-selector" id="profile-image-selector" style="display: none;">
+                    <div class="profile-image-selector__header">
+                        <h3 class="profile-image-selector__title">Choose Profile Picture</h3>
+                        <button id="close-selector-btn" class="button button--secondary button--sm">Cancel</button>
+                    </div>
                     <div class="profile-image-grid">
-                        {% for picture in ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp', '6.webp', '7.webp', '8.webp', '9.webp'] %}
-                        <img src="{{ url_for('static', filename='images/' ~ picture) }}"
-                            alt="Profile Image {{ loop.index }}" class="profile-image-option" data-image="{{ picture }}">
+                        {% for picture in ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp', '6.webp', '7.webp',
+                        '8.webp', '9.webp'] %}
+                        <div class="profile-image-option" data-image="{{ picture }}">
+                            <img src="{{ url_for('static', filename='images/' ~ picture) }}"
+                                alt="Profile Image {{ loop.index }}" class="profile-image-option__img">
+                            <div class="profile-image-option__selected" style="display: none;">
+                                <svg class="icon icon--checkmark" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                        </div>
                         {% endfor %}
                     </div>
                 </div>
