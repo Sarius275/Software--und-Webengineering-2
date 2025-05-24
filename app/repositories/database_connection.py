@@ -1,4 +1,4 @@
-import os
+from app.config import settings
 
 
 class DatabaseConnection:
@@ -24,8 +24,8 @@ def default_connection() -> DatabaseConnection:
     """
 
     return DatabaseConnection(
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        host=os.getenv("DB_HOST"),
-        database=os.getenv("DB_DATABASE"),
+        user=settings.DB_USER,
+        password=settings.DB_PASSWORD,
+        host=settings.DB_HOST,
+        database=settings.DB_DATABASE,
     )
