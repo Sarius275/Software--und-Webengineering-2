@@ -1,3 +1,5 @@
+import os
+
 from flasgger import swag_from
 from flask import (
     Blueprint,
@@ -14,7 +16,7 @@ from flask_jwt_extended import (
     jwt_required,
     verify_jwt_in_request,
 )
-from app.repositories import user_repo, db_connector
+from app.repositories import user_repo
 from app.services.security import (
     handle_token_refresh,
     set_tokens_cookies,
@@ -26,10 +28,14 @@ from typing import Optional, Union
 
 bp = Blueprint("auth_routes", __name__)
 
-# Initialize database connector and user repository
-connector = db_connector()
-connector.connect()
-user_repository = user_repo()
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+# Check if we are in documentation generation mode
+if not is_generating_docs:
+    # Stub objects for documentation generation
+    user_repository = None
+else:
+    # Initialize user repository
+    user_repository = user_repo()
 
 
 def check_auth_redirect() -> Optional[Response]:

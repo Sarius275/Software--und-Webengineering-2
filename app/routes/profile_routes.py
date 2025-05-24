@@ -1,3 +1,5 @@
+import os
+
 from flask import (
     Blueprint,
     render_template,
@@ -21,13 +23,19 @@ from app.models.user.requests import (
 from loguru import logger
 from typing import Union
 import uuid
-
 from app.utils.enums import ProfilePicture
 
 bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
-# Initialize database connector and user repository
-user_repository = user_repo()
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+
+# Check if we are in documentation generation mode
+if not is_generating_docs:
+    # Initialize database connector and user repository
+    user_repository = user_repo()
+else:
+    # Stub objects for documentation generation
+    user_repository = None
 
 
 @bp.route("/account")

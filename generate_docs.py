@@ -1,7 +1,10 @@
 import json
 import os
-from app import create_app
 from loguru import logger
+
+os.environ["GENERATING_DOCS"] = "true"
+
+from app import create_app
 
 OUTPUT_DIR = "public/"
 SWAGGER_FILE = "swagger.json"
