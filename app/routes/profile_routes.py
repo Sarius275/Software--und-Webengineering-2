@@ -13,7 +13,7 @@ from flask_jwt_extended import (
 )
 from flasgger import swag_from
 
-from app.repositories import user_repo, db_connector
+from app.repositories import user_repo
 from app.models.user.requests import (
     UserChangePasswordRequestModel,
     UserChangeProfilePictureRequestModel,
@@ -27,8 +27,6 @@ from app.utils.enums import ProfilePicture
 bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
 # Initialize database connector and user repository
-connector = db_connector()
-connector.connect()
 user_repository = user_repo()
 
 
@@ -129,7 +127,7 @@ def update_password() -> tuple[Response, int]:
     Requires current password, new password.
 
     Returns:
-        Dict[str, Any]: JSON response with success/error message
+        tuple[Response, int]: JSON response with success/error message and HTTP status code
     """
     try:
         data = request.get_json()
@@ -222,7 +220,7 @@ def update_profile_picture() -> tuple[Response, int]:
     Requires profile picture filename.
 
     Returns:
-        Dict[str, Any]: JSON response with success/error message
+        tuple[Response, int]: JSON response with success/error message and HTTP status code
     """
     try:
         data = request.get_json()
