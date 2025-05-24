@@ -327,7 +327,7 @@ class MovieRepository(Repository):
     )
     def popular_movies(self, session: Session) -> list[MovieResponseModel] | None:
         """
-        Updates the movie
+        Get the current popular movies
 
         Args:
             session (Session): Database session injected by the decorator (not relevant)
