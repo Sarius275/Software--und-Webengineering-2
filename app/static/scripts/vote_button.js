@@ -1,27 +1,115 @@
 document.addEventListener("DOMContentLoaded", function () {
     const voteButtons = document.querySelectorAll(".button--vote");
 
+    // Fetch current ratings for all movies on the page when authenticated
+    fetchCurrentRatings();
+
     voteButtons.forEach(function (button) {
         button.addEventListener("click", function () {
             const movieCard = this.closest(".movie-card");
+            const movieId = movieCard.getAttribute("data-movie-id");
             const action = this.getAttribute("data-action");
             
-            // If button is already active, deactivate it
-            if (this.classList.contains("button--active")) {
-                this.classList.remove("button--active");
-            } else {
-                // Deactivate all vote buttons in this card
-                const allVoteButtons = movieCard.querySelectorAll(".button--vote");
-                allVoteButtons.forEach(function (btn) {
-                    btn.classList.remove("button--active");
-                });
-                
-                // Activate this button
-                this.classList.add("button--active");
+            if (!movieId) {
+                console.error("Movie ID not found on movie card");
+                return;
             }
             
-            // Here you would typically send an API request to save the vote
-            console.log(`Movie voted: ${action}`);
+            // The rating value: true for like, false for dislike
+            const rating = action === "like";
+            
+            // If button is already active, we're toggling it off
+            const wasActive = this.classList.contains("button--active");
+            
+            // Deactivate all vote buttons in this card
+            const allVoteButtons = movieCard.querySelectorAll(".button--vote");
+            allVoteButtons.forEach(function (btn) {
+                btn.classList.remove("button--active");
+            });
+            
+            // If the button wasn't active before, activate it
+            // (If it was active, we leave it deactivated - toggling the rating off)
+            if (!wasActive) {
+                this.classList.add("button--active");
+                submitRating(movieId, rating);
+            } else {
+                // This would be a "remove rating" feature, which isn't in the current API
+                // For now, we'll just log it
+                console.log(`Rating removed for movie ${movieId}`);
+            }
         });
     });
+
+    /**
+     * Submit a rating (like/dislike) for a movie to the backend
+     * 
+     * @param {number} movieId - The ID of the movie
+     * @param {boolean} rating - true for like, false for dislike
+     */
+    function submitRating(movieId, rating) {
+        fetch(`/movies/${movieId}/rate`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ rating: rating }),
+            credentials: "same-origin"
+        })
+        .then(response => {
+            if (!response.ok) {
+                if (response.status === 401) {
+                    // User isn't logged in, redirect to login page
+                    window.location.href = "/login";
+                    return;
+                }
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log(`Movie ${movieId} rated: ${rating ? 'Like' : 'Dislike'}`);
+        })
+        .catch(error => {
+            console.error("Error rating movie:", error);
+            // Show a notification to the user that rating failed
+            alert("Failed to rate movie. Please try again later.");
+        });
+    }
+    
+    /**
+     * Fetch current user ratings for all movies on the page
+     */
+    function fetchCurrentRatings() {
+        const movieCards = document.querySelectorAll(".movie-card[data-movie-id]");
+        
+        movieCards.forEach(card => {
+            const movieId = card.getAttribute("data-movie-id");
+            if (!movieId) return;
+            
+            fetch(`/movies/${movieId}/rating`, {
+                method: "GET",
+                credentials: "same-origin"
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.user_rating !== null) {
+                    // User has rated this movie
+                    const buttonType = data.user_rating ? "like" : "dislike";
+                    const button = card.querySelector(`.button--vote[data-action="${buttonType}"]`);
+                    if (button) {
+                        button.classList.add("button--active");
+                    }
+                }
+            })
+            .catch(error => {
+                console.error("Error fetching rating:", error);
+            });
+        });
+    }
 });
+

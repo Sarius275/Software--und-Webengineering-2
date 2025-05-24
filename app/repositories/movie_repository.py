@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.movie import Genre, StreamingServices
+from app.models import Genre, StreamingServices
 from app.models.movie.movie import Movie, build_movie_hash, PopularMovie
 from app.models.movie.requests import (
     MovieCreateRequestModel,

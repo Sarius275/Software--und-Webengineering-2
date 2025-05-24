@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.user import User
+from app.models import User
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserRequestModel,
@@ -14,7 +14,7 @@ from app.models.user.requests import (
     UserLoginRequestModel,
     UserChangeProfilePictureRequestModel,
 )
-from app.models.user.responses.user_response_model import UserResponseModel
+from app.models.user.responses import UserResponseModel
 from app.repositories.database_connector import DatabaseConnector
 from app.repositories.user_repository import UserRepository
 from app.utils.enums import ProfilePicture

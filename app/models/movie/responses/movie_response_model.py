@@ -1,4 +1,4 @@
-from app.models.movie import Movie
+from app.models import Movie
 
 
 class MovieResponseModel:

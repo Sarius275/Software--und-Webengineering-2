@@ -374,3 +374,53 @@ components:
         name:
           type: string
           example: "Netflix"
+
+    MovieRatingRequest:
+      type: object
+      properties:
+        rating:
+          type: boolean
+          description: "True for like, False for dislike"
+          example: true
+      required:
+        - rating
+
+    MovieRatingResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        user_id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        movie_id:
+          type: integer
+          example: 123
+        rating:
+          type: boolean
+          example: true
+
+    MovieRatingInfo:
+      type: object
+      properties:
+        movie_id:
+          type: integer
+          example: 123
+        user_rating:
+          type: boolean
+          nullable: true
+          example: true
+          description: "True for like, False for dislike, null if no rating exists"
+
+    UserMovieRatingsResponse:
+      type: object
+      properties:
+        ratings:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovieRatingResponse'
+        total_count:
+          type: integer
+          example: 5

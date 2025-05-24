@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.movie import Movie
+from app.models import Movie
 from app.models.movie.requests import (
     MovieCreateRequestModel,
     MovieRequestModel,
