@@ -2,9 +2,11 @@ import json
 import os
 import time
 
-from app.services.movie.tmdb_service import TMDBInterface
+from app.models.movie.requests import MovieCreateRequestModel
+from app.services.movie import tmdb_interface
+from app.services.movie.tmdb_service import default_request
 
-tmdb = TMDBInterface()
+tmdb = tmdb_interface()
 TMDB_LANGUAGE = os.getenv("TMDB_LANGUAGE")
 TMDB_API_KEY = os.getenv("TMDB_API_KEY")
 MOVIE_LIMIT_PAGES = 300
@@ -29,7 +31,7 @@ def fetch_popular_movies_page(page: int) -> list:
         "page": page,
     }
 
-    return tmdb.default_request(url, params).get("results", [])
+    return default_request(url, params).get("results", [])
 
 
 def streaming_providers(movie_id: int) -> list:
@@ -44,13 +46,10 @@ def streaming_providers(movie_id: int) -> list:
     streaming = tmdb.streaming_availability(movie_id)
     if not streaming:
         return []
-
-    results = streaming.get("results", {})
-    de_data = results.get("DE", {})
-    return [p.get("provider_name") for p in de_data.get("flatrate", [])]
+    return [p.get("provider_name") for p in streaming]
 
 
-def build_movie_data(movie_id: int, details: dict) -> dict:
+def build_movie_data(movie_id: int, details: MovieCreateRequestModel) -> dict:
     """Builds a single movie's structured data
 
     Args:
@@ -62,15 +61,13 @@ def build_movie_data(movie_id: int, details: dict) -> dict:
     """
     return {
         "id": movie_id,
-        "title": details.get("title"),
-        "description": details.get("overview"),
-        "release_date": details.get("release_date"),
-        "poster_path": f"https://image.tmdb.org/t/p/w500{details.get('poster_path')}"
-        if details.get("poster_path")
-        else None,
-        "genres": [g["name"] for g in details.get("genres", [])],
-        "runtime": details.get("runtime"),
-        "vote_average": details.get("vote_average"),
+        "title": details.title,
+        "description": details.description or "No description available",
+        "release_date": details.release_date,
+        "poster_path": details.poster_path,
+        "genres": details.genres,
+        "runtime": details.runtime,
+        "vote_average": details.vote_average,
         "streaming_availability": streaming_providers(movie_id),
     }
 

@@ -1,11 +1,9 @@
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
-from app.models.movie.movie_rating import MovieRating
-from app.models.movie.requests.movie_rating_request_model import MovieRatingRequestModel
-from app.models.movie.responses.movie_rating_response_model import (
-    MovieRatingResponseModel,
-)
+from app.models import MovieRating
+from app.models.movie.requests import MovieRatingRequestModel
+from app.models.movie.responses import MovieRatingResponseModel
 from app.repositories import DatabaseConnector, Repository
 
 from loguru import logger
@@ -125,7 +123,7 @@ class MovieRatingRepository(Repository):
     @Repository.with_session(
         error_message="An error occurred when retrieving user ratings"
     )
-    def get_user_ratings(
+    def user_ratings(
         self, user_id: str, session: Session
     ) -> List[MovieRatingResponseModel]:
         """
@@ -149,7 +147,7 @@ class MovieRatingRepository(Repository):
     @Repository.with_session(
         error_message="An error occurred when retrieving movie ratings"
     )
-    def get_movie_ratings(
+    def movie_ratings(
         self, movie_id: int, session: Session
     ) -> List[MovieRatingResponseModel]:
         """
@@ -173,7 +171,7 @@ class MovieRatingRepository(Repository):
     @Repository.with_session(
         error_message="An error occurred when retrieving the user rating for a movie"
     )
-    def get_user_rating_for_movie(
+    def user_rating_for_movie(
         self, user_id: str, movie_id: int, session: Session
     ) -> Optional[MovieRatingResponseModel]:
         """

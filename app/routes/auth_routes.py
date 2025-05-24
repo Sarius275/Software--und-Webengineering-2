@@ -14,9 +14,7 @@ from flask_jwt_extended import (
     jwt_required,
     verify_jwt_in_request,
 )
-from app.repositories.user_repository import UserRepository
-from app.repositories import DatabaseConnector
-from app.repositories.database_connection import default_connection
+from app.repositories import user_repo, db_connector
 from app.services.security import (
     handle_token_refresh,
     set_tokens_cookies,
@@ -29,9 +27,9 @@ from typing import Optional, Union
 bp = Blueprint("auth_routes", __name__)
 
 # Initialize database connector and user repository
-connector = DatabaseConnector(connection=default_connection())
+connector = db_connector()
 connector.connect()
-user_repository = UserRepository(database=connector)
+user_repository = user_repo()
 
 
 def check_auth_redirect() -> Optional[Response]:

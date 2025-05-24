@@ -1,11 +1,10 @@
-from app.models.movie.responses import MovieRecommendationResponseModel
-from typing import TYPE_CHECKING, Optional, List
+from typing import Optional, List
 from loguru import logger
 
-if TYPE_CHECKING:
-    from app.repositories.movie_repository import MovieRepository
-    from app.repositories.movie_rating_repository import MovieRatingRepository
-    from app.models.user import User
+# Import for type hints only
+from app.repositories import movie_repo, movie_rating_repo
+from app.models.movie.responses import MovieRecommendationResponseModel
+from app.models import User
 
 
 class MovieRecommendationService:
@@ -13,38 +12,45 @@ class MovieRecommendationService:
 
     _instance = None
 
-    def __new__(
-        cls,
-        movie_repository: "MovieRepository",
-        movie_rating_repository: Optional["MovieRatingRepository"] = None,
-    ):
+    def __new__(cls, movie_repository=None, rating_repository=None):
         """
         Singleton pattern implementation for MovieRecommendationService
 
         Args:
-            movie_repository: Repository to fetch movie data
-            movie_rating_repository: Repository to fetch rating data
+            movie_repository: Optional repository for testing
+            rating_repository: Optional repository for testing
         """
-        if cls._instance is None:
-            cls._instance = super(MovieRecommendationService, cls).__new__(cls)
-            cls._instance._initialize(movie_repository, movie_rating_repository)
+        if (
+            cls._instance is None
+            or movie_repository is not None
+            or rating_repository is not None
+        ):
+            instance = super(MovieRecommendationService, cls).__new__(cls)
+            instance._initialize(movie_repository, rating_repository)
+
+            # Only set as singleton if not for testing
+            if movie_repository is None and rating_repository is None:
+                cls._instance = instance
+            return instance
         return cls._instance
 
-    def _initialize(
-        self,
-        movie_repository: "MovieRepository",
-        movie_rating_repository: Optional["MovieRatingRepository"] = None,
-    ):
+    def _initialize(self, movie_repository=None, rating_repository=None):
         """
-        Initializes the recommendation service with the provided repositories.
+        Initializes the recommendation service
 
         Args:
-            movie_repository: Repository to fetch movie data
-            movie_rating_repository: Repository to fetch rating data
+            movie_repository: Optional repository for testing
+            rating_repository: Optional repository for testing
         """
         try:
-            self.movie_repository = movie_repository
-            self.movie_rating_repository = movie_rating_repository
+            self.movie_repository = (
+                movie_repository if movie_repository is not None else movie_repo()
+            )
+            self.movie_rating_repository = (
+                rating_repository
+                if rating_repository is not None
+                else movie_rating_repo()
+            )
             logger.info("MovieRecommendationService initialized successfully.")
         except Exception as exception:
             logger.error(
@@ -53,7 +59,7 @@ class MovieRecommendationService:
             raise
 
     def recommendations(
-        self, user: Optional["User"] = None
+        self, user: Optional[User] = None
     ) -> list[MovieRecommendationResponseModel] | None:
         """
         Fetches movie recommendations based on the user's preferences and ratings.
@@ -71,9 +77,7 @@ class MovieRecommendationService:
                 logger.info(
                     f"Fetching personalized recommendations for user: {user.user_id}"
                 )
-                user_ratings = self.movie_rating_repository.get_user_ratings(
-                    user.user_id
-                )
+                user_ratings = self.movie_rating_repository.user_ratings(user.user_id)
 
                 if user_ratings:
                     logger.info(

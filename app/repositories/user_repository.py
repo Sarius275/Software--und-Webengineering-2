@@ -3,7 +3,7 @@ import uuid
 from flask_bcrypt import check_password_hash
 from sqlalchemy.orm import Session
 
-from app.models.user import User
+from app.models import User
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserRequestModel,
@@ -13,7 +13,7 @@ from app.models.user.requests import (
     UserLoginRequestModel,
     UserChangeProfilePictureRequestModel,
 )
-from app.models.user.responses.user_response_model import UserResponseModel
+from app.models.user.responses import UserResponseModel
 from app.repositories import DatabaseConnector, Repository
 from app.utils.enums import ProfilePicture
 

@@ -10,7 +10,6 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from app.repositories import Base
-from app.models.user.user import User
 
 
 class MovieRating(Base):
@@ -25,7 +24,7 @@ class MovieRating(Base):
     )
 
     # Define relationships with string identifiers to avoid circular imports
-    user = relationship(User, back_populates="movie_ratings", foreign_keys=[user_id])
+    user = relationship("User", back_populates="movie_ratings", foreign_keys=[user_id])
     movie = relationship(
         "Movie", back_populates="user_ratings", foreign_keys=[movie_id]
     )

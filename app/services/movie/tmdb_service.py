@@ -189,7 +189,7 @@ class TMDBInterface:
 
         return processed_movies
 
-    def movie_by_id(self, movie_id: int) -> Optional[MovieCreateRequestModel]:
+    def movie_details(self, movie_id: int) -> Optional[MovieCreateRequestModel]:
         """
         Retrieves detailed information for a single movie by its TMDB ID.
         """

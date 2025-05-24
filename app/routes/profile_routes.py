@@ -12,23 +12,20 @@ from flask_jwt_extended import (
     jwt_required,
 )
 from flasgger import swag_from
-from app.repositories.user_repository import UserRepository
-from app.repositories import DatabaseConnector
-from app.repositories.database_connection import default_connection
-from app.models.user.requests import (
-    UserChangePasswordRequestModel,
-)
+
+from app.repositories import user_repo, db_connector
+from app.models.user.requests import UserChangePasswordRequestModel
 from loguru import logger
-from typing import Union, Dict, Any
+from typing import Union
 import uuid
 
 
 bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
 # Initialize database connector and user repository
-connector = DatabaseConnector(connection=default_connection())
+connector = db_connector()
 connector.connect()
-user_repository = UserRepository(database=connector)
+user_repository = user_repo()
 
 
 @bp.route("/account")
@@ -122,7 +119,7 @@ def account() -> Union[str, Response]:
         },
     }
 )
-def update_password() -> Dict[str, Any]:
+def update_password() -> tuple[Response, int]:
     """
     Update user password endpoint.
     Requires current password, new password.

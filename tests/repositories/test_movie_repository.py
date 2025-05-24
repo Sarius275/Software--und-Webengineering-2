@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.movie import Movie
+from app.models import Movie
 from app.models.movie.requests import (
     MovieCreateRequestModel,
     MovieRequestModel,
@@ -878,3 +878,180 @@ class TestMovieRepository:
                 mock_error_log.assert_called_once()
 
                 assert result is False
+
+    def test_popular_movies_from_database(self, movie_repository: MovieRepository):
+        """Test successful retrieval of popular films from the database"""
+        mock_session = MagicMock()
+        mock_query = MagicMock()
+
+        mock_popular_movie = MagicMock()
+        mock_popular_movie.movie_id = 12345
+        mock_popular_movie.last_updated = datetime.now() - timedelta(hours=12)
+
+        mock_session.query.return_value = mock_query
+        mock_query.all.return_value = [mock_popular_movie]
+
+        mock_response = MagicMock(spec=MovieResponseModel)
+        mock_response.movie_id = 12345
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session_class.return_value.__enter__.return_value = mock_session
+
+            with patch.object(
+                movie_repository, "search_movie_by_id", return_value=mock_response
+            ) as mock_search:
+                result = movie_repository.popular_movies()
+
+                mock_session.query.assert_called_once()
+
+                assert mock_search.call_count == 1
+                actual_arg = mock_search.call_args.kwargs["request_model"]
+                assert actual_arg.movie_id == 12345
+
+                assert len(result) == 1
+                assert result[0] == mock_response
+
+    def test_popular_movies_empty_database(self, movie_repository: MovieRepository):
+        """Test if there are no popular films in the database (API call required)"""
+        mock_session = MagicMock()
+        mock_query = MagicMock()
+
+        mock_session.query.return_value = mock_query
+        mock_query.all.return_value = []
+
+        mock_api_results = [MagicMock(spec=MovieResponseModel)]
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session_class.return_value.__enter__.return_value = mock_session
+
+            with patch.object(
+                movie_repository,
+                "_fetch_or_update_popular_movies",
+                return_value=mock_api_results,
+            ):
+                result = movie_repository.popular_movies()
+
+                mock_session.query.assert_called_once()
+                movie_repository._fetch_or_update_popular_movies.assert_called_once()
+
+                assert result == mock_api_results
+
+    def test_popular_movies_outdated(self, movie_repository: MovieRepository):
+        """Test when popular movies are out of date (older than 24 hours)"""
+        mock_session = MagicMock()
+        mock_query = MagicMock()
+        mock_delete = MagicMock()
+
+        mock_popular_movie = MagicMock()
+        mock_popular_movie.movie_id = 12345
+        mock_popular_movie.last_updated = datetime.now() - timedelta(hours=25)
+
+        mock_session.query.return_value = mock_query
+        mock_query.all.return_value = [mock_popular_movie]
+        mock_query.delete.return_value = mock_delete
+
+        mock_api_results = [MagicMock(spec=MovieResponseModel)]
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session_class.return_value.__enter__.return_value = mock_session
+
+            with patch.object(
+                movie_repository,
+                "_fetch_or_update_popular_movies",
+                return_value=mock_api_results,
+            ):
+                result = movie_repository.popular_movies()
+
+                mock_session.query.assert_called()
+                mock_query.delete.assert_called_once()
+                mock_session.commit.assert_called_once()
+                movie_repository._fetch_or_update_popular_movies.assert_called_once()
+
+                assert result == mock_api_results
+
+    def test_popular_movies_exception(self, movie_repository: MovieRepository):
+        """Test Error handling for exceptions during the retrieval of popular movies"""
+        mock_session = MagicMock()
+        mock_session.query.side_effect = SQLAlchemyError("Database Error")
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session_class.return_value.__enter__.return_value = mock_session
+
+            with patch(
+                "app.repositories.repository.__default_error_message__"
+            ) as mock_error_log:
+                result = movie_repository.popular_movies()
+
+                mock_session.query.assert_called_once()
+                mock_error_log.assert_called_once()
+                assert result is None
+
+    def test_fetch_or_update_popular_movies(self, movie_repository: MovieRepository):
+        """Test successful retrieval and updating of popular films from the API"""
+        mock_session = MagicMock()
+
+        mock_api_movie = MovieCreateRequestModel(
+            movie_id=12345,
+            title="Popular Movie",
+            description="Description",
+            release_date="2023-01-01",
+            poster_path="/path",
+            runtime=120,
+            vote_average=8.5,
+            genres=["Action"],
+            streaming_availability=["Netflix"],
+        )
+
+        mock_api_response = [mock_api_movie]
+        mock_movie_response = MagicMock(spec=MovieResponseModel)
+        mock_movie_response.movie_id = 12345
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session_class.return_value.__enter__.return_value = mock_session
+
+            with patch.object(
+                movie_repository.movie_api,
+                "popular_movies",
+                return_value=mock_api_response,
+            ):
+                with patch.object(
+                    movie_repository, "is_movie_in_database", return_value=False
+                ):
+                    with patch.object(
+                        movie_repository,
+                        "create_movie",
+                        return_value=mock_movie_response,
+                    ):
+                        result = movie_repository._fetch_or_update_popular_movies()
+
+                        movie_repository.movie_api.popular_movies.assert_called_once()
+                        movie_repository.is_movie_in_database.assert_called_once_with(
+                            movie_id=12345
+                        )
+                        movie_repository.create_movie.assert_called_once()
+                        mock_session.add.assert_called_once()
+                        mock_session.commit.assert_called_once()
+
+                        assert len(result) == 1
+                        assert result[0] == mock_movie_response
+
+    def test_fetch_or_update_popular_movies_no_api_results(
+        self, movie_repository: MovieRepository
+    ):
+        """Test if the API does not deliver popular movies"""
+        mock_session = MagicMock()
+
+        with patch("app.repositories.repository.Session") as mock_session_class:
+            mock_session_class.return_value.__enter__.return_value = mock_session
+
+            with patch.object(
+                movie_repository.movie_api, "popular_movies", return_value=None
+            ):
+                with patch(
+                    "app.repositories.movie_repository.logger.warning"
+                ) as mock_logger:
+                    result = movie_repository._fetch_or_update_popular_movies()
+
+                    movie_repository.movie_api.popular_movies.assert_called_once()
+                    mock_logger.assert_called_once()
+                    assert result is None

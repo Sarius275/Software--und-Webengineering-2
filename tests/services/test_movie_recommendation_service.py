@@ -1,8 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from app.models.movie.responses.movie_recommendation_response_model import (
-    MovieRecommendationResponseModel,
-)
+from app.models.movie.responses import MovieRecommendationResponseModel
 from app.repositories.movie_repository import MovieRepository
 from app.repositories.movie_rating_repository import MovieRatingRepository
 from app.services.movie.movie_recommendation_services import MovieRecommendationService
@@ -38,6 +36,7 @@ class TestMovieRecommendationService:
         Returns:
             MovieRecommendationService: Service instance with mocked dependencies.
         """
+        MovieRecommendationService._instance = None
         return MovieRecommendationService(mock_movie_repository, mock_rating_repository)
 
     def test_recommendations_by_genres_success(
@@ -204,7 +203,7 @@ class TestMovieRecommendationService:
 
         # Mock ratings
         mock_ratings = [MagicMock()]
-        mock_rating_repository.get_user_ratings.return_value = mock_ratings
+        mock_rating_repository.user_ratings.return_value = mock_ratings
 
         # Mock _personalized_recommendations
         recommendation_service._personalized_recommendations = MagicMock()
@@ -213,9 +212,7 @@ class TestMovieRecommendationService:
         recommendation_service.recommendations(mock_user)
 
         # Verify the flow
-        mock_rating_repository.get_user_ratings.assert_called_once_with(
-            mock_user.user_id
-        )
+        mock_rating_repository.user_ratings.assert_called_once_with(mock_user.user_id)
         recommendation_service._personalized_recommendations.assert_called_once_with(
             mock_user, mock_ratings
         )

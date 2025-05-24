@@ -2,11 +2,9 @@ from typing import List, Optional
 
 from loguru import logger
 
-from app.models.movie.requests.movie_rating_request_model import MovieRatingRequestModel
-from app.models.movie.responses.movie_rating_response_model import (
-    MovieRatingResponseModel,
-)
-from app.repositories.movie_rating_repository import MovieRatingRepository
+from app.models.movie.requests import MovieRatingRequestModel
+from app.models.movie.responses import MovieRatingResponseModel
+from app.repositories import movie_rating_repo
 
 
 class MovieRatingService:
@@ -14,31 +12,24 @@ class MovieRatingService:
 
     _instance = None
 
-    def __new__(cls, movie_rating_repository: MovieRatingRepository):
+    def __init__(self, repository=None):
         """
-        Singleton pattern to ensure only one instance of MovieRatingService exists
+        Initialize the Movie Rating Service
 
         Args:
-            movie_rating_repository (MovieRatingRepository): Repository for movie ratings
+            repository: Optional repository for testing purposes
         """
-        if cls._instance is None:
-            cls._instance = super(MovieRatingService, cls).__new__(cls)
-            cls._instance._initialize(movie_rating_repository)
-        return cls._instance
-
-    def _initialize(self, movie_rating_repository: MovieRatingRepository):
-        """
-        Initialize the service with the provided repository
-
-        Args:
-            movie_rating_repository (MovieRatingRepository): Repository for movie ratings
-        """
-        try:
-            self.movie_rating_repository = movie_rating_repository
-            logger.info("MovieRatingService initialized successfully.")
-        except Exception as exception:
-            logger.error(f"Failed to initialize MovieRatingService: {exception}")
-            raise
+        if not MovieRatingService._instance or repository is not None:
+            try:
+                self.movie_rating_repository = (
+                    repository if repository is not None else movie_rating_repo()
+                )
+                logger.info("MovieRatingService initialized successfully.")
+                if repository is None:  # Only set as instance if not a test instance
+                    MovieRatingService._instance = self
+            except Exception as exception:
+                logger.error(f"Failed to initialize MovieRatingService: {exception}")
+                raise
 
     def rate_movie(
         self, user_id: str, movie_id: int, rating: bool
@@ -70,7 +61,7 @@ class MovieRatingService:
             )
             raise
 
-    def get_user_ratings(self, user_id: str) -> List[MovieRatingResponseModel]:
+    def user_ratings(self, user_id: str) -> List[MovieRatingResponseModel]:
         """
         Get all ratings from a specific user
 
@@ -82,12 +73,12 @@ class MovieRatingService:
         """
         try:
             logger.info(f"Getting all ratings for user {user_id}")
-            return self.movie_rating_repository.get_user_ratings(user_id)
+            return self.movie_rating_repository.user_ratings(user_id)
         except Exception as exception:
             logger.error(f"Error while getting ratings for user {user_id}: {exception}")
             return []
 
-    def get_movie_ratings(self, movie_id: int) -> List[MovieRatingResponseModel]:
+    def movie_ratings(self, movie_id: int) -> List[MovieRatingResponseModel]:
         """
         Get all ratings for a specific movie
 
@@ -99,14 +90,14 @@ class MovieRatingService:
         """
         try:
             logger.info(f"Getting all ratings for movie {movie_id}")
-            return self.movie_rating_repository.get_movie_ratings(movie_id)
+            return self.movie_rating_repository.movie_ratings(movie_id)
         except Exception as exception:
             logger.error(
                 f"Error while getting ratings for movie {movie_id}: {exception}"
             )
             return []
 
-    def get_user_rating_for_movie(
+    def user_rating_for_movie(
         self, user_id: str, movie_id: int
     ) -> Optional[MovieRatingResponseModel]:
         """
@@ -121,9 +112,7 @@ class MovieRatingService:
         """
         try:
             logger.info(f"Getting rating for user {user_id} on movie {movie_id}")
-            return self.movie_rating_repository.get_user_rating_for_movie(
-                user_id, movie_id
-            )
+            return self.movie_rating_repository.user_rating_for_movie(user_id, movie_id)
         except Exception as exception:
             logger.error(
                 f"Error while getting rating for user {user_id} on movie {movie_id}: {exception}"
