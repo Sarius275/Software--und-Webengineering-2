@@ -20,7 +20,7 @@
             <div class="auth-card profile-details">
                 <div class="profile-header">
                     <div class="profile-avatar-container">
-                        <img src="{{ url_for('static', filename='images/profile-image-2.jpg') }}" alt="Profile Image"
+                        <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}" alt="Profile Image"
                             class="profile-avatar-img" id="current-profile-img">
                     </div>
                     <div class="profile-title-container">
@@ -36,9 +36,9 @@
 
                 <div class="profile-image-selection" id="profile-image-selection">
                     <div class="profile-image-grid">
-                        {% for i in range(1, 10) %}
-                        <img src="{{ url_for('static', filename='images/profile-image-' ~ i ~ '.jpg') }}"
-                            alt="Profile Image {{ i }}" class="profile-image-option" data-image="profile-image-{{ i }}">
+                        {% for picture in ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp', '6.webp', '7.webp', '8.webp', '9.webp'] %}
+                        <img src="{{ url_for('static', filename='images/' ~ picture) }}"
+                            alt="Profile Image {{ loop.index }}" class="profile-image-option" data-image="{{ picture }}">
                         {% endfor %}
                     </div>
                 </div>

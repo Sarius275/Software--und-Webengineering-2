@@ -10,6 +10,10 @@ from app.services.security import (
     refresh_expiring_jwts,
     is_authenticated,
 )
+from app.repositories import user_repo
+from app.models.user.requests import UserRequestModel
+import uuid
+from flask_jwt_extended import get_jwt_identity
 
 
 def create_app():
@@ -114,7 +118,24 @@ def create_app():
         """
         authenticated = is_authenticated()
         logger.debug(f"User authentication status: {authenticated}")
-        return {"user_is_authenticated": authenticated}
+
+        context = {"user_is_authenticated": authenticated}
+
+        if authenticated:
+            try:
+                user_id = uuid.UUID(get_jwt_identity())
+                user_repository = user_repo()
+                user = user_repository.user_with_request_model(
+                    UserRequestModel(user_id=user_id)
+                )
+
+                if user:
+                    context["current_user"] = user
+                    logger.debug(f"Injected user data for {user.username}")
+            except Exception as e:
+                logger.error(f"Error injecting user data: {e}")
+
+        return context
 
     # Register after_request handler for auto-refreshing JWTs
     app.after_request(refresh_expiring_jwts)

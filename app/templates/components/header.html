@@ -17,7 +17,7 @@
                         it Works</a>
                 </li>
                 <li class="nav__item">
-                    <a href="#"
+                    <a href="{{ url_for('home_routes.groups') }}"
                         class="nav__link {% if active_page == 'groups' %}nav__link--active{% endif %}">Groups</a>
                 </li>
                 <li class="nav__item">
@@ -33,7 +33,13 @@
             <!-- Added auth buttons for mobile menu -->
             <div class="nav__auth">
                 {% if user_is_authenticated %}
-                <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary">Account</a>
+                <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
+                    {% if current_user %}
+                    <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
+                         alt="Profile" class="header-profile-img">
+                    {% endif %}
+                    Account
+                </a>
                 <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary">Log Out</a>
                 {% else %}
                 <a href="{{ url_for('auth_routes.login') }}" class="button button--secondary">Login</a>
@@ -44,7 +50,13 @@
 
         <div class="header__auth">
             {% if user_is_authenticated %}
-            <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary">Account</a>
+            <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
+                {% if current_user %}
+                <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
+                     alt="Profile" class="header-profile-img">
+                {% endif %}
+                Account
+            </a>
             <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary">Log Out</a>
             {% else %}
             <a href="{{ url_for('auth_routes.login') }}" class="button button--secondary">Login</a>

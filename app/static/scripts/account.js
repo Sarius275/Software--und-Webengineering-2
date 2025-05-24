@@ -107,6 +107,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const profileImg = document.getElementById("current-profile-img");
   const imageSelection = document.getElementById("profile-image-selection");
   const imageOptions = document.querySelectorAll(".profile-image-option");
+  const profileImgError = document.createElement("div");
+  profileImgError.className = "profile-img-error";
+  profileImgError.style.display = "none";
+  profileImgError.style.color = "red";
+  profileImgError.style.marginTop = "10px";
+  profileImg.parentNode.appendChild(profileImgError);
 
   profileImg.addEventListener("click", function () {
     imageSelection.style.display = "block";
@@ -116,12 +122,46 @@ document.addEventListener("DOMContentLoaded", function () {
   imageOptions.forEach((option) => {
     option.addEventListener("click", function () {
       const selectedImage = option.getAttribute("data-image");
-      profileImg.src = `/static/images/${selectedImage}.jpg`;
+      
+      // Update profile image in the UI
+      profileImg.src = option.src;
       imageSelection.style.display = "none";
 
-      // TODO: Implement profile image update
+      // Update profile image in the database
+      updateProfilePicture(selectedImage);
     });
   });
+
+  function updateProfilePicture(profilePicture) {
+    fetch("/profile/update-profile-picture", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        profile_picture: profilePicture,
+      }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().then((data) => {
+            throw new Error(data.error || "Failed to update profile picture");
+          });
+        }
+        return response.json();
+      })
+      .then((data) => {
+        // pass
+      })
+      .catch((error) => {
+        profileImgError.textContent = error.message;
+        profileImgError.style.display = "block";
+        
+        setTimeout(() => {
+          profileImgError.style.display = "none";
+        }, 3000);
+      });
+  }
 
   document.addEventListener("click", function (event) {
     if (event.target !== profileImg && !imageSelection.contains(event.target)) {
