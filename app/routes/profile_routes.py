@@ -14,11 +14,15 @@ from flask_jwt_extended import (
 from flasgger import swag_from
 
 from app.repositories import user_repo, db_connector
-from app.models.user.requests import UserChangePasswordRequestModel
+from app.models.user.requests import (
+    UserChangePasswordRequestModel,
+    UserChangeProfilePictureRequestModel,
+)
 from loguru import logger
 from typing import Union
 import uuid
 
+from app.utils.enums import ProfilePicture
 
 bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
@@ -212,7 +216,7 @@ def update_password() -> tuple[Response, int]:
         },
     }
 )
-def update_profile_picture() -> Dict[str, Any]:
+def update_profile_picture() -> tuple[Response, int]:
     """
     Update user profile picture endpoint.
     Requires profile picture filename.
