@@ -4,9 +4,9 @@ from app.repositories.repository import Repository
 
 __all__ = [
     "Base",
-    "Repository",
     "DatabaseConnection",
     "DatabaseConnector",
+    "Repository",
     "db_connector",
     "user_repo",
     "movie_repo",
@@ -14,11 +14,13 @@ __all__ = [
 
 from app.repositories.user_repository import UserRepository
 from app.repositories.movie_repository import MovieRepository
+from app.repositories.group_repository import GroupRepository
 from app.services.movie import tmdb_interface
 
 _db_connector = None
 _user_repository = None
 _movie_repository = None
+_group_repository = None
 
 
 def db_connector() -> DatabaseConnector | None:
@@ -40,3 +42,10 @@ def movie_repo() -> MovieRepository | None:
     if _movie_repository is None:
         _movie_repository = MovieRepository(db_connector(), tmdb_interface())
     return _movie_repository
+
+
+def group_repo() -> GroupRepository | None:
+    global _group_repository
+    if _group_repository is None:
+        _group_repository = GroupRepository(db_connector(), user_repo())
+    return _group_repository

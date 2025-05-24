@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.models.user import User
+from app.models import User
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserRequestModel,
