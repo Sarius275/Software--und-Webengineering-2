@@ -6,23 +6,31 @@ from sqlalchemy import (
     ForeignKey,
     func,
     UniqueConstraint,
+    String,
 )
 from sqlalchemy.orm import relationship
-
 from app.repositories import Base
 
 
 class Voting(Base):
     __tablename__ = "voting"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True)
     voting_id = Column(Integer, ForeignKey("group.id"), nullable=False)
     start_date = Column(Date, default=func.now())
     end_date = Column(Date, nullable=True)
+    status = Column(String(20), default="active")
+
+    nominations = relationship(
+        "MovieNomination", back_populates="voting", cascade="all, delete-orphan"
+    )
+    user_votings = relationship(
+        "UserVoting", back_populates="voting", cascade="all, delete-orphan"
+    )
 
 
-class VotingMovieNomination(Base):
-    __tablename__ = "nomination"
+class MovieNomination(Base):
+    __tablename__ = "movie_nomination"
     voting_id = Column(
         Integer, ForeignKey("voting.id"), primary_key=True, nullable=False
     )
@@ -56,7 +64,7 @@ class UserVoting(Base):
     movie_id = Column(
         Integer, ForeignKey("movies.id"), primary_key=True, nullable=False
     )
-    vote = Column(Integer, nullable=True)
+    vote = Column(Integer)
     timestamp = Column(DateTime, default=func.now(), onupdate=func.now())
 
     user = relationship("User", foreign_keys=[user_id])
