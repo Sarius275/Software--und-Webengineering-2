@@ -16,20 +16,18 @@ bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 # Check if we are in documentation generation mode
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-# Initialize repositories and services only if we're not in documentation generation mode
-if not is_generating_docs:
-    movie_repository = movie_repo()
-    _movie_rating_repository = movie_rating_repo()
-    _movie_rating_service = movie_rating_service()
-    _movie_recommendation_service = movie_recommendation_service()
-    _movie_api = tmdb_interface()
-else:
-    # Stub objects for documentation generation
+if is_generating_docs:
     movie_repository = None
     _movie_rating_repository = None
     _movie_rating_service = None
     _movie_recommendation_service = None
     _movie_api = None
+else:
+    movie_repository = movie_repo()
+    _movie_rating_repository = movie_rating_repo()
+    _movie_rating_service = movie_rating_service()
+    _movie_recommendation_service = movie_recommendation_service()
+    _movie_api = tmdb_interface()
 
 
 @bp.route("/<int:movie_id>/rate", methods=["POST"])
