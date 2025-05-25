@@ -1,17 +1,16 @@
 import time
 
 from app import create_app
-from app.models.movie.requests import MovieSearchRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
     UserChangeProfilePictureRequestModel,
     UserRequestModel,
 )
-from app.repositories import db_connector, user_repo, movie_repo
+from app.repositories import db_connector, user_repo
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
-from app.utils.enums import SearchType, ProfilePicture
+from app.utils.enums import ProfilePicture
 
 app = create_app()
 
@@ -58,22 +57,34 @@ if __name__ == "__main__":
     # logger.info(random_movie_from_mock_data())
     # request_model = request_model_from_random_json()
 
-    movie_repository = movie_repo()
+    # movie_repository = movie_repo()
     # movie_repository.create_movie(request_model=request_model)
 
-    search_results = movie_repository.search_movies(
-        request_model=MovieSearchRequestModel(
-            search_type=SearchType.TITLE, value="Fuck ju"
-        )
-    )
+    # search_results = movie_repository.search_movies(
+    #    request_model=MovieSearchRequestModel(
+    #        search_type=SearchType.TITLE, value="Fuck ju"
+    #    )
+    # )
 
-    if search_results:
-        for movie in search_results:
-            logger.info(movie.title)
-    else:
-        logger.warning("No movies found or an error occurred during search")
+    # if search_results:
+    #    for movie in search_results:
+    #        logger.info(movie.title)
+    # else:
+    #    logger.warning("No movies found or an error occurred during search")
     # logger.info(request_model.title)
     # logger.info(request_model.streaming_availability)
+
+    # group_repository = group_repo()
+    # group_create_response = group_repository.create(
+    #    request_model=GroupCreateRequestModel(
+    #        user_id="f56cd755-2485-4096-96a3-f3f4d8775b95", title="Meine coole Gruppe"
+    #    )
+    # )
+
+    # if group_create_response:
+    #    logger.info(
+    #        f"The user {group_create_response.creator.username} has created the group {group_create_response.title}"
+    #    )
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
