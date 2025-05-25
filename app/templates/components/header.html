@@ -28,6 +28,11 @@
                     <a href="{{ url_for('home_routes.explore') }}"
                         class="nav__link {% if active_page == 'explore' %}nav__link--active{% endif %}">Explore</a>
                 </li>
+                <li class="nav__item nav__item--status">
+                    <div class="network-status-container" id="network-status-indicator-container">
+                        <span class="status-indicator"></span>
+                    </div>
+                </li>
             </ul>
 
             <!-- Added auth buttons for mobile menu -->

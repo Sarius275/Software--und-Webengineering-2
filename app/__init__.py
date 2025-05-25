@@ -30,6 +30,7 @@ def create_app():
         group_routes,
         movie_routes,
         profile_routes,
+        pwa_routes,
     )
 
     app = Flask(__name__, template_folder="templates")
@@ -106,6 +107,7 @@ def create_app():
     app.register_blueprint(group_routes.bp)
     app.register_blueprint(movie_routes.bp)
     app.register_blueprint(profile_routes.bp)
+    app.register_blueprint(pwa_routes.bp)
 
     # Context processor for checking authentication in templates
     @app.context_processor
