@@ -29,12 +29,10 @@ from typing import Optional, Union
 bp = Blueprint("auth_routes", __name__)
 
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
-# Check if we are in documentation generation mode
-if not is_generating_docs:
-    # Stub objects for documentation generation
+
+if is_generating_docs:
     user_repository = None
 else:
-    # Initialize user repository
     user_repository = user_repo()
 
 
