@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('Running in standalone mode');
         document.body.classList.add('standalone');
     }
-    
+
     updateNetworkStatus();
     window.addEventListener('online', updateNetworkStatus);
     window.addEventListener('offline', updateNetworkStatus);
@@ -15,12 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function updateNetworkStatus() {
     const isOnline = navigator.onLine;
-    const statusContainer = document.getElementById('network-status-indicator-container');
-    
-    if (statusContainer) {
-        statusContainer.className = isOnline ? 'network-status-container status-online' : 'network-status-container status-offline';
-    }
-    
+
     if (!isOnline) {
         showNotification('You are offline. Some features may not be available.');
     } else {
@@ -36,16 +31,16 @@ function updateNetworkStatus() {
 
 function showNotification(message) {
     let notification = document.querySelector('.app-notification');
-    
+
     if (!notification) {
         notification = document.createElement('div');
         notification.className = 'app-notification';
         document.body.appendChild(notification);
     }
-    
+
     notification.textContent = message;
     notification.classList.add('show');
-    
+
     setTimeout(() => {
         notification.classList.remove('show');
         setTimeout(() => {
@@ -58,12 +53,12 @@ function showNotification(message) {
 
 function setupInstallListeners() {
     let deferredPrompt;
-    
+
     window.addEventListener('beforeinstallprompt', (e) => {
         console.log('Install prompt triggered');
         e.preventDefault();
         deferredPrompt = e;
-        
+
         const installBanner = document.getElementById('install-banner');
         if (installBanner) {
             installBanner.style.display = 'block';
@@ -109,29 +104,29 @@ function addToFavorites(movieId) {
         },
         body: JSON.stringify({ movie_id: movieId })
     })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
-        return response.json();
-    })
-    .then(data => {
-        showNotification('Movie added to favorites!');
-    })
-    .catch(error => {
-        console.error('Error adding to favorites:', error);
-        
-        if (!navigator.onLine) {
-            console.log('Storing favorite action for later sync');
-            showNotification('You\'re offline. Movie will be added to favorites when you\'re back online.');
-            
-            if ('serviceWorker' in navigator && 'SyncManager' in window) {
-                navigator.serviceWorker.ready.then(registration => {
-                    return registration.sync.register('background-sync');
-                });
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
             }
-        }
-    });
+            return response.json();
+        })
+        .then(data => {
+            showNotification('Movie added to favorites!');
+        })
+        .catch(error => {
+            console.error('Error adding to favorites:', error);
+
+            if (!navigator.onLine) {
+                console.log('Storing favorite action for later sync');
+                showNotification('You\'re offline. Movie will be added to favorites when you\'re back online.');
+
+                if ('serviceWorker' in navigator && 'SyncManager' in window) {
+                    navigator.serviceWorker.ready.then(registration => {
+                        return registration.sync.register('background-sync');
+                    });
+                }
+            }
+        });
 }
 
 function searchMoviesOffline(query) {

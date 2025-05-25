@@ -28,11 +28,6 @@
                     <a href="{{ url_for('home_routes.explore') }}"
                         class="nav__link {% if active_page == 'explore' %}nav__link--active{% endif %}">Explore</a>
                 </li>
-                <li class="nav__item nav__item--status">
-                    <div class="network-status-container" id="network-status-indicator-container">
-                        <span class="status-indicator"></span>
-                    </div>
-                </li>
             </ul>
 
             <!-- Added auth buttons for mobile menu -->
@@ -40,8 +35,8 @@
                 {% if user_is_authenticated %}
                 <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
                     {% if current_user %}
-                    <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
-                         alt="Profile" class="header-profile-img">
+                    <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" alt="Profile"
+                        class="header-profile-img">
                     {% endif %}
                     Account
                 </a>
@@ -57,8 +52,8 @@
             {% if user_is_authenticated %}
             <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
                 {% if current_user %}
-                <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
-                     alt="Profile" class="header-profile-img">
+                <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" alt="Profile"
+                    class="header-profile-img">
                 {% endif %}
                 Account
             </a>

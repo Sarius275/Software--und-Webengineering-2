@@ -55,30 +55,6 @@
     background: rgba(255, 255, 255, 0.1);
 }
 
-/* Network status indicator */
-.network-status-container {
-    display: inline-flex;
-    align-items: center;
-    margin-left: 1rem;
-    font-size: var(--font-size-sm);
-}
-
-.status-indicator {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-right: 5px;
-}
-
-.status-online .status-indicator {
-    background-color: var(--color-success);
-}
-
-.status-offline .status-indicator {
-    background-color: var(--color-danger);
-}
-
 /* App notifications */
 .app-notification {
     position: fixed;
@@ -131,7 +107,8 @@
     margin-top: 2rem;
 }
 
-.retry-button, .back-button {
+.retry-button,
+.back-button {
     padding: 0.75rem 1.5rem;
     margin: 0.5rem;
     border: none;
@@ -164,6 +141,7 @@
     from {
         transform: translateY(100%);
     }
+
     to {
         transform: translateY(0);
     }
@@ -174,11 +152,11 @@
     body {
         font-size: 14px;
     }
-    
+
     #install-banner {
         padding: 0.75rem;
     }
-    
+
     .app-notification {
         left: 20px;
         right: 20px;
@@ -192,13 +170,13 @@
         background: #222;
         color: #fff;
     }
-    
+
     .back-button {
         background-color: #333;
         color: #fff;
     }
-    
+
     .back-button:hover {
         background-color: #444;
     }
-} 
+}
