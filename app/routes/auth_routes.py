@@ -1,4 +1,3 @@
-
 from flasgger import swag_from
 from flask import (
     Blueprint,
