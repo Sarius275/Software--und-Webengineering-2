@@ -1,3 +1,4 @@
+import os
 from flask import (
     Blueprint,
     render_template,
@@ -25,12 +26,12 @@ from app.utils.enums import ProfilePicture
 
 bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
-# is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-# if is_generating_docs:
-#     user_repository = None
-# else:
-user_repository = user_repo()
+if is_generating_docs:
+    user_repository = None
+else:
+    user_repository = user_repo()
 
 
 @bp.route("/account")

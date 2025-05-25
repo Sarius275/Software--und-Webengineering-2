@@ -1,3 +1,4 @@
+import os
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
@@ -13,15 +14,20 @@ from loguru import logger
 bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 
 # Check if we are in documentation generation mode
-# is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-# if is_generating_docs:
-#     movie_repository = None
-#     _movie_rating_repository = None
-#     _movie_rating_service = None
-#     _movie_recommendation_service = None
-#     _movie_api = None
-# else:
+if is_generating_docs:
+    movie_repository = None
+    _movie_rating_repository = None
+    _movie_rating_service = None
+    _movie_recommendation_service = None
+    _movie_api = None
+else:
+    movie_repository = movie_repo()
+    _movie_rating_repository = movie_rating_repo()
+    _movie_rating_service = movie_rating_service()
+    _movie_recommendation_service = movie_recommendation_service()
+    _movie_api = tmdb_interface()
 
 
 @bp.route("/<int:movie_id>/rate", methods=["POST"])
@@ -64,8 +70,6 @@ def rate_movie(movie_id):
 
     Required JWT auth token in cookie.
     """
-    movie_repository = movie_repo()
-    _movie_rating_service = movie_rating_service()
     try:
         # Get current user from JWT token
         current_user_id = get_jwt_identity()
@@ -142,8 +146,6 @@ def get_movie_rating(movie_id):
     JWT auth token is optional. If provided, returns the user's rating.
     If not provided, returns null for user_rating.
     """
-    movie_repository = movie_repo()
-    _movie_rating_service = movie_rating_service()
     try:
         # Check if movie exists
         movie = movie_repository.movie(movie_id)

@@ -1,3 +1,4 @@
+import os
 from flasgger import swag_from
 from flask import (
     Blueprint,
@@ -26,12 +27,12 @@ from typing import Optional, Union
 
 bp = Blueprint("auth_routes", __name__)
 
-# is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-# if is_generating_docs:
-#     user_repository = None
-# else:
-#     user_repository = user_repo()
+if is_generating_docs:
+    user_repository = None
+else:
+    user_repository = user_repo()
 
 
 def check_auth_redirect() -> Optional[Response]:
@@ -85,7 +86,6 @@ def login() -> Union[str, Response]:
     Returns:
         Union[str, Response]: Rendered template or redirect response
     """
-    user_repository = user_repo()
     # If already logged in, redirect to home
     redirect_response = check_auth_redirect()
     if redirect_response:
@@ -104,9 +104,9 @@ def login() -> Union[str, Response]:
             )
 
         # Skip actual login in documentation mode
-        # if is_generating_docs:
-        #     # Mock response for documentation
-        #     return redirect(url_for("home_routes.index"))
+        if is_generating_docs:
+            # Mock response for documentation
+            return redirect(url_for("home_routes.index"))
 
         login_request = UserLoginRequestModel(email=email, password=password)
         user = user_repository.login(login_request)
@@ -161,7 +161,6 @@ def signup() -> Union[str, Response]:
     Returns:
         Union[str, Response]: Rendered template or redirect response
     """
-    user_repository = user_repo()
     # If already logged in, redirect to home
     redirect_response = check_auth_redirect()
     if redirect_response:
@@ -185,9 +184,9 @@ def signup() -> Union[str, Response]:
             )
 
         # Skip actual database operations in documentation mode
-        # if is_generating_docs:
-        #     # Mock response for documentation
-        #     return redirect(url_for("home_routes.index"))
+        if is_generating_docs:
+            # Mock response for documentation
+            return redirect(url_for("home_routes.index"))
 
         if user_repository.is_email_already_used(email):
             return render_template(
@@ -275,160 +274,3 @@ def refresh() -> Response:
         Response: Response with refreshed tokens
     """
     return handle_token_refresh()
-
-
-@bp.route("/forgot-password", methods=["GET", "POST"])
-@swag_from(
-    {
-        "tags": ["Authentication"],
-        "summary": "Forgot password",
-        "description": "Handles GET and POST for forgot password. GET returns the forgot password form; POST processes the request and sends a reset email.",
-        "parameters": [
-            {
-                "name": "body",
-                "in": "body",
-                "required": True,
-                "schema": {"$ref": "#/components/schemas/ForgotPasswordRequest"},
-                "description": "Forgot password request payload",
-            }
-        ],
-        "responses": {
-            200: {
-                "description": "Email sent successfully",
-            },
-            400: {"description": "Missing or invalid email"},
-            401: {"description": "Unauthorized"},
-        },
-    }
-)
-def forgot_password() -> Union[str, Response]:
-    """
-    Handle forgot password requests.
-    GET: Displays the forgot password form
-    POST: Processes the request and sends a reset email
-
-    Returns:
-        Union[str, Response]: Rendered template or redirect/response
-    """
-    user_repository = user_repo()
-
-    # If already logged in, redirect to home
-    redirect_response = check_auth_redirect()
-    if redirect_response:
-        return redirect_response
-
-    if request.method == "POST":
-        email = request.form.get("email")
-
-        # Validate inputs
-        if not email:
-            return render_template(
-                "forgot_password.html",
-                active_page="forgot_password",
-                error="Email is required",
-            )
-
-        # Skip actual forgot password logic in documentation mode
-        # if is_generating_docs:
-        #     # Mock response for documentation
-        #     return redirect(url_for("home_routes.index"))
-
-        if not user_repository.is_email_already_used(email):
-            return render_template(
-                "forgot_password.html", active_page="forgot_password", error="Email not found"
-            )
-
-        # For best security practice, we should check if the email is already used!!!!💯
-        # if not user_repository.is_email_already_used(email):
-        #     return render_template(
-        #         "forgot_password.html", active_page="forgot_password", error="Email already in use"
-        #     )
-
-        # Forgot password logic
-        # ...
-
-        return render_template(
-            "forgot_password_success.html",
-            active_page="forgot_password_success",
-        )
-
-    # GET
-    return render_template("forgot_password.html", active_page="forgot_password")
-
-
-@bp.route("/reset-password/<token>", methods=["GET", "POST"])
-@swag_from(
-    {
-        "tags": ["Authentication"],
-        "summary": "Reset password",
-        "description": "Handles GET and POST for reset password. GET returns the reset password form if the token is valid; POST processes the new password if the token is valid.",
-        "parameters": [
-            {
-                "name": "token",
-                "in": "path",
-                "required": True,
-                "schema": {"type": "string"},
-                "description": "The password reset token",
-            }
-        ],
-        "responses": {
-            200: {
-                "description": "Password reset successful",
-            },
-            400: {"description": "Invalid or expired token"},
-            401: {"description": "Unauthorized"},
-        },
-    }
-)
-def reset_password(token) -> Union[str, Response]:
-    """
-    Handle password reset requests using a token.
-    GET: Displays the password reset form if the token is valid
-    POST: Processes the new password if the token is valid
-
-    Args:
-        token (str): The password reset token.
-
-    Returns:
-        Union[str, Response]: Rendered template or redirect/response
-    """
-    user_repository = user_repo()
-    # If already logged in, redirect to home
-    redirect_response = check_auth_redirect()
-    if redirect_response:
-        return redirect_response
-
-    if request.method == "POST":
-        new_password = request.form.get("new_password")
-        confirm_password = request.form.get("confirm_password")
-
-        # Validate inputs
-        if not new_password or not confirm_password:
-            return render_template(
-                "reset_password.html",
-                active_page="reset_password",
-                error="New password and confirm password are required",
-            )
-
-        if new_password != confirm_password:
-            return render_template(
-                "reset_password.html",
-                active_page="reset_password",
-                error="Passwords do not match",
-            )
-
-        # Skip actual reset password logic in documentation mode
-        # if is_generating_docs:
-        #     # Mock response for documentation
-        #     return redirect(url_for("home_routes.index"))
-
-        # Reset password logic
-        # ...
-
-        return render_template(
-            "reset_password_success.html",
-            active_page="reset_password_success",
-        )
-
-    # GET
-    return render_template("reset_password.html", active_page="reset_password")
