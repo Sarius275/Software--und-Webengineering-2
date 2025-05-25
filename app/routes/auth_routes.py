@@ -1,4 +1,3 @@
-import os
 
 from flasgger import swag_from
 from flask import (
@@ -28,12 +27,12 @@ from typing import Optional, Union
 
 bp = Blueprint("auth_routes", __name__)
 
-is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+# is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-if is_generating_docs:
-    user_repository = None
-else:
-    user_repository = user_repo()
+# if is_generating_docs:
+#     user_repository = None
+# else:
+user_repository = user_repo()
 
 
 def check_auth_redirect() -> Optional[Response]:
@@ -105,9 +104,9 @@ def login() -> Union[str, Response]:
             )
 
         # Skip actual login in documentation mode
-        if is_generating_docs:
-            # Mock response for documentation
-            return redirect(url_for("home_routes.index"))
+        # if is_generating_docs:
+        #     # Mock response for documentation
+        #     return redirect(url_for("home_routes.index"))
 
         login_request = UserLoginRequestModel(email=email, password=password)
         user = user_repository.login(login_request)
@@ -185,9 +184,9 @@ def signup() -> Union[str, Response]:
             )
 
         # Skip actual database operations in documentation mode
-        if is_generating_docs:
-            # Mock response for documentation
-            return redirect(url_for("home_routes.index"))
+        # if is_generating_docs:
+        #     # Mock response for documentation
+        #     return redirect(url_for("home_routes.index"))
 
         if user_repository.is_email_already_used(email):
             return render_template(

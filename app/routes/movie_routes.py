@@ -1,7 +1,6 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
-import os
 
 from app.repositories import movie_repo, movie_rating_repo
 from app.services.movie import (
@@ -14,20 +13,20 @@ from loguru import logger
 bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 
 # Check if we are in documentation generation mode
-is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+# is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-if is_generating_docs:
-    movie_repository = None
-    _movie_rating_repository = None
-    _movie_rating_service = None
-    _movie_recommendation_service = None
-    _movie_api = None
-else:
-    movie_repository = movie_repo()
-    _movie_rating_repository = movie_rating_repo()
-    _movie_rating_service = movie_rating_service()
-    _movie_recommendation_service = movie_recommendation_service()
-    _movie_api = tmdb_interface()
+# if is_generating_docs:
+#     movie_repository = None
+#     _movie_rating_repository = None
+#     _movie_rating_service = None
+#     _movie_recommendation_service = None
+#     _movie_api = None
+# else:
+movie_repository = movie_repo()
+_movie_rating_repository = movie_rating_repo()
+_movie_rating_service = movie_rating_service()
+_movie_recommendation_service = movie_recommendation_service()
+_movie_api = tmdb_interface()
 
 
 @bp.route("/<int:movie_id>/rate", methods=["POST"])
