@@ -16,7 +16,7 @@ class Voting(Base):
     __tablename__ = "voting"
 
     id = Column(Integer, primary_key=True)
-    voting_id = Column(Integer, ForeignKey("group.id"), nullable=False)
+    group_id = Column(Integer, ForeignKey("group.id"), nullable=False)
     start_date = Column(Date, default=func.now())
     end_date = Column(Date, nullable=True)
     status = Column(String(20), default="active")
