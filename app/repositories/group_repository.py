@@ -117,7 +117,10 @@ class GroupRepository(Repository):
         )
         return None
 
-    @Repository.with_session(error_message="")
+    @Repository.with_session(
+        error_message="An error occurred when renaming the group",
+        exception_return_value=False,
+    )
     def change_title(
         self, request_model: GroupChangeTitleRequestModel, session: Session
     ) -> bool:
@@ -130,3 +133,24 @@ class GroupRepository(Repository):
         Returns:
              bool:
         """
+        logger.info(f"Try to update the title of the group {request_model.group_id}")
+        group = self._group(group_id=request_model.group_id)
+
+        if not group:
+            logger.warning(f"The group {request_model.group_id} could not be found")
+            return False
+
+        if group.creator_id != request_model.user_id:
+            logger.warning(
+                f"The user {request_model.user_id} is not allowed to rename the group {group.group_id} because he did not create it"
+            )
+            return False
+
+        group.title = request_model.title
+        session.add(group)
+        session.commit()
+
+        logger.info(
+            f"The title of the group {group.group_id} was successfully changed to {request_model.title}"
+        )
+        return True

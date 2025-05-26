@@ -1,7 +1,6 @@
 import time
 
 from app import create_app
-from app.models.group.requests import GroupsByUserRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -87,12 +86,14 @@ if __name__ == "__main__":
     #        f"The user {group_create_response.creator.username} has created the group {group_create_response.title}"
     #    )
 
-    groups = group_repository.groups_by_user(
-        GroupsByUserRequestModel(user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539")
-    )
-    if groups:
-        for group in groups:
-            logger.info(f"Der Nutzer ist in der Gruppe {group.title}")
+    # groups = group_repository.groups_by_user(
+    #    GroupsByUserRequestModel(user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539")
+    # )
+    # if groups:
+    #    for group in groups:
+    #        logger.info(f"Der Nutzer ist in der Gruppe {group.title}")
+
+    # is_changed = group_repository.change_title(request_model=GroupChangeTitleRequestModel(group_id="4ab8cc4f-b88d-440c-aaa1-d07b502a505d", title="Rainer Winkler Filmbande", user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539"))
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
