@@ -2130,13 +2130,11 @@ label {
 .group-card__member {
     position: relative;
     margin-left: -10px;
-    /* Überlappung */
     z-index: 1;
 }
 
 .group-card__member:first-child {
     margin-left: 0;
-    /* Kein negativer Abstand für das erste Bild */
 }
 
 .icon--group {
@@ -2175,8 +2173,6 @@ label {
     border-radius: var(--border-radius-lg);
     transition: border-color 0.2s ease;
     flex: 1 1 auto;
-    /* Passt sich der Größe der anderen Karten an */
-
 }
 
 
@@ -2196,15 +2192,12 @@ label {
 
 .group-card--add:hover {
     border-color: var(--color-text-primary);
-    /* Hebt den Rand hervor */
 }
 
 
 .group-card__add-button:hover .icon {
     transform: scale(1.2);
-    /* Vergrößert das Icon um 20% */
     transition: transform 0.2s ease;
-    /* Sanfte Animation */
 }
 
 
@@ -2225,7 +2218,6 @@ label {
     border-radius: 50%;
     object-fit: cover;
     border: 2px solid var(--color-surface);
-    /* Rand für bessere Sichtbarkeit */
 }
 
 .group-card__member--more {
@@ -2240,9 +2232,7 @@ label {
     font-size: var(--font-size-sm);
     font-weight: bold;
     z-index: 2;
-    /* Höher als die anderen Profilbilder */
     margin-left: -10px;
-    /* Überlagert das vorherige Bild */
 }
 
 .group-card__member-name {
@@ -2266,10 +2256,8 @@ label {
     display: inline-block;
     margin: var(--spacing-sm) 0;
     width: var(--font-size-sm);
-    /* Gleiche Größe wie das Calendar-Icon */
     height: var(--font-size-sm);
     color: var(--color-icon-muted);
-    /* Gleiche Farbe wie das Calendar-Icon */
     vertical-align: middle;
 }
 

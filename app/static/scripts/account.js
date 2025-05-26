@@ -118,19 +118,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     imageOptions.forEach((option) => {
       const optionImage = option.getAttribute("data-image");
-      const selectedIndicator = option.querySelector(".profile-image-option__selected");
 
       if (optionImage === currentImage) {
         option.classList.add("profile-image-option--selected");
-        selectedIndicator.style.display = "flex";
       } else {
         option.classList.remove("profile-image-option--selected");
-        selectedIndicator.style.display = "none";
       }
     });
   }
 
-  // Show selector when clicking on profile image
   profileImg.addEventListener("click", function () {
     profileSelector.style.display = "block";
     updateSelectedState();
@@ -183,6 +179,5 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
-  // Initialize selected state on page load
   updateSelectedState();
 });
