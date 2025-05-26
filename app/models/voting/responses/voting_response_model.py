@@ -8,9 +8,12 @@ class VotingResponseModel:
         self.voting_id = voting_id
         self.group_id = group_id
         self.status = status
+        self.nominations = nominations
 
     @staticmethod
     def convert(voting: Voting) -> "VotingResponseModel":
+        if voting is None:
+            return None
         return VotingResponseModel(
             voting.id,
             voting.group_id,
