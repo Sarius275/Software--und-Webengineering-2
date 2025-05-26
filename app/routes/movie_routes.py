@@ -103,14 +103,7 @@ def rate_movie(movie_id):
         )
 
         # Return the response model as JSON
-        return jsonify(
-            {
-                "user_id": rating_response.user_id,
-                "movie_id": rating_response.movie_id,
-                "rating": rating_response.rating,
-                "timestamp": rating_response.timestamp,
-            }
-        ), 200
+        return jsonify({"rating": rating_response}), 200
 
     except Exception as e:
         logger.error(f"Error while rating movie {movie_id}: {e}")
@@ -163,8 +156,7 @@ def movie_rating(movie_id):
         # Get current user from JWT token (if any)
         current_user_id = get_jwt_identity()
 
-        # For optional JWT authentication, we need to check if a user exists
-        user_rating_response = None
+        # Using conditional logic for user rating response and logging
         if current_user_id:
             # User exists, retrieve rating
             rating_response: MovieRatingResponseModel = (
@@ -172,27 +164,21 @@ def movie_rating(movie_id):
                     current_user_id, movie_id
                 )
             )
-            if rating_response:
-                user_rating_response = {
-                    "user_id": rating_response.user_id,
-                    "movie_id": rating_response.movie_id,
-                    "rating": rating_response.rating,
-                    "timestamp": rating_response.timestamp,
-                }
-                logger.info(
-                    f"Retrieved rating for user {current_user_id} on movie {movie_id}: {rating_response.rating}"
-                )
-            else:
-                logger.info(
-                    f"No rating found for user {current_user_id} on movie {movie_id}"
-                )
+
+            logger.info(
+                f"Retrieved rating for user {current_user_id} on movie {movie_id}: {rating_response.rating}"
+                if rating_response
+                else f"No rating found for user {current_user_id} on movie {movie_id}"
+            )
         else:
+            # No authenticated user
+            rating_response = None
             logger.info("No user authenticated, returning null rating")
 
         return jsonify(
             {
                 "movie_id": movie_id,
-                "user_rating": user_rating_response,
+                "user_rating": rating_response,
             }
         )
 
