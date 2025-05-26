@@ -12,6 +12,7 @@ __all__ = [
     "user_repo",
     "movie_repo",
     "movie_rating_repo",
+    "voting_repo",
 ]
 
 # Global variables for singleton instances
@@ -19,6 +20,7 @@ _db_connector = None
 _user_repository = None
 _movie_repository = None
 _movie_rating_repository = None
+_voting_repository = None
 
 
 # Lazy functions for initializing repositories as needed
@@ -62,3 +64,14 @@ def movie_rating_repo():
 
         _movie_rating_repository = MovieRatingRepository(db_connector())
     return _movie_rating_repository
+
+
+def voting_repo():
+    """Get the voting repository singleton instance"""
+    global _voting_repository
+    if _voting_repository is None:
+        # Lazy import to avoid circular dependency
+        from app.repositories.voting_repository import VotingRepository
+
+        _voting_repository = VotingRepository(db_connector())
+    return _voting_repository
