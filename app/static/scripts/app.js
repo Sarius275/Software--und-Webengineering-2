@@ -56,42 +56,46 @@ function setupInstallListeners() {
 
     window.addEventListener('beforeinstallprompt', (e) => {
         console.log('Install prompt triggered');
-        e.preventDefault();
+        // e.preventDefault(); // Allow browser to show its own install prompt
         deferredPrompt = e;
 
-        const installBanner = document.getElementById('install-banner');
-        if (installBanner) {
-            installBanner.style.display = 'block';
-        }
+        // Remove custom banner logic
+        // const installBanner = document.getElementById('install-banner');
+        // if (installBanner) {
+        //     installBanner.style.display = 'block';
+        // }
     });
 
-    const installButton = document.getElementById('install-button');
-    if (installButton) {
-        installButton.addEventListener('click', async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                console.log('Install prompt result:', outcome);
-                deferredPrompt = null;
-                document.getElementById('install-banner').style.display = 'none';
-            }
-        });
-    }
+    // Remove custom install button logic
+    // const installButton = document.getElementById('install-button');
+    // if (installButton) {
+    //     installButton.addEventListener('click', async () => {
+    //         if (deferredPrompt) {
+    //             deferredPrompt.prompt();
+    //             const { outcome } = await deferredPrompt.userChoice;
+    //             console.log('Install prompt result:', outcome);
+    //             deferredPrompt = null;
+    //             document.getElementById('install-banner').style.display = 'none';
+    //         }
+    //     });
+    // }
 
-    const dismissButton = document.getElementById('dismiss-button');
-    if (dismissButton) {
-        dismissButton.addEventListener('click', () => {
-            document.getElementById('install-banner').style.display = 'none';
-            deferredPrompt = null;
-        });
-    }
+    // Remove custom dismiss button logic
+    // const dismissButton = document.getElementById('dismiss-button');
+    // if (dismissButton) {
+    //     dismissButton.addEventListener('click', () => {
+    //         document.getElementById('install-banner').style.display = 'none';
+    //         deferredPrompt = null;
+    //     });
+    // }
 
     window.addEventListener('appinstalled', () => {
         console.log('PWA was installed');
-        const installBanner = document.getElementById('install-banner');
-        if (installBanner) {
-            installBanner.style.display = 'none';
-        }
+        // Remove custom banner logic related to appinstalled event
+        // const installBanner = document.getElementById('install-banner');
+        // if (installBanner) {
+        //     installBanner.style.display = 'none';
+        // }
         showNotification('MovieMatcher has been installed successfully!');
     });
 }
