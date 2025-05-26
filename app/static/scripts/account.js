@@ -130,16 +130,18 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  // Show selector when clicking on profile image
   profileImg.addEventListener("click", function () {
     profileSelector.style.display = "block";
     updateSelectedState();
   });
 
-
+  // Hide selector
   closeSelectorBtn.addEventListener("click", function () {
     profileSelector.style.display = "none";
   });
 
+  // Handle image selection
   imageOptions.forEach((option) => {
     option.addEventListener("click", function () {
       const selectedImage = option.getAttribute("data-image");
@@ -181,5 +183,6 @@ document.addEventListener("DOMContentLoaded", function () {
       });
   }
 
+  // Initialize selected state on page load
   updateSelectedState();
 });
