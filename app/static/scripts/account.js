@@ -102,32 +102,52 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// Profile image selection
 document.addEventListener("DOMContentLoaded", function () {
+  const closeSelectorBtn = document.getElementById("close-selector-btn");
+  const profileSelector = document.getElementById("profile-image-selector");
   const profileImg = document.getElementById("current-profile-img");
-  const imageSelection = document.getElementById("profile-image-selection");
   const imageOptions = document.querySelectorAll(".profile-image-option");
-  const profileImgError = document.createElement("div");
-  profileImgError.className = "profile-img-error";
-  profileImgError.style.display = "none";
-  profileImgError.style.color = "red";
-  profileImgError.style.marginTop = "10px";
-  profileImg.parentNode.appendChild(profileImgError);
+
+  function getCurrentImageName() {
+    const src = profileImg.src;
+    return src.substring(src.lastIndexOf('/') + 1);
+  }
+
+  function updateSelectedState() {
+    const currentImage = getCurrentImageName();
+
+    imageOptions.forEach((option) => {
+      const optionImage = option.getAttribute("data-image");
+
+      if (optionImage === currentImage) {
+        option.classList.add("profile-image-option--selected");
+      } else {
+        option.classList.remove("profile-image-option--selected");
+      }
+    });
+  }
 
   profileImg.addEventListener("click", function () {
-    imageSelection.style.display = "block";
+    profileSelector.style.display = "block";
+    updateSelectedState();
+  });
+
+  // Hide selector
+  closeSelectorBtn.addEventListener("click", function () {
+    profileSelector.style.display = "none";
   });
 
   // Handle image selection
   imageOptions.forEach((option) => {
     option.addEventListener("click", function () {
       const selectedImage = option.getAttribute("data-image");
-      
-      // Update profile image in the UI
-      profileImg.src = option.src;
-      imageSelection.style.display = "none";
+      const newImageSrc = option.querySelector(".profile-image-option__img").src;
 
-      // Update profile image in the database
+      profileImg.src = newImageSrc;
+      updateSelectedState();
+
+      profileSelector.style.display = "none";
+
       updateProfilePicture(selectedImage);
     });
   });
@@ -151,21 +171,13 @@ document.addEventListener("DOMContentLoaded", function () {
         return response.json();
       })
       .then((data) => {
-        // pass
+        console.log("Profile picture updated successfully");
       })
       .catch((error) => {
-        profileImgError.textContent = error.message;
-        profileImgError.style.display = "block";
-        
-        setTimeout(() => {
-          profileImgError.style.display = "none";
-        }, 3000);
+        console.error("Failed to update profile picture:", error.message);
+        alert("Failed to update profile picture: " + error.message);
       });
   }
 
-  document.addEventListener("click", function (event) {
-    if (event.target !== profileImg && !imageSelection.contains(event.target)) {
-      imageSelection.style.display = "none";
-    }
-  });
+  updateSelectedState();
 });

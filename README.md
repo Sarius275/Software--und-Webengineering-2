@@ -4,11 +4,13 @@
 
 ### TMDB
 
-To get the `TMDB_API_KEY` token, you need to follow the steps listed [here](https://developer.themoviedb.org/docs/getting-started).
+To get the `TMDB_API_KEY` token, you need to follow the steps listed
+[here](https://developer.themoviedb.org/docs/getting-started).
 
 ## Packages
 
-For Python Packages, we use uv, for installation and dependency management refer to the [uv project](https://github.com/astral-sh/uv).
+For Python Packages, we use uv, for installation and dependency management refer
+to the [uv project](https://github.com/astral-sh/uv).
 
 ```bash
 $ uv add ruff
@@ -91,7 +93,8 @@ from logging_config import setup_logging
 setup_logging(console_level="DEBUG", file_level="DEBUG", app_name="app")
 ```
 
-This will handle everything and when you want to log anything, just import the normal logger from logging like this:
+This will handle everything and when you want to log anything, just import the
+normal logger from logging like this:
 
 ```python
 from loguru import logger
@@ -104,7 +107,8 @@ logger.critical("Critical")
 logger.success("Success")
 ```
 
-The logging also comes with a `@logger.catch` decorator that will help to catch errors better and speed up debugging.
+The logging also comes with a `@logger.catch` decorator that will help to catch
+errors better and speed up debugging.
 
 As an example:
 
@@ -144,13 +148,15 @@ ZeroDivisionError: division by zero
 
 ## Config
 
-To use the config, just import the `settings` object from the `app.config` module.
+To use the config, just import the `settings` object from the `app.config`
+module.
 
 ```python
 from app.config import settings
 ```
 
-The config is loaded from the `.env` file and is automatically loaded so you dont need to do anything else.
+The config is loaded from the `.env` file and is automatically loaded so you
+dont need to do anything else.
 
 To use the config in a function, just do:
 
@@ -161,7 +167,8 @@ from app.config import settings
 logger.info(f"DB_DATABASE: {settings.DB_DATABASE}")
 ```
 
-To expand the config, just add a new variable to the `Settings` class in the `app.config` module.
+To expand the config, just add a new variable to the `Settings` class in the
+`app.config` module.
 
 ```python
 class Settings(BaseSettings):
@@ -170,8 +177,8 @@ class Settings(BaseSettings):
 
 ## Singleton
 
-To use the instances like `MovieRepository`, `UserRepository`, `DatabaseConnector` or `TMBDBInterface`
-use the following:
+To use the instances like `MovieRepository`, `UserRepository`,
+`DatabaseConnector` or `TMBDBInterface` use the following:
 
 UserRepository:
 
@@ -211,7 +218,8 @@ docker-compose up -d
 
 ### Running Migrations
 
-For database schema updates (such as adding new columns), create/ run standalone migration scripts:
+For database schema updates (such as adding new columns), create/ run standalone
+migration scripts:
 
 ```bash
 python scripts/migrations/add_profile_picture_column.py
@@ -219,4 +227,25 @@ python scripts/migrations/add_profile_picture_column.py
 
 #### Available Migrations
 
-- `add_profile_picture_column.py`: Adds the profile_picture column to the users table
+- `add_profile_picture_column.py`: Adds the profile_picture column to the users
+  table
+
+## Formatting
+
+For formatting html, css and js files, to run the formatter, run:
+
+```bash
+npm run format
+```
+
+To check if the formatting is correct, run:
+
+```bash
+npm run format:check
+```
+
+If you not have the npm package installed, run:
+
+```bash
+npm install
+```
