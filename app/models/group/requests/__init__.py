@@ -1,3 +1,15 @@
+from app.models.group.requests.group_change_title_request_model import (
+    GroupChangeTitleRequestModel,
+)
 from app.models.group.requests.group_create_request_model import GroupCreateRequestModel
+from app.models.group.requests.group_request_model import GroupRequestModel
+from app.models.group.requests.groups_by_user_request_model import (
+    GroupsByUserRequestModel,
+)
 
-__all__ = ["GroupCreateRequestModel"]
+__all__ = [
+    "GroupCreateRequestModel",
+    "GroupChangeTitleRequestModel",
+    "GroupRequestModel",
+    "GroupsByUserRequestModel",
+]

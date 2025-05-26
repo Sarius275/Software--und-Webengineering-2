@@ -1,13 +1,14 @@
 import time
 
 from app import create_app
+from app.models.group.requests import GroupsByUserRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
     UserChangeProfilePictureRequestModel,
     UserRequestModel,
 )
-from app.repositories import db_connector, user_repo
+from app.repositories import db_connector, user_repo, group_repo
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import ProfilePicture
@@ -74,10 +75,10 @@ if __name__ == "__main__":
     # logger.info(request_model.title)
     # logger.info(request_model.streaming_availability)
 
-    # group_repository = group_repo()
+    group_repository = group_repo()
     # group_create_response = group_repository.create(
     #    request_model=GroupCreateRequestModel(
-    #        user_id="f56cd755-2485-4096-96a3-f3f4d8775b95", title="Meine coole Gruppe"
+    #        user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539", title="Meine coole Gruppe"
     #    )
     # )
 
@@ -85,6 +86,13 @@ if __name__ == "__main__":
     #    logger.info(
     #        f"The user {group_create_response.creator.username} has created the group {group_create_response.title}"
     #    )
+
+    groups = group_repository.groups_by_user(
+        GroupsByUserRequestModel(user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539")
+    )
+    if groups:
+        for group in groups:
+            logger.info(f"Der Nutzer ist in der Gruppe {group.title}")
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")

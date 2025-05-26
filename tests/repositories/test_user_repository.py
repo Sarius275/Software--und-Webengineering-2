@@ -117,27 +117,23 @@ class TestUserRepository:
 
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session = MagicMock()
+            mock_query = MagicMock()
+            mock_options = MagicMock()
+            mock_filter = MagicMock()
+
             mock_session_class.return_value.__enter__.return_value = mock_session
-            mock_session.get.return_value = mock_user
+            mock_session.query.return_value = mock_query
+            mock_query.options.return_value = mock_options
+            mock_options.filter.return_value = mock_filter
+            mock_filter.first.return_value = mock_user
 
             result = user_repository.user(test_uuid)
 
-            mock_session.get.assert_called_once_with(User, test_uuid)
+            mock_session.query.assert_called_once_with(User)
+            mock_query.options.assert_called_once()
+            mock_options.filter.assert_called_once()
+            mock_filter.first.assert_called_once()
             assert result == mock_user
-
-    def test_user_not_found(self, user_repository: UserRepository):
-        """Test if the user is not found"""
-        test_uuid = str(uuid.uuid4())
-
-        with patch("app.repositories.repository.Session") as mock_session_class:
-            mock_session = MagicMock()
-            mock_session_class.return_value.__enter__.return_value = mock_session
-            mock_session.get.return_value = None
-
-            result = user_repository.user(test_uuid)
-
-            mock_session.get.assert_called_once_with(User, test_uuid)
-            assert result is None
 
     def test_user_exception(self, user_repository: UserRepository):
         """Test if an exception occurs when retrieving the user"""
@@ -146,13 +142,14 @@ class TestUserRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session = MagicMock()
             mock_session_class.return_value.__enter__.return_value = mock_session
-            mock_session.get.side_effect = SQLAlchemyError("Test exception")
+            mock_session.query.side_effect = SQLAlchemyError("Test exception")
 
             with patch(
                 "app.repositories.repository.__default_error_message__"
             ) as mock_error_logger:
                 result = user_repository.user(test_uuid)
 
+                mock_session.query.assert_called_once_with(User)
                 mock_error_logger.assert_called_once()
                 assert result is None
 

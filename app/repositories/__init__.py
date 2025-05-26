@@ -10,6 +10,7 @@ __all__ = [
     "db_connector",
     "user_repo",
     "movie_repo",
+    "group_repo",
 ]
 
 from app.repositories.user_repository import UserRepository

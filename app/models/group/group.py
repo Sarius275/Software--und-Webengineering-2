@@ -1,7 +1,16 @@
 import hashlib
 import uuid
 
-from sqlalchemy import Column, String, ForeignKey, DateTime, func, event
+from sqlalchemy import (
+    Column,
+    String,
+    ForeignKey,
+    DateTime,
+    func,
+    event,
+    Table,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import relationship
 
 from app.repositories import Base
@@ -11,6 +20,15 @@ def _build_group_hash(group_id: uuid, title: str, creator_id: uuid) -> str:
     group_data = f"{group_id}{title}{creator_id}"
     hash_object = hashlib.sha512(group_data.encode())
     return hash_object.hexdigest()
+
+
+group_member = Table(
+    "group_member",
+    Base.metadata,
+    Column("group_id", String(64), ForeignKey("groups.group_id")),
+    Column("user_id", String(64), ForeignKey("users.user_id")),
+    UniqueConstraint("group_id", "user_id", name="unique_group_member"),
+)
 
 
 class Group(Base):
@@ -25,7 +43,10 @@ class Group(Base):
     hash = Column(String(512), nullable=False)
     created_at = Column(DateTime, nullable=False, default=func.now())
 
-    creator = relationship("User", back_populates="groups")
+    creator = relationship("User", back_populates="creator_of_groups")
+    members = relationship(
+        "User", secondary=group_member, back_populates="member_of_groups"
+    )
 
 
 @event.listens_for(Group, "before_insert")

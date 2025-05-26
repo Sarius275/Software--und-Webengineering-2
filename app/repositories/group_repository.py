@@ -1,7 +1,13 @@
+import uuid
 from sqlalchemy.orm import Session
 
 from app.models import Group
-from app.models.group.requests import GroupCreateRequestModel
+from app.models.group.requests import (
+    GroupCreateRequestModel,
+    GroupChangeTitleRequestModel,
+    GroupRequestModel,
+    GroupsByUserRequestModel,
+)
 from app.models.group.responses import GroupResponseModel
 from app.repositories import Repository, DatabaseConnector
 from app.repositories.user_repository import UserRepository
@@ -25,10 +31,73 @@ class GroupRepository(Repository):
         self.database = database
         self.user_repository = user_repository
 
-    @Repository.with_session(error_message="")
+    @Repository.with_session(
+        error_message="An error has occurred while retrieving the group"
+    )
+    def _group(self, group_id: uuid, session: Session) -> Group | None:
+        return session.get(Group, group_id)
+
+    def group_with_request_model(
+        self, request_model: GroupRequestModel
+    ) -> GroupResponseModel | None:
+        """
+        Create a new group
+
+        Args:
+             request_model (GroupRequestModel): Request model to get the group
+        Returns:
+             GroupResponseModel: The request group
+        """
+        return GroupResponseModel.convert(self._group(group_id=request_model.group_id))
+
+    @Repository.with_session(
+        error_message="An error occurred when retrieving all groups of a user"
+    )
+    def groups_by_user(
+        self, request_model: GroupsByUserRequestModel, session: Session
+    ) -> list[GroupResponseModel] | None:
+        """
+        Create a new group
+
+        Args:
+             request_model (GroupCreateRequestModel): Request model containing group data
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             list[GroupResponseModel]: The groups of the user as a list
+        """
+        logger.info(f"Try to get all groups of the user {request_model.user_id}")
+        user = self.user_repository.user(user_id=request_model.user_id)
+
+        if not user:
+            logger.warning(
+                f"User with the id {request_model.user_id} could not be found"
+            )
+            return None
+
+        member_groups = set(user.member_of_groups)
+        created_groups = set(user.creator_of_groups)
+
+        all_groups = list(member_groups.union(created_groups))
+
+        logger.info(
+            f"User found and groups loaded, the user {request_model.user_id} is in {len(all_groups)} groups"
+        )
+        return [GroupResponseModel.convert(group) for group in all_groups]
+
+    @Repository.with_session(error_message="An error occurred when creating a group")
     def create(
         self, request_model: GroupCreateRequestModel, session: Session
     ) -> GroupResponseModel | None:
+        """
+        Create a new group
+
+        Args:
+             request_model (GroupCreateRequestModel): Request model containing group data
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             GroupResponseModel: The created group as GroupResponseModel
+        """
+
         logger.info(f"Create new group with the title {request_model.title}")
 
         creator = self.user_repository.user(user_id=request_model.user_id)
@@ -47,3 +116,17 @@ class GroupRepository(Repository):
             f"User with id {request_model.user_id} not found, group creation failed"
         )
         return None
+
+    @Repository.with_session(error_message="")
+    def change_title(
+        self, request_model: GroupChangeTitleRequestModel, session: Session
+    ) -> bool:
+        """
+        Change title of the group
+
+        Args:
+             request_model (GroupChangeTitleRequestModel): Request model to change the title of the group
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             bool:
+        """
