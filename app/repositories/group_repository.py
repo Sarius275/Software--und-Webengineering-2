@@ -8,6 +8,7 @@ from app.models.group.requests import (
     GroupRequestModel,
     GroupsByUserRequestModel,
     GroupAddMemberRequestModel,
+    GroupDeleteRequestModel,
 )
 from app.models.group.responses import GroupResponseModel
 from app.repositories import Repository, DatabaseConnector
@@ -158,6 +159,47 @@ class GroupRepository(Repository):
 
         logger.info(
             f"The title of the group {group.group_id} was successfully changed to {request_model.title}"
+        )
+        return True
+
+    @Repository.with_session(
+        error_message="An error occurred when deleting the group",
+        exception_return_value=False,
+    )
+    def delete_group(
+        self, request_model: GroupDeleteRequestModel, session: Session
+    ) -> bool:
+        """
+        Delete group
+
+        Args:
+             request_model (GroupDeleteRequestModel): Request model to delete the group
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             bool:
+        """
+        logger.info(
+            f"The user {request_model.user_id} try to delete the group {request_model.group_id}"
+        )
+        group = self._group(group_id=request_model.group_id)
+
+        if not group:
+            logger.warning(
+                f"The group {request_model.group_id} could not be found when trying to delete it"
+            )
+            return False
+
+        if group.creator_id != request_model.user_id:
+            logger.warning(
+                f"The user {request_model.user_id} may not delete the group {group.group_id}"
+            )
+            return False
+
+        session.delete(group)
+        session.commit()
+
+        logger.info(
+            f"The group {request_model.group_id} was successfully deleted by the user {request_model.user_id}"
         )
         return True
 
