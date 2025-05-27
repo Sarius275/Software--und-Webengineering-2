@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models import Group
 from app.models.group.requests import (
@@ -7,8 +7,8 @@ from app.models.group.requests import (
     GroupChangeTitleRequestModel,
     GroupRequestModel,
     GroupsByUserRequestModel,
+    GroupAddMemberRequestModel,
 )
-from app.models.group.requests.group_delete_request_model import GroupDeleteRequestModel
 from app.models.group.responses import GroupResponseModel
 from app.repositories import Repository, DatabaseConnector
 from app.repositories.user_repository import UserRepository
@@ -36,7 +36,12 @@ class GroupRepository(Repository):
         error_message="An error has occurred while retrieving the group"
     )
     def _group(self, group_id: uuid, session: Session) -> Group | None:
-        return session.get(Group, group_id)
+        return (
+            session.query(Group)
+            .options(joinedload(Group.creator), selectinload(Group.members))
+            .filter(Group.group_id == group_id)
+            .first()
+        )
 
     def group_with_request_model(
         self, request_model: GroupRequestModel
@@ -157,42 +162,52 @@ class GroupRepository(Repository):
         return True
 
     @Repository.with_session(
-        error_message="An error occurred when deleting the group",
+        error_message="An error occurred when trying to add a user to a group",
         exception_return_value=False,
     )
-    def delete_group(
-        self, request_model: GroupDeleteRequestModel, session: Session
-    ) -> bool:
+    def add_member(self, request_model: GroupAddMemberRequestModel, session: Session):
         """
-        Delete group
+        Change title of the group
 
         Args:
-             request_model (GroupDeleteRequestModel): Request model to delete the group
+             request_model (GroupChangeTitleRequestModel): Request model to change the title of the group
              session (Session): Database session injected by the decorator (not relevant)
         Returns:
              bool:
         """
+
         logger.info(
-            f"The user {request_model.user_id} try to delete the group {request_model.group_id}"
+            f"The user {request_model.user_id} tries to enter the group {request_model.group_id}"
         )
         group = self._group(group_id=request_model.group_id)
+        user = self.user_repository.user(user_id=request_model.user_id)
 
         if not group:
             logger.warning(
-                f"The group {request_model.group_id} could not be found when trying to delete it"
+                f"An error occurred when trying to add the user {request_model.user_id} to the group {request_model.group_id} because the specified group does not exist"
             )
             return False
 
-        if group.creator_id != request_model.user_id:
+        if not user:
             logger.warning(
-                f"The user {request_model.user_id} may not delete the group {group.group_id}"
+                f"The user {request_model.user_id} could not be added to the group {request_model.group_id} because it does not exist"
             )
             return False
 
-        session.delete(group)
+        if (
+            any(member.user_id == user.user_id for member in group.members)
+            or user.user_id == group.creator_id
+        ):
+            logger.warning(
+                f"The user {request_model.user_id} is already in the group {request_model.group_id}"
+            )
+            return False
+
+        group.members.append(user)
+        session.add(group)
         session.commit()
 
         logger.info(
-            f"The group {request_model.group_id} was successfully deleted by the user {request_model.user_id}"
+            f"The user {request_model.user_id} has joined the group {request_model.group_id}"
         )
         return True

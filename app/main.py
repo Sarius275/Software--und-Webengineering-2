@@ -75,6 +75,7 @@ if __name__ == "__main__":
     # logger.info(request_model.streaming_availability)
 
     group_repository = group_repo()
+
     # group_create_response = group_repository.create(
     #    request_model=GroupCreateRequestModel(
     #        user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539", title="Meine coole Gruppe"
@@ -87,11 +88,15 @@ if __name__ == "__main__":
     #    )
 
     # groups = group_repository.groups_by_user(
-    #    GroupsByUserRequestModel(user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539")
+    #    GroupsByUserRequestModel(user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb")
     # )
     # if groups:
     #    for group in groups:
-    #        logger.info(f"Der Nutzer ist in der Gruppe {group.title}")
+    #       logger.info(f"Der Nutzer ist in der Gruppe {group.title}")
+
+    # group_repository.add_member(
+    #    request_model=GroupAddMemberRequestModel(group_id="4ab8cc4f-b88d-440c-aaa1-d07b502a505d",
+    #                                             user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb"))
 
     # is_changed = group_repository.change_title(request_model=GroupChangeTitleRequestModel(group_id="4ab8cc4f-b88d-440c-aaa1-d07b502a505d", title="Rainer Winkler Filmbande", user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539"))
 

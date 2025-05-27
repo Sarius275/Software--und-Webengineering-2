@@ -27,6 +27,7 @@ group_member = Table(
     Base.metadata,
     Column("group_id", String(64), ForeignKey("groups.group_id")),
     Column("user_id", String(64), ForeignKey("users.user_id")),
+    Column("enter_date", DateTime, default=func.now()),
     UniqueConstraint("group_id", "user_id", name="unique_group_member"),
 )
 

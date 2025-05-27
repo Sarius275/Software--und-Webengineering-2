@@ -86,6 +86,8 @@ class UserRepository(Repository):
             .options(
                 selectinload(User.member_of_groups).joinedload(Group.creator),
                 selectinload(User.creator_of_groups).joinedload(Group.creator),
+                selectinload(User.member_of_groups).selectinload(Group.members),
+                selectinload(User.creator_of_groups).selectinload(Group.members),
             )
             .filter(User.user_id == user_id)
             .first()
