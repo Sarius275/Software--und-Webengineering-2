@@ -31,6 +31,15 @@ group_member = Table(
     UniqueConstraint("group_id", "user_id", name="unique_group_member"),
 )
 
+group_movie_suggestions = Table(
+    "group_movie_suggestions",
+    Base.metadata,
+    Column("group_id", String(64), ForeignKey("groups.group_id")),
+    Column("user_id", String(64), ForeignKey("users.user_id")),
+    Column("movie_id", String(64), ForeignKey("movies.movie_id")),
+    UniqueConstraint("group_id", "movie_id", name="unique_group_movie"),
+)
+
 
 class Group(Base):
     """ORM Group Model Class"""
