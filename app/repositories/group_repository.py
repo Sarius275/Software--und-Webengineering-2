@@ -9,6 +9,8 @@ from app.models.group.requests import (
     GroupsByUserRequestModel,
     GroupAddMemberRequestModel,
     GroupDeleteRequestModel,
+    GroupRemoveMemberRequestModel,
+    GroupMemberLeaveRequestModel,
 )
 from app.models.group.responses import GroupResponseModel
 from app.repositories import Repository, DatabaseConnector
@@ -207,12 +209,14 @@ class GroupRepository(Repository):
         error_message="An error occurred when trying to add a user to a group",
         exception_return_value=False,
     )
-    def add_member(self, request_model: GroupAddMemberRequestModel, session: Session):
+    def add_member(
+        self, request_model: GroupAddMemberRequestModel, session: Session
+    ) -> bool:
         """
-        Change title of the group
+        Add member to a group
 
         Args:
-             request_model (GroupChangeTitleRequestModel): Request model to change the title of the group
+             request_model (GroupAddMemberRequestModel): Request model to add a member
              session (Session): Database session injected by the decorator (not relevant)
         Returns:
              bool:
@@ -253,3 +257,73 @@ class GroupRepository(Repository):
             f"The user {request_model.user_id} has joined the group {request_model.group_id}"
         )
         return True
+
+    @Repository.with_session(
+        error_message="An error occurred when removing a user from the group",
+        exception_return_value=False,
+    )
+    def remove_member(
+        self, request_model: GroupRemoveMemberRequestModel, session: Session
+    ) -> bool:
+        """
+        Remove member from a group
+
+        Args:
+             request_model (GroupRemoveMemberRequestModel): Request model to remove a member from a group
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             bool:
+        """
+
+        logger.info(
+            f"The user {request_model.remover_id} tries to remove the user {request_model.user_id} from the group {request_model.group_id}"
+        )
+
+        group = self._group(group_id=request_model.group_id)
+        user = self.user_repository.user(user_id=request_model.user_id)
+        remover = self.user_repository.user(user_id=request_model.remover_id)
+
+        if not group:
+            logger.warning(
+                f"When removing the user {request_model.user_id} from the group {request_model.group_id}, the problem occurred that the group could not be found"
+            )
+            return False
+
+        if not user:
+            logger.warning(
+                f"When removing the user {request_model.user_id} from the group {request_model.group_id}, the problem occurred that the specified user does not exist"
+            )
+            return False
+
+        if not remover:
+            logger.warning(
+                f"When removing the user {request_model.user_id} from the group {request_model.group_id}, the problem occurred that the specified user who removed the user does not exist"
+            )
+            return False
+
+        if not any(member.user_id == user.user_id for member in group.members):
+            logger.warning(
+                f"The user {request_model.user_id} is not a member of the group {request_model.group_id}, the removal failed"
+            )
+            return False
+
+        if group.creator_id != remover.user_id:
+            logger.warning(
+                f"The user {request_model.group_id} trying to remove the other user {request_model.user_id} has no authorisation to do so, the removal has failed"
+            )
+            return False
+
+        group.members.remove(user)
+        session.add(group)
+        session.commit()
+
+        logger.info(
+            f"The user {request_model.user_id} was successfully removed from the group {request_model.group_id}"
+        )
+        return True
+
+    @Repository.with_session(error_message="", exception_return_value=False)
+    def member_leave(
+        self, request_model: GroupMemberLeaveRequestModel, session: Session
+    ) -> bool:
+        pass
