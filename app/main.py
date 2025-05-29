@@ -75,6 +75,11 @@ if __name__ == "__main__":
     # logger.info(request_model.streaming_availability)
 
     group_repository = group_repo()
+    # group_repository.remove_movie_suggestion(request_model=GroupRemoveMovieSuggestionRequestModel(
+    #    user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
+    #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
+    #    movie_id=233063
+    # ))
     # add_movie_suggestion = group_repository.add_movie_suggestion(request_model=GroupAddMovieSuggestionRequestModel(
     #    user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
     #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",

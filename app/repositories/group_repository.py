@@ -13,6 +13,7 @@ from app.models.group.requests import (
     GroupRemoveMemberRequestModel,
     GroupMemberLeaveRequestModel,
     GroupAddMovieSuggestionRequestModel,
+    GroupRemoveMovieSuggestionRequestModel,
 )
 from app.models.group.responses import GroupResponseModel, MovieSuggestionResponseModel
 from app.models.movie.responses import MovieResponseModel
@@ -428,7 +429,7 @@ class GroupRepository(Repository):
 
         user = self.user_repository.user(user_id=request_model.user_id)
         movie = self.movie_repository.movie(movie_id=request_model.movie_id)
-        group = self._group(group_id=request_model.group_id, session=session)
+        group = self._group(group_id=request_model.group_id)
 
         if not user:
             logger.warning(
@@ -476,6 +477,103 @@ class GroupRepository(Repository):
             group_id=group.group_id,
             user_id=user.user_id,
             movie_response_model=MovieResponseModel.convert(movie),
+        )
+
+    @Repository.with_session(
+        error_message="An error occurred when a user removed a film suggestion",
+        exception_return_value=False,
+    )
+    def remove_movie_suggestion(
+        self, request_model: GroupRemoveMovieSuggestionRequestModel, session: Session
+    ) -> bool:
+        """
+        Remove movie suggestion from a group
+
+        Args:
+             request_model (GroupRemoveMovieSuggestionRequestModel): Request model to remove a movie suggestion from a group
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             bool:
+        """
+        logger.info(
+            f"The user {request_model.user_id} tries to remove the movie {request_model.movie_id} from the group suggestions of the group {request_model.group_id}"
+        )
+
+        user = self.user_repository.user(user_id=request_model.user_id)
+        group = self._group(group_id=request_model.group_id)
+        movie = self.movie_repository.movie(movie_id=request_model.movie_id)
+
+        if not user:
+            logger.warning(
+                f"The specified user {request_model.user_id} could not be found, removing the movie from the group's suggestions failed"
+            )
+            return False
+
+        if not group:
+            logger.warning(
+                f"The specified group {request_model.group_id} could not be found, removing the movie from the group's suggestions failed"
+            )
+            return False
+
+        if not movie:
+            logger.warning(
+                f"The specified movie {request_model.movie_id} could not be found, removing the movie from the group's suggestions has failed"
+            )
+            return False
+
+        if not self._is_user_in_group(user_id=user.user_id, group_id=group.group_id):
+            logger.warning(
+                f"The user {request_model.user_id} is not in the group {request_model.group_id} the removal of the movie suggestion failed"
+            )
+            return False
+
+        if not self._is_movie_already_suggest_in_group(
+            movie_id=request_model.movie_id, group_id=request_model.group_id
+        ):
+            logger.warning(
+                f"The movie {request_model.movie_id} was not suggested in the group {request_model.group_id}, the removal failed"
+            )
+            return False
+
+        if not self._is_movie_suggested_by_user(
+            movie_id=movie.id, group_id=group.group_id, user_id=user.user_id
+        ):
+            logger.warning(
+                f"The user {request_model.user_id} has not suggested the movie {request_model.movie_id} in the group {request_model.group_id}, the removal failed"
+            )
+            return False
+
+        statement = group_movie_suggestions.delete().where(
+            (group_movie_suggestions.c.group_id == group.group_id)
+            & (group_movie_suggestions.c.movie_id == movie.id)
+        )
+        session.execute(statement)
+        session.commit()
+
+        logger.info(
+            f"The user {request_model.user_id} has successfully removed the movie {request_model.movie_id} from the group suggestions of the group {request_model.group_id}"
+        )
+        return True
+
+    @Repository.with_session(
+        error_message="An error occurred when checking whether the user has added the film to the group",
+        exception_return_value=False,
+    )
+    def _is_movie_suggested_by_user(
+        self, movie_id: int, group_id: uuid, user_id: uuid, session: Session
+    ) -> bool:
+        logger.info(
+            f"Check whether the user {user_id} has added the movie {movie_id} to the group {group_id}"
+        )
+        return (
+            session.execute(
+                group_movie_suggestions.select().where(
+                    (group_movie_suggestions.c.group_id == group_id)
+                    & (group_movie_suggestions.c.movie_id == movie_id)
+                    & (group_movie_suggestions.c.user_id == user_id)
+                )
+            ).first()
+            is not None
         )
 
     def _is_movie_already_suggest_in_group(self, movie_id: int, group_id: uuid) -> bool:
