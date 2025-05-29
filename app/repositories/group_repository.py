@@ -322,8 +322,66 @@ class GroupRepository(Repository):
         )
         return True
 
-    @Repository.with_session(error_message="", exception_return_value=False)
+    @Repository.with_session(
+        error_message="An error occurred when trying to leave the group",
+        exception_return_value=False,
+    )
     def member_leave(
         self, request_model: GroupMemberLeaveRequestModel, session: Session
     ) -> bool:
-        pass
+        """
+        User leave from a group
+
+        Args:
+             request_model (GroupMemberLeaveRequestModel): Request model for the user to leave a group
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             bool:
+        """
+
+        logger.info(
+            f"The user {request_model.user_id} tries to leave the group {request_model.group_id}"
+        )
+
+        group = self._group(group_id=request_model.group_id)
+        user = self.user_repository.user(user_id=request_model.user_id)
+
+        if not group:
+            logger.warning(
+                f"The specified group {request_model.group_id} could not be found, leaving the group failed"
+            )
+            return False
+
+        if not user:
+            logger.warning(
+                f"The specified user {request_model.user_id} could not be found, leaving the group failed"
+            )
+            return False
+
+        if (
+            not any(member.user_id == user.user_id for member in group.members)
+            and user.user_id != group.creator_id
+        ):
+            logger.warning(
+                f"The user {request_model.user_id} has no referencing to the group {request_model.group_id}, leaving the group failed"
+            )
+            return False
+
+        if user.user_id == group.creator_id:
+            session.add(group)
+            session.delete(group)
+            session.commit()
+
+            logger.info(
+                f"The creator {request_model.user_id} has successfully left the group {request_model.group_id}, so the group has been deleted"
+            )
+            return True
+
+        group.members.remove(user)
+        session.add(group)
+        session.commit()
+
+        logger.info(
+            f"The user {request_model.user_id} has successfully left the group {request_model.group_id}"
+        )
+        return True
