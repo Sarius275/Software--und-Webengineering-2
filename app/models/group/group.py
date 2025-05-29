@@ -10,6 +10,7 @@ from sqlalchemy import (
     event,
     Table,
     UniqueConstraint,
+    Integer,
 )
 from sqlalchemy.orm import relationship
 
@@ -36,7 +37,7 @@ group_movie_suggestions = Table(
     Base.metadata,
     Column("group_id", String(64), ForeignKey("groups.group_id")),
     Column("user_id", String(64), ForeignKey("users.user_id")),
-    Column("movie_id", String(64), ForeignKey("movies.movie_id")),
+    Column("movie_id", Integer, ForeignKey("movies.id")),
     UniqueConstraint("group_id", "movie_id", name="unique_group_movie"),
 )
 
@@ -56,6 +57,9 @@ class Group(Base):
     creator = relationship("User", back_populates="creator_of_groups")
     members = relationship(
         "User", secondary=group_member, back_populates="member_of_groups"
+    )
+    movie_suggestions = relationship(
+        "Movie", secondary=group_movie_suggestions, back_populates="suggested_in_groups"
     )
 
 

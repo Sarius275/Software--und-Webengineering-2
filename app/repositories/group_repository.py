@@ -2,6 +2,7 @@ import uuid
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models import Group
+from app.models.group.group import group_movie_suggestions
 from app.models.group.requests import (
     GroupCreateRequestModel,
     GroupChangeTitleRequestModel,
@@ -11,9 +12,11 @@ from app.models.group.requests import (
     GroupDeleteRequestModel,
     GroupRemoveMemberRequestModel,
     GroupMemberLeaveRequestModel,
+    GroupAddMovieSuggestionRequestModel,
 )
-from app.models.group.responses import GroupResponseModel
-from app.repositories import Repository, DatabaseConnector
+from app.models.group.responses import GroupResponseModel, MovieSuggestionResponseModel
+from app.models.movie.responses import MovieResponseModel
+from app.repositories import Repository, DatabaseConnector, MovieRepository
 from app.repositories.user_repository import UserRepository
 
 from loguru import logger
@@ -24,16 +27,31 @@ class GroupRepository(Repository):
 
     _instance = None
 
-    def __new__(cls, database: DatabaseConnector, user_repository: UserRepository):
+    def __new__(
+        cls,
+        database: DatabaseConnector,
+        user_repository: UserRepository,
+        movie_repository: MovieRepository,
+    ):
         if cls._instance is None:
             cls._instance = super(GroupRepository, cls).__new__(cls)
-            cls._instance.__init__(database=database, user_repository=user_repository)
+            cls._instance.__init__(
+                database=database,
+                user_repository=user_repository,
+                movie_repository=movie_repository,
+            )
         return cls._instance
 
-    def __init__(self, database: DatabaseConnector, user_repository: UserRepository):
+    def __init__(
+        self,
+        database: DatabaseConnector,
+        user_repository: UserRepository,
+        movie_repository: MovieRepository,
+    ):
         super().__init__(database)
         self.database = database
         self.user_repository = user_repository
+        self.movie_repository = movie_repository
 
     @Repository.with_session(
         error_message="An error has occurred while retrieving the group"
@@ -41,7 +59,11 @@ class GroupRepository(Repository):
     def _group(self, group_id: uuid, session: Session) -> Group | None:
         return (
             session.query(Group)
-            .options(joinedload(Group.creator), selectinload(Group.members))
+            .options(
+                joinedload(Group.creator),
+                selectinload(Group.members),
+                selectinload(Group.movie_suggestions),
+            )
             .filter(Group.group_id == group_id)
             .first()
         )
@@ -240,10 +262,7 @@ class GroupRepository(Repository):
             )
             return False
 
-        if (
-            any(member.user_id == user.user_id for member in group.members)
-            or user.user_id == group.creator_id
-        ):
+        if self._is_user_in_group(user_id=user.user_id, group_id=group.group_id):
             logger.warning(
                 f"The user {request_model.user_id} is already in the group {request_model.group_id}"
             )
@@ -301,7 +320,9 @@ class GroupRepository(Repository):
             )
             return False
 
-        if not any(member.user_id == user.user_id for member in group.members):
+        if not self._is_user_in_group(
+            user_id=user.user_id, group_id=group.group_id, check_with_creator=False
+        ):
             logger.warning(
                 f"The user {request_model.user_id} is not a member of the group {request_model.group_id}, the removal failed"
             )
@@ -385,3 +406,94 @@ class GroupRepository(Repository):
             f"The user {request_model.user_id} has successfully left the group {request_model.group_id}"
         )
         return True
+
+    @Repository.with_session(
+        error_message="An error occurred when proposing a movie for a group"
+    )
+    def add_movie_suggestion(
+        self, request_model: GroupAddMovieSuggestionRequestModel, session: Session
+    ) -> MovieSuggestionResponseModel | None:
+        """
+        Add movie suggestion to group
+
+        Args:
+             request_model (GroupAddMovieSuggestionRequestModel): Request model to add a movie suggestion to a group
+             session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+             MovieSuggestionResponseModel:
+        """
+        logger.info(
+            f"The user {request_model.user_id} tries to add the movie {request_model.movie_id} to the suggestions in the group {request_model.group_id}"
+        )
+
+        user = self.user_repository.user(user_id=request_model.user_id)
+        movie = self.movie_repository.movie(movie_id=request_model.movie_id)
+        group = self._group(group_id=request_model.group_id, session=session)
+
+        if not user:
+            logger.warning(
+                f"The specified user {request_model.user_id} could not be found, adding the movie suggestion failed"
+            )
+            return None
+
+        if not movie:
+            logger.warning(
+                f"The specified film {request_model.movie_id} could not be found, adding the movie suggestion failed"
+            )
+            return None
+
+        if not group:
+            logger.warning(
+                f"The specified group {request_model.group_id} could not be found, adding the movie suggestion failed"
+            )
+            return None
+
+        if not self._is_user_in_group(user_id=user.user_id, group_id=group.group_id):
+            logger.warning(
+                f"The user {request_model.user_id} is not in the group {request_model.group_id}, the suggestion of the movie failed"
+            )
+            return None
+
+        if self._is_movie_already_suggest_in_group(
+            movie_id=movie.id, group_id=group.group_id
+        ):
+            logger.warning(
+                f"The movie {request_model.movie_id} has already been suggested in the group {request_model.group_id}, the suggestion failed"
+            )
+            return None
+
+        statement = group_movie_suggestions.insert().values(
+            group_id=group.group_id, user_id=user.user_id, movie_id=movie.id
+        )
+        session.execute(statement)
+        session.commit()
+
+        logger.info(
+            f"The user {request_model.user_id} has successfully added the movie {request_model.movie_id} to the suggestions of the group {request_model.group_id}"
+        )
+
+        return MovieSuggestionResponseModel(
+            group_id=group.group_id,
+            user_id=user.user_id,
+            movie_response_model=MovieResponseModel.convert(movie),
+        )
+
+    def _is_movie_already_suggest_in_group(self, movie_id: int, group_id: uuid) -> bool:
+        group = self._group(group_id=group_id)
+        movie = self.movie_repository.movie(movie_id=movie_id)
+
+        if not group or not movie:
+            return False
+        return any(suggestion.id == movie.id for suggestion in group.movie_suggestions)
+
+    def _is_user_in_group(
+        self, user_id: uuid, group_id: uuid, check_with_creator: bool = True
+    ) -> bool:
+        user = self.user_repository.user(user_id=user_id)
+        group = self._group(group_id=group_id)
+
+        if not user or not group:
+            return False
+        return any(member.user_id == user.user_id for member in group.members) or (
+            user.user_id == group.creator_id if check_with_creator else False
+        )

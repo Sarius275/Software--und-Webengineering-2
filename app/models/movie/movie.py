@@ -16,6 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 
+from app.models.group.group import group_movie_suggestions
 from app.repositories import Base
 
 movie_genre = Table(
@@ -99,6 +100,13 @@ class Movie(Base):
     )
     last_update = Column(DateTime, nullable=False, default=func.now())
     hash = Column(String(512), nullable=False)
+
+    suggested_in_groups = relationship(
+        "Group",
+        secondary=group_movie_suggestions,
+        back_populates="movie_suggestions",
+        overlaps="movie_suggestions",
+    )
 
 
 @event.listens_for(Movie, "before_insert")

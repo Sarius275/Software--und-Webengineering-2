@@ -48,5 +48,5 @@ def movie_repo() -> MovieRepository | None:
 def group_repo() -> GroupRepository | None:
     global _group_repository
     if _group_repository is None:
-        _group_repository = GroupRepository(db_connector(), user_repo())
+        _group_repository = GroupRepository(db_connector(), user_repo(), movie_repo())
     return _group_repository
