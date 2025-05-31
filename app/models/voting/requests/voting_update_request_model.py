@@ -16,5 +16,5 @@ class VotingUpdateRequestModel:
     def convert(create_request: VotingCreateRequestModel) -> "VotingUpdateRequestModel":
         return VotingUpdateRequestModel(
             voting_id=create_request.voting_id,
-            end_date=create_request.start_date,
+            end_date=create_request.end_date,
         )
