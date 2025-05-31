@@ -1,18 +1,15 @@
 import uuid
-
 from sqlalchemy.orm import Session
+from loguru import logger
 
-from app.models.voting.requests.voting_create_request_model import (
+from app.models.voting.requests import (
     VotingCreateRequestModel,
+    VotingRequestModel,
+    VotingDeleteRequestModel,
 )
 from app.models.voting.responses import VotingResponseModel
 from app.models.voting.voting import Voting
-from app.models.voting.requests.voting_delete_request_model import (
-    VotingDeleteRequestModel,
-)
 from app.repositories import DatabaseConnector, Repository
-
-from loguru import logger
 
 
 class VotingRepository:
@@ -49,9 +46,9 @@ class VotingRepository:
         return session.get(Voting, voting_id)
 
     def voting_with_request_model(
-        self, requestmodel: VotingDeleteRequestModel, session: Session
+        self, requestmodel: VotingRequestModel, session: Session
     ) -> Voting | None:
-        return self.voting(requestmodel.voting_id, session)
+        return self.voting(requestmodel.voting_id)
 
     @Repository.with_session(
         error_message="An error occurred when deleting the voting!",
@@ -60,7 +57,9 @@ class VotingRepository:
     def delete_voting(
         self, requestmodel: VotingDeleteRequestModel, session: Session
     ) -> bool:
-        voting = self.voting(requestmodel.voting_id, session)
+        logger.info(f"Delete voting request for ID:{requestmodel.voting_id}")
+        voting = self.voting(requestmodel.voting_id)
+
         if voting is None:
             logger.error(f"Voting with ID {requestmodel.voting_id} not found.")
             return False
