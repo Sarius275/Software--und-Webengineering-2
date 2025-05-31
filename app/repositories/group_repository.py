@@ -19,8 +19,9 @@ from app.models.group.requests import (
 )
 from app.models.group.responses import GroupResponseModel, MovieSuggestionResponseModel
 from app.models.movie.responses import MovieResponseModel
-from app.repositories import Repository, DatabaseConnector, MovieRepository
+from app.repositories import Repository, DatabaseConnector
 from app.repositories.user_repository import UserRepository
+from app.repositories.movie_repository import MovieRepository
 
 from loguru import logger
 
@@ -97,7 +98,7 @@ class GroupRepository(Repository):
              request_model (GroupCreateRequestModel): Request model containing group data
              session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             list[GroupResponseModel]: The groups of the user as a list
+             list[GroupResponseModel]: The groups of the users as a list
         """
         logger.info(f"Try to get all groups of the user {request_model.user_id}")
         user = self.user_repository.user(user_id=request_model.user_id)
