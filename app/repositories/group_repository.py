@@ -14,6 +14,8 @@ from app.models.group.requests import (
     GroupMemberLeaveRequestModel,
     GroupAddMovieSuggestionRequestModel,
     GroupRemoveMovieSuggestionRequestModel,
+    GroupMovieSuggestionsRequestModel,
+    GroupMovieSuggestionsByUserRequestModel,
 )
 from app.models.group.responses import GroupResponseModel, MovieSuggestionResponseModel
 from app.models.movie.responses import MovieResponseModel
@@ -555,6 +557,111 @@ class GroupRepository(Repository):
         )
         return True
 
+    def movie_suggestions_by_group(
+        self, request_model: GroupMovieSuggestionsRequestModel
+    ) -> list[MovieSuggestionResponseModel] | None:
+        """
+        Get all movie suggestions from a group
+
+        Args:
+             request_model (GroupMovieSuggestionsRequestModel): Request model to get all movie suggestions from a group
+        Returns:
+             list[MovieSuggestionResponseModel]:
+        """
+        logger.info(
+            f"An attempt is made to retrieve all movie suggestions from the group {request_model.group_id}"
+        )
+
+        result = self._movie_suggestions(group_id=request_model.group_id)
+
+        if not result:
+            return None
+
+        logger.info(
+            f"The retrieval of all movie suggestions of the group {request_model.group_id} was successful"
+        )
+        return result
+
+    def movie_suggestions_for_group_by_user(
+        self, request_model: GroupMovieSuggestionsByUserRequestModel
+    ):
+        """
+        Get all movie suggestions from a group
+
+        Args:
+             request_model (GroupMovieSuggestionsRequestModel): Request model to get all movie suggestions from a group
+        Returns:
+             list[MovieSuggestionResponseModel]:
+        """
+        logger.info(
+            f"An attempt is made to retrieve all movie suggestions from the group {request_model.group_id} that originate from the user {request_model.user_id}"
+        )
+
+        result = self._movie_suggestions(
+            group_id=request_model.group_id, user_id=request_model.user_id
+        )
+
+        if not result:
+            return None
+
+        logger.info(
+            f"The query of all movie suggestions of the group {request_model.group_id} originating from the user {request_model.user_id} was successful"
+        )
+        return result
+
+    @Repository.with_session(
+        error_message="An error occurred when retrieving the movie suggestions of a group"
+    )
+    def _movie_suggestions(
+        self, group_id: uuid, session: Session, user_id: uuid = None
+    ) -> list[MovieSuggestionResponseModel] | None:
+        group = self._group(group_id=group_id)
+
+        if not group:
+            logger.warning(
+                f"The specified group {group_id} does not exist, the retrieval of all movie suggestions has failed"
+            )
+            return None
+
+        suggestions = session.execute(
+            group_movie_suggestions.select().where(
+                group_movie_suggestions.c.group_id == group.group_id
+            )
+        ).fetchall()
+
+        user = self.user_repository.user(user_id=user_id)
+        if not user and user_id:
+            logger.warning(
+                f"The specified user {user_id} does not exist, the retrieval of all movie suggestions has failed"
+            )
+            return None
+        elif user:
+            if not self._is_user_in_group(group_id=group_id, user_id=user_id):
+                logger.warning(
+                    f"The specified user {user_id} is not in the group {group_id}, the retrieval of his movie suggestions in this group has failed"
+                )
+                return None
+
+            suggestions = session.execute(
+                group_movie_suggestions.select().where(
+                    (group_movie_suggestions.c.group_id == group.group_id)
+                    & (group_movie_suggestions.c.user_id == user.user_id)
+                )
+            ).fetchall()
+
+        result = []
+        for suggestions in suggestions:
+            movie = self.movie_repository.movie(movie_id=suggestions.movie_id)
+            if movie:
+                result.append(
+                    MovieSuggestionResponseModel(
+                        group_id=group.group_id,
+                        user_id=suggestions.user_id,
+                        movie_response_model=MovieResponseModel.convert(movie),
+                    )
+                )
+        return result
+
     @Repository.with_session(
         error_message="An error occurred when checking whether the user has added the film to the group",
         exception_return_value=False,
@@ -575,6 +682,9 @@ class GroupRepository(Repository):
             ).first()
             is not None
         )
+
+    def _group_exists(self, group_id: uuid) -> bool:
+        return self._group(group_id=group_id) is not None
 
     def _is_movie_already_suggest_in_group(self, movie_id: int, group_id: uuid) -> bool:
         group = self._group(group_id=group_id)

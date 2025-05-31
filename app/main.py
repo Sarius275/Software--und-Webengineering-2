@@ -86,6 +86,16 @@ if __name__ == "__main__":
     #    movie_id=233063
     # ))
 
+    # group_suggestions = group_repository.movie_suggestions_for_group_by_user(request_model=GroupMovieSuggestionsByUserRequestModel(
+    #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
+    #    user_id="f2ee05b6-e769-4590-884f-ae7ba12a2539"
+    # ))
+
+    # if group_suggestions:
+    #    logger.info(f"Das sind die vorgeschlagenen Filme in der Gruppe von dem Nutzer:")
+    #    for suggestion in group_suggestions:
+    #        logger.info(f"- {suggestion.movie_response_model.title}")
+
     # if add_movie_suggestion:
     #    print(f"Der hinzugefügte Film hat den Titel {add_movie_suggestion.movie_response_model.title}")
 

@@ -12,6 +12,12 @@ from app.models.group.requests.group_delete_request_model import GroupDeleteRequ
 from app.models.group.requests.group_member_leave_request_model import (
     GroupMemberLeaveRequestModel,
 )
+from app.models.group.requests.group_movie_suggestions_by_user_request_model import (
+    GroupMovieSuggestionsByUserRequestModel,
+)
+from app.models.group.requests.group_movie_suggestions_request_model import (
+    GroupMovieSuggestionsRequestModel,
+)
 from app.models.group.requests.group_remove_member_request_model import (
     GroupRemoveMemberRequestModel,
 )
@@ -34,4 +40,6 @@ __all__ = [
     "GroupMemberLeaveRequestModel",
     "GroupAddMovieSuggestionRequestModel",
     "GroupRemoveMovieSuggestionRequestModel",
+    "GroupMovieSuggestionsRequestModel",
+    "GroupMovieSuggestionsByUserRequestModel",
 ]
