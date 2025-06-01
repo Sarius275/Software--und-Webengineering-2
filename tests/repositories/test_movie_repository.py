@@ -615,7 +615,7 @@ class TestMovieRepository:
         with patch.object(movie_repository, "is_movie_in_database", return_value=True):
             with patch.object(movie_repository, "movie", return_value=mock_movie):
                 with patch.object(
-                    movie_repository.movie_api, "movie_by_id", return_value=api_movie
+                    movie_repository.movie_api, "movie_details", return_value=api_movie
                 ):
                     with patch(
                         "app.models.movie.movie.build_movie_hash",
@@ -656,7 +656,7 @@ class TestMovieRepository:
                 movie_repository, "movie", return_value=mock_movie
             ) as mock_movie_method:
                 with patch.object(
-                    movie_repository.movie_api, "movie_by_id", return_value=None
+                    movie_repository.movie_api, "movie_details", return_value=None
                 ):
                     with patch(
                         "app.repositories.movie_repository.logger.warning"

@@ -30,10 +30,8 @@ bp = Blueprint("auth_routes", __name__)
 
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-if is_generating_docs:
-    user_repository = None
-else:
-    user_repository = user_repo()
+# Initialize user repository only if not generating docs
+user_repository = None if is_generating_docs else user_repo()
 
 
 def check_auth_redirect() -> Optional[Response]:
