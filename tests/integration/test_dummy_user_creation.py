@@ -28,7 +28,7 @@ def manage_database_state():
     yield
 
 
-@pytest.mark.integration  # <--- Add this marker
+@pytest.mark.integration
 def test_create_and_verify_user_persisted():
     """
     Tests user creation and verifies its persistence in the database.
