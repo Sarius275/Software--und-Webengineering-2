@@ -12,19 +12,20 @@ dependencies = [
     "pre-commit>=4.2.0",
     "pytest>=8.3.5",
     "requests>=2.32.3",
-    "ruff>=0.11.10",
+    "ruff>=0.11.11",
     "sqlalchemy>=2.0.41",
     "uuid>=1.30",
     "pydantic-settings>=2.9.1",
-    "pyjwt>=2.10.1",
-    "flask-jwt-extended>=4.7.1",
     "flasgger>=0.9.7.1",
     "cryptography>=44.0.3",
     "pip>=25.1.1",
     "bcrypt-flask>=1.0.2",
-    "flask-bcrypt>=1.0.1",
     "python-dotenv>=1.1.0",
     "filelock>=3.18.0",
+    "pyyaml>=6.0.2",
+    "pyjwt>=2.10.1",
+    "flask-jwt-extended>=4.7.1",
+    "flask-bcrypt>=1.0.1",
 ]
 
 [tool.ruff]
@@ -62,8 +63,8 @@ exclude = [
 line-length = 88
 indent-width = 4
 
-# Assume Python 3.9
-target-version = "py39"
+# Assume Python 3.13
+target-version = "py313"
 
 [tool.ruff.lint]
 # Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default.

@@ -1,3 +1,5 @@
+import os
+
 from flask import (
     Blueprint,
     render_template,
@@ -12,23 +14,23 @@ from flask_jwt_extended import (
     jwt_required,
 )
 from flasgger import swag_from
+
 from app.repositories import user_repo
 from app.models.user.requests import (
     UserChangePasswordRequestModel,
-)
-from app.models.user.requests.user_change_profile_picture_request_model import (
     UserChangeProfilePictureRequestModel,
 )
-from app.utils.enums.profile_picture import ProfilePicture
 from loguru import logger
-from typing import Union, Dict, Any
+from typing import Union
 import uuid
-
+from app.utils.enums import ProfilePicture
 
 bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
-# Initialize database connector and user repository
-user_repository = user_repo()
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+
+# Initialize user repository only if not generating docs
+user_repository = None if is_generating_docs else user_repo()
 
 
 @bp.route("/account")
@@ -122,13 +124,13 @@ def account() -> Union[str, Response]:
         },
     }
 )
-def update_password() -> Dict[str, Any]:
+def update_password() -> tuple[Response, int]:
     """
     Update user password endpoint.
     Requires current password, new password.
 
     Returns:
-        Dict[str, Any]: JSON response with success/error message
+        tuple[Response, int]: JSON response with success/error message and HTTP status code
     """
     try:
         data = request.get_json()
@@ -215,13 +217,13 @@ def update_password() -> Dict[str, Any]:
         },
     }
 )
-def update_profile_picture() -> Dict[str, Any]:
+def update_profile_picture() -> tuple[Response, int]:
     """
     Update user profile picture endpoint.
     Requires profile picture filename.
 
     Returns:
-        Dict[str, Any]: JSON response with success/error message
+        tuple[Response, int]: JSON response with success/error message and HTTP status code
     """
     try:
         data = request.get_json()

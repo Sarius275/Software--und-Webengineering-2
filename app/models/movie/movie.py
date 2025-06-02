@@ -36,6 +36,16 @@ streaming_services = Table(
 )
 
 
+class PopularMovie(Base):
+    __tablename__ = "popular_movies"
+
+    id = Column(Integer, primary_key=True, index=True)
+    movie_id = Column(Integer, ForeignKey("movies.id"), nullable=False)
+    last_updated = Column(DateTime, default=func.now())
+
+    movie = relationship("Movie")
+
+
 class Genre(Base):
     """ORM Genre Model Class"""
 
@@ -62,7 +72,7 @@ def build_movie_hash(
     genres: list,
 ) -> str:
     """
-    methode to generate hash to the movie data
+    Method to generate hash for the movie data
 
     Args:
         movie_id:

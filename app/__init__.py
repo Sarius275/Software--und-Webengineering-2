@@ -6,13 +6,6 @@ from flask_jwt_extended import JWTManager
 from loguru import logger
 from datetime import timedelta
 from typing import Dict
-from app.routes import (
-    home_routes,
-    auth_routes,
-    group_routes,
-    movie_routes,
-    profile_routes,
-)
 from app.services.security import (
     refresh_expiring_jwts,
     is_authenticated,
@@ -30,6 +23,15 @@ def create_app():
     Returns:
         Flask application instance
     """
+    # Import routes inside the function to avoid loading dependencies during import
+    from app.routes import (
+        home_routes,
+        auth_routes,
+        group_routes,
+        movie_routes,
+        profile_routes,
+    )
+
     app = Flask(__name__, template_folder="templates")
     env = os.getenv("FLASK_ENV")
     app.config.from_object(

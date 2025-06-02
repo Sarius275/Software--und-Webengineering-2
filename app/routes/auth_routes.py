@@ -1,3 +1,5 @@
+import os
+
 from flasgger import swag_from
 from flask import (
     Blueprint,
@@ -26,8 +28,10 @@ from typing import Optional, Union
 
 bp = Blueprint("auth_routes", __name__)
 
-# Initialize database connector and user repository
-user_repository = user_repo()
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+
+# Initialize user repository only if not generating docs
+user_repository = None if is_generating_docs else user_repo()
 
 
 def check_auth_redirect() -> Optional[Response]:

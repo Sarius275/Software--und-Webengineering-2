@@ -13,7 +13,7 @@ from app.models.user.requests import (
     UserLoginRequestModel,
     UserChangeProfilePictureRequestModel,
 )
-from app.models.user.responses.user_response_model import UserResponseModel
+from app.models.user.responses import UserResponseModel
 from app.repositories import DatabaseConnector, Repository
 from app.utils.enums import ProfilePicture
 
