@@ -1,9 +1,9 @@
 import uuid
 
 from flask_bcrypt import check_password_hash
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from app.models import User
+from app.models import User, Group
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserRequestModel,
@@ -81,7 +81,17 @@ class UserRepository(Repository):
         Returns:
             UserResponseModel: The created user as a response model, or None if an error occurs.
         """
-        return session.get(User, user_id)
+        return (
+            session.query(User)
+            .options(
+                selectinload(User.member_of_groups).joinedload(Group.creator),
+                selectinload(User.creator_of_groups).joinedload(Group.creator),
+                selectinload(User.member_of_groups).selectinload(Group.members),
+                selectinload(User.creator_of_groups).selectinload(Group.members),
+            )
+            .filter(User.user_id == user_id)
+            .first()
+        )
 
     def user_with_request_model(
         self, request_model: UserRequestModel

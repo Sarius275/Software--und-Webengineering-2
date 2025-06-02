@@ -16,6 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 
+from app.models.group.group import group_movie_suggestions
 from app.repositories import Base
 
 movie_genre = Table(
@@ -110,9 +111,11 @@ class Movie(Base):
     last_update = Column(DateTime, nullable=False, default=func.now())
     hash = Column(String(512), nullable=False)
 
-    # Relationship to user ratings
-    user_ratings = relationship(
-        "MovieRating", back_populates="movie", cascade="all, delete-orphan"
+    suggested_in_groups = relationship(
+        "Group",
+        secondary=group_movie_suggestions,
+        back_populates="movie_suggestions",
+        overlaps="movie_suggestions",
     )
 
 

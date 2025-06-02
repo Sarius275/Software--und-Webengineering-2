@@ -59,6 +59,12 @@ movie-repository-tests:
     - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
   allow_failure: false
 
+group-repository-tests:
+  extends: .test-base
+  script:
+    - python -m pytest tests/repositories/test_group_repository.py -v --cov=app/repositories/group_repository.py
+  allow_failure: false
+
 services-tests:
   extends: .test-base
   script:
