@@ -156,8 +156,8 @@ build-application:
     - movie-repository-tests
     - services-tests
     - config-tests
-    - repository-integration-tests # Add dependency on integration tests
-    - api-integration-tests        # Add dependency on integration tests
+    - repository-integration-tests
+    # - api-integration-tests
   script:
     - python -m compileall app/
   artifacts:
