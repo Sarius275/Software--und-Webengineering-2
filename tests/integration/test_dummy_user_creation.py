@@ -2,7 +2,7 @@ import pytest
 import uuid
 from sqlalchemy.orm import sessionmaker
 
-from app.models import User
+from app.models import User, Base
 from app.models.user.requests import UserCreateRequestModel
 from app.repositories import db_connector, user_repo
 
@@ -26,6 +26,9 @@ def manage_database_state():
     connector.create_tables()
 
     yield
+
+    # Teardown: Drop all tables to clean up
+    Base.metadata.drop_all(connector.engine)
 
 
 @pytest.mark.integration
@@ -52,7 +55,12 @@ def test_create_and_verify_user_persisted():
 
     assert response_model is not None
     assert response_model.username == username
-    assert isinstance(response_model.user_id, uuid.UUID)
+    try:
+        uuid.UUID(response_model.user_id, version=4)
+    except ValueError:
+        pytest.fail(
+            f"response_model.user_id '{response_model.user_id}' is not a valid UUID string."
+        )
 
     SessionLocal = sessionmaker(
         autocommit=False, autoflush=False, bind=connector.engine
@@ -68,13 +76,14 @@ def test_create_and_verify_user_persisted():
         )
         assert persisted_user.username == username
         assert persisted_user.email == email
+        assert str(persisted_user.user_id) == response_model.user_id
         assert persisted_user.check_password(password), (
             "Stored password hash does not match the provided password."
         )
 
         user_by_email = session.query(User).filter_by(email=email).first()
         assert user_by_email is not None
-        assert user_by_email.user_id == response_model.user_id
+        assert str(user_by_email.user_id) == response_model.user_id
 
     finally:
         session.close()
