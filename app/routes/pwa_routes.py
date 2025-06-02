@@ -1,10 +1,3 @@
-"""
-PWA-specific routes for the MovieMatcher application.
-
-This module defines routes that are necessary for the Progressive Web App functionality,
-including service worker, manifest, and offline page handling.
-"""
-
 from flask import Blueprint, send_from_directory, render_template, jsonify, Response
 from loguru import logger
 from datetime import datetime, UTC
@@ -48,7 +41,6 @@ def offline() -> str:
     Returns:
         Response: Rendered offline.html template.
     """
-    logger.debug("Rendering offline page")
     return render_template("offline.html")
 
 
@@ -61,6 +53,4 @@ def connection_test() -> dict[str, str]:
     Returns:
         Response: JSON with status and timestamp.
     """
-    logger.debug("API connection test")
-
     return jsonify({"status": "online", "timestamp": datetime.now(UTC).isoformat()})
