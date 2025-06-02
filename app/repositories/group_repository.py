@@ -76,27 +76,23 @@ class GroupRepository(Repository):
         self, request_model: GroupRequestModel
     ) -> GroupResponseModel | None:
         """
-        Create a new group
+        Get a specific group
 
         Args:
              request_model (GroupRequestModel): Request model to get the group
         Returns:
-             GroupResponseModel: The request group
+             GroupResponseModel: The requested group as model
         """
         return GroupResponseModel.convert(self._group(group_id=request_model.group_id))
 
-    @Repository.with_session(
-        error_message="An error occurred when retrieving all groups of a user"
-    )
     def groups_by_user(
-        self, request_model: GroupsByUserRequestModel, session: Session
+        self, request_model: GroupsByUserRequestModel
     ) -> list[GroupResponseModel] | None:
         """
-        Create a new group
+        Return a list of groups
 
         Args:
              request_model (GroupCreateRequestModel): Request model containing group data
-             session (Session): Database session injected by the decorator (not relevant)
         Returns:
              list[GroupResponseModel]: The groups of the users as a list
         """

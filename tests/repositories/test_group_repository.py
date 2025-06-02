@@ -165,8 +165,7 @@ class TestGroupRepository:
             assert len(result) == 0
 
     def test_groups_by_user_exception(self, group_repository: GroupRepository):
-        """Test Error handling in the event of an exception"""
-
+        """Test of error handling in the event of an exception"""
         test_user_id = str(uuid.uuid4())
         request_model = GroupsByUserRequestModel(user_id=test_user_id)
 
@@ -175,16 +174,12 @@ class TestGroupRepository:
             "user",
             side_effect=SQLAlchemyError("Database Error"),
         ):
-            with patch(
-                "app.repositories.repository.__default_error_message__"
-            ) as mock_error_log:
-                result = group_repository.groups_by_user(request_model)
+            with pytest.raises(SQLAlchemyError):
+                group_repository.groups_by_user(request_model)
 
-                group_repository.user_repository.user.assert_called_once_with(
-                    user_id=test_user_id
-                )
-                mock_error_log.assert_called_once()
-                assert result is None
+            group_repository.user_repository.user.assert_called_once_with(
+                user_id=test_user_id
+            )
 
     def test_create_group_success(self, group_repository):
         """Test the successful creation of a group"""
