@@ -1,7 +1,6 @@
 from typing import Optional, List
 from loguru import logger
 
-# Import for type hints only
 from app.repositories import movie_repo, movie_rating_repo
 from app.models.movie.responses import MovieRecommendationResponseModel
 from app.models import User
