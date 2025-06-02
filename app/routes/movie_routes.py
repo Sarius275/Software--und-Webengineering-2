@@ -1,4 +1,5 @@
-import os
+from typing import List
+
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
@@ -6,9 +7,10 @@ from flasgger import swag_from
 from app.repositories import movie_repo, movie_rating_repo
 from app.services.movie import (
     tmdb_interface,
-    movie_rating_service,
     movie_recommendation_service,
 )
+from app.models.movie.requests import MovieRatingRequestModel
+from app.models.movie.responses import MovieRatingResponseModel
 from loguru import logger
 
 bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
@@ -16,18 +18,13 @@ bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 # Check if we are in documentation generation mode
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-if is_generating_docs:
-    movie_repository = None
-    _movie_rating_repository = None
-    _movie_rating_service = None
-    _movie_recommendation_service = None
-    _movie_api = None
-else:
-    movie_repository = movie_repo()
-    _movie_rating_repository = movie_rating_repo()
-    _movie_rating_service = movie_rating_service()
-    _movie_recommendation_service = movie_recommendation_service()
-    _movie_api = tmdb_interface()
+# Initialize repositories and services only if not generating docs
+_movie_repository = None if is_generating_docs else movie_repo()
+_movie_rating_repository = None if is_generating_docs else movie_rating_repo()
+_movie_recommendation_service = (
+    None if is_generating_docs else movie_recommendation_service()
+)
+_movie_api = None if is_generating_docs else tmdb_interface()
 
 
 @bp.route("/<int:movie_id>/rate", methods=["POST"])
@@ -78,7 +75,7 @@ def rate_movie(movie_id):
             return jsonify({"error": "Unauthorized"}), 401
 
         # Check if movie exists
-        movie = movie_repository.movie(movie_id)
+        movie = _movie_repository.movie(movie_id)
         if not movie:
             logger.warning(f"Attempt to rate non-existent movie ID: {movie_id}")
             return jsonify({"error": "Movie not found"}), 404
@@ -96,16 +93,16 @@ def rate_movie(movie_id):
                 {"error": "Rating must be a boolean value (true/false)"}
             ), 400
 
-        # Create and save rating
-        rating_response = _movie_rating_service.rate_movie(
+        # Create request model and save rating
+        request_model = MovieRatingRequestModel(
             user_id=current_user_id, movie_id=movie_id, rating=rating_value
         )
-
-        logger.info(
-            f"User {current_user_id} rated movie {movie_id}: {'Like' if rating_value else 'Dislike'}"
+        rating_response: MovieRatingResponseModel = _movie_rating_repository.add_rating(
+            request_model
         )
 
-        return jsonify({"success": True, "rating": rating_response.rating})
+        # Return the response model as JSON
+        return jsonify({"rating": rating_response}), 200
 
     except Exception as e:
         logger.error(f"Error while rating movie {movie_id}: {e}")
@@ -139,7 +136,7 @@ def rate_movie(movie_id):
         },
     }
 )
-def get_movie_rating(movie_id):
+def movie_rating(movie_id):
     """
     Get the current user's rating for a specific movie.
 
@@ -148,7 +145,7 @@ def get_movie_rating(movie_id):
     """
     try:
         # Check if movie exists
-        movie = movie_repository.movie(movie_id)
+        movie = _movie_repository.movie(movie_id)
         if not movie:
             logger.warning(
                 f"Attempt to get rating for non-existent movie ID: {movie_id}"
@@ -158,32 +155,79 @@ def get_movie_rating(movie_id):
         # Get current user from JWT token (if any)
         current_user_id = get_jwt_identity()
 
-        # For optional JWT authentication, we need to check if a user exists
-        if not current_user_id:
-            logger.info("No user authenticated, returning null rating")
-            return jsonify(
-                {
-                    "movie_id": movie_id,
-                    "user_rating": None,
-                }
+        # Using conditional logic for user rating response and logging
+        if current_user_id:
+            # User exists, retrieve rating
+            rating_response: MovieRatingResponseModel = (
+                _movie_rating_repository.user_rating_for_movie(
+                    current_user_id, movie_id
+                )
             )
 
-        # User exists, retrieve rating
-        rating = _movie_rating_service.user_rating_for_movie(current_user_id, movie_id)
-        user_rating = rating.rating if rating else None
+            logger.info(
+                f"Retrieved rating for user {current_user_id} on movie {movie_id}: {rating_response.rating}"
+                if rating_response
+                else f"No rating found for user {current_user_id} on movie {movie_id}"
+            )
+        else:
+            # No authenticated user
+            rating_response = None
+            logger.info("No user authenticated, returning null rating")
 
-        logger.info(
-            f"Retrieved rating for user {current_user_id} on movie {movie_id}: {user_rating}"
-        )
         return jsonify(
             {
                 "movie_id": movie_id,
-                "user_rating": user_rating,
+                "user_rating": rating_response,
             }
         )
 
     except Exception as e:
         logger.error(f"Error while getting rating for movie {movie_id}: {e}")
+        return jsonify(
+            {"error": "An error occurred while processing your request"}
+        ), 500
+
+
+@bp.route("/user-ratings", methods=["GET"])
+@jwt_required()
+@swag_from(
+    {
+        "tags": ["Movies"],
+        "summary": "Get all ratings from the current user",
+        "responses": {
+            200: {
+                "description": "List of user ratings",
+                "schema": {"$ref": "#/components/schemas/UserMovieRatingsResponse"},
+            },
+            401: {"description": "Unauthorized"},
+            500: {"description": "Server error"},
+        },
+    }
+)
+def user_ratings():
+    """
+    Get all movie ratings from the current user.
+
+    Required JWT auth token in cookie.
+    """
+    try:
+        # Get current user from JWT token
+        current_user_id = get_jwt_identity()
+        if not current_user_id:
+            logger.warning("Unauthorized attempt to get user ratings")
+            return jsonify({"error": "Unauthorized"}), 401
+
+        # Retrieve all ratings for the current user
+        ratings_response: List[MovieRatingResponseModel] = (
+            _movie_rating_repository.user_ratings(current_user_id)
+        )
+
+        return jsonify(
+            {"ratings": ratings_response, "total_count": len(ratings_response)}
+        ), 200
+
+    except Exception as e:
+        logger.error(f"Error while getting user ratings: {e}")
         return jsonify(
             {"error": "An error occurred while processing your request"}
         ), 500
