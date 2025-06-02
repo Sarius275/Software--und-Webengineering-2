@@ -1,4 +1,6 @@
 import time
+import uuid
+from datetime import datetime, timedelta
 
 from app import create_app
 from app.models.user.requests import (
@@ -7,7 +9,8 @@ from app.models.user.requests import (
     UserChangeProfilePictureRequestModel,
     UserRequestModel,
 )
-from app.repositories import db_connector, user_repo, movie_repo
+from app.models.voting.requests import VotingCreateRequestModel
+from app.repositories import db_connector, user_repo, movie_repo, voting_repo
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import ProfilePicture
@@ -23,6 +26,27 @@ if __name__ == "__main__":
     connector.create_tables()
 
     tmdb_interface = tmdb_interface()
+    voting_repository = voting_repo()
+    voting_id = uuid.uuid4()
+    voting_repository.create_voting(
+        request_model=VotingCreateRequestModel(
+            voting_id=voting_id,
+            start_date=datetime.today().strftime("%Y-%m-%d"),
+            end_date=(datetime.today() + timedelta(days=7)).strftime("%Y-%m-%d"),
+        )
+    )
+
+    voting = voting_repo().voting(voting_id)
+    if voting:
+        logger.info(
+            f"{voting.voting_id} , "
+            f"with startdate {voting.start_date} "
+            f"and Enddate: {voting.end_date} "
+            f"has been created!"
+        )
+    else:
+        logger.info("getting voting failed")
+
     user_repository = user_repo()
 
     user_repository.create_user(
