@@ -2,6 +2,7 @@ stages:
   - setup
   - lint
   - test
+  - integration-test
   - build
   - package
   - docs
@@ -77,6 +78,74 @@ config-tests:
     - python -m pytest tests/test_config.py -v --cov=app/config
   allow_failure: false
 
+
+.integration-test-base:
+  image: python:3.13-alpine
+  stage: integration-test
+  services:
+    - name: mariadb:latest
+      alias: mariadb-ci
+      command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+  variables:
+    DB_HOST: "mariadb-ci"
+    DB_USER: "user"
+    DB_PASSWORD: "a123sas234d67978asdh"
+    DB_DATABASE: "moviematcher"
+    MARIADB_ROOT_PASSWORD: "a123sas234dhn9845dwda"
+    MARIADB_DATABASE: "moviematcher"
+    MARIADB_USER: "user"
+    MARIADB_PASSWORD: "a123sas234d67978asdh"
+    TMDB_API_KEY: "${TMDB_API_KEY}" # MUST be set in GitLab CI/CD variables
+    # JWT_SECRET_KEY: "${JWT_SECRET_KEY}" # If needed by app during tests, set in GitLab CI/CD variables
+  before_script:
+    - apk add --no-cache mariadb-connector-c-dev build-base mariadb-client
+    - pip install uv
+    - uv pip install --system pytest pytest-cov requests-mock
+    - uv pip install --system -e .
+    # Robust wait for MariaDB
+    - |
+      echo "Waiting for MariaDB to be ready..."
+      max_attempts=30
+      attempt=0
+      while ! mysqladmin ping -h"$DB_HOST" -u"$DB_USER" -p"$DB_PASSWORD" --silent; do
+        attempt=$((attempt+1))
+        if [ $attempt -gt $max_attempts ]; then
+          echo "MariaDB did not become ready in time"
+          exit 1
+        fi
+        echo "Waiting for MariaDB... ($attempt/$max_attempts)"
+        sleep 2
+      done
+      echo "MariaDB is ready!"
+    # Placeholder for schema initialization if needed beyond what tests do
+    # - python -m app.db.init_test_db # Uncomment and create this script if needed
+    # Initialize database and create tables like in main.py
+    - python -c "from app.repositories import db_connector; connector = db_connector(); connector.connect(); connector.create_tables(); print('Database tables creation attempted.')"
+  allow_failure: false
+
+repository-integration-tests:
+  extends: .integration-test-base
+  script:
+    - python -m pytest tests/integration/test_dummy.py -v
+  needs: # Ensure unit tests and setup pass first
+    - setup-environment
+    - user-repository-tests
+    - movie-repository-tests
+    - group-repository-tests
+    - services-tests
+    - config-tests
+
+
+# api-integration-tests:
+#   extends: .integration-test-base
+#   script:
+#     # Example: You'll need to create this integration test file
+#     - python -m pytest tests/integration/test_integration_tmdb_service.py -v
+#   needs: # Ensure unit tests and setup pass first
+#     - setup-environment
+#     - user-repository-tests # Or any other relevant unit tests
+#     - services-tests # Assuming TMDB unit tests are here
+
 # Build stage
 build-application:
   image: python:3.13-alpine
@@ -87,6 +156,8 @@ build-application:
     - movie-repository-tests
     - services-tests
     - config-tests
+    - repository-integration-tests # Add dependency on integration tests
+    - api-integration-tests        # Add dependency on integration tests
   script:
     - python -m compileall app/
   artifacts:
