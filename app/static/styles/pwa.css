@@ -1,12 +1,8 @@
-/* PWA-specific styles for MovieMatcher */
-
-/* Standalone mode styles */
 .standalone {
-    /* Add padding to account for iOS status bar */
+    /* for iOS status bar */
     padding-top: env(safe-area-inset-top, 20px);
 }
 
-/* App notifications */
 .app-notification {
     position: fixed;
     top: 20px;
@@ -28,7 +24,6 @@
     transform: translateY(0);
 }
 
-/* Offline page styles */
 .offline-container {
     display: flex;
     justify-content: center;
@@ -87,7 +82,6 @@
     background-color: var(--color-border);
 }
 
-/* Animations */
 @keyframes slide-up {
     from {
         transform: translateY(100%);
@@ -98,7 +92,6 @@
     }
 }
 
-/* Responsive design for PWA */
 @media (max-width: 768px) {
     body {
         font-size: 14px;
@@ -111,7 +104,6 @@
     }
 }
 
-/* Dark mode support */
 @media (prefers-color-scheme: dark) {
     .offline-content {
         background: #222;
