@@ -29,6 +29,10 @@ class User(Base):
         "Group", secondary=group_member, back_populates="members"
     )
 
+    movie_ratings = relationship(
+        "MovieRating", back_populates="user", cascade="all, delete-orphan"
+    )
+
 
 @event.listens_for(User, "before_insert")
 def hash_password(mapper, connection, target):

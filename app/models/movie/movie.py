@@ -99,9 +99,7 @@ class Movie(Base):
     title = Column(String(512), nullable=False)
     description = Column(Text, nullable=False, default="No description available")
     release_date = Column(Date, nullable=False)
-    poster_path = Column(
-        String(512)
-    )  # Maybe add here some default backup when the value is null
+    poster_path = Column(String(512))
     genres = relationship("Genre", secondary=movie_genre, backref="movies")
     runtime = Column(Integer, nullable=False, default=0)
     vote_average = Column(Float, nullable=False, default=0.0)
@@ -116,6 +114,12 @@ class Movie(Base):
         secondary=group_movie_suggestions,
         back_populates="movie_suggestions",
         overlaps="movie_suggestions",
+    )
+
+    user_ratings = relationship(
+        "MovieRating",
+        back_populates="movie",
+        cascade="all, delete-orphan",
     )
 
 

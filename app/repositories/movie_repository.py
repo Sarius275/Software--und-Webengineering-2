@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Genre, StreamingServices
-from app.models.movie.movie import Movie, build_movie_hash
+from app.models.movie.movie import Movie, build_movie_hash, PopularMovie
 from app.models.movie.requests import (
     MovieCreateRequestModel,
     MovieRequestModel,
@@ -19,7 +19,7 @@ from app.repositories import DatabaseConnector, Repository
 
 from loguru import logger
 
-from app.services.movie import TMDBInterface
+from app.services.movie.tmdb_service import TMDBInterface
 from app.utils.enums import SearchType
 
 

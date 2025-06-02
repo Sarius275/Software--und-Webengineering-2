@@ -2,7 +2,6 @@ from app.repositories.database_connection import DatabaseConnection, default_con
 from app.repositories.database_connector import DatabaseConnector, Base
 from app.repositories.repository import Repository
 
-# Export only the essential base classes and functions
 __all__ = [
     "Base",
     "DatabaseConnection",
@@ -12,19 +11,21 @@ __all__ = [
     "user_repo",
     "movie_repo",
     "group_repo",
+    "movie_rating_repo",
 ]
 
+from app.services.movie import tmdb_interface
 from app.repositories.user_repository import UserRepository
 from app.repositories.movie_repository import MovieRepository
 from app.repositories.group_repository import GroupRepository
-from app.services.movie import tmdb_interface
 from app.repositories.movie_rating_repository import MovieRatingRepository
 
-# Global variables for singleton instances
+
 _db_connector = None
 _user_repository = None
 _movie_repository = None
 _group_repository = None
+_movie_rating_repository = None
 
 
 def db_connector() -> DatabaseConnector | None:
@@ -56,3 +57,11 @@ def group_repo() -> GroupRepository | None:
     if _group_repository is None:
         _group_repository = GroupRepository(db_connector(), user_repo(), movie_repo())
     return _group_repository
+
+
+def movie_rating_repo() -> MovieRatingRepository | None:
+    """Get the movie rating repository singleton instance"""
+    global _movie_rating_repository
+    if _movie_rating_repository is None:
+        _movie_rating_repository = MovieRatingRepository(db_connector())
+    return _movie_rating_repository
