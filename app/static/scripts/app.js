@@ -47,7 +47,7 @@ function showNotification(message) {
             if (document.body.contains(notification)) {
                 document.body.removeChild(notification);
             }
-        }, 300); // wait for fade-out animation
+        }, 300);
     }, 5000);
 }
 
@@ -56,17 +56,15 @@ function setupInstallListeners() {
 
     window.addEventListener('beforeinstallprompt', (e) => {
         console.log('Install prompt triggered');
-        // e.preventDefault(); // Allow browser to show its own install prompt
+        // e.preventDefault();
         deferredPrompt = e;
 
-        // Remove custom banner logic
         // const installBanner = document.getElementById('install-banner');
         // if (installBanner) {
         //     installBanner.style.display = 'block';
         // }
     });
 
-    // Remove custom install button logic
     // const installButton = document.getElementById('install-button');
     // if (installButton) {
     //     installButton.addEventListener('click', async () => {
@@ -80,7 +78,6 @@ function setupInstallListeners() {
     //     });
     // }
 
-    // Remove custom dismiss button logic
     // const dismissButton = document.getElementById('dismiss-button');
     // if (dismissButton) {
     //     dismissButton.addEventListener('click', () => {
@@ -91,7 +88,6 @@ function setupInstallListeners() {
 
     window.addEventListener('appinstalled', () => {
         console.log('PWA was installed');
-        // Remove custom banner logic related to appinstalled event
         // const installBanner = document.getElementById('install-banner');
         // if (installBanner) {
         //     installBanner.style.display = 'none';
