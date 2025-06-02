@@ -32,6 +32,16 @@ class VotingRepository:
     def create_voting(
         self, request_model: VotingCreateRequestModel, session: Session
     ) -> VotingResponseModel | None:
+        """
+        Create a new voting record in the database.
+
+        Args:
+            request_model (VotingCreateRequestModel): The request model containing voting data.
+            session (Session): The database session.
+
+        Returns:
+            VotingResponseModel | None: The response model with voting details or None if creation failed.
+        """
         logger.info(f"Create voting request with ID: {request_model.voting_id}")
         voting = Voting()
 
@@ -43,11 +53,31 @@ class VotingRepository:
 
     @Repository.with_session(error_message="An error occurred when getting the voting!")
     def voting(self, voting_id: uuid.UUID, session: Session) -> Voting | None:
+        """
+        Retrieve a voting record by its ID.
+
+        Args:
+            voting_id (uuid.UUID): The ID of the voting record.
+            session (Session): The database session.
+
+        Returns:
+            Voting | None: The voting record or None if not found.
+        """
         return session.get(Voting, voting_id)
 
     def voting_with_request_model(
         self, requestmodel: VotingRequestModel, session: Session
     ) -> Voting | None:
+        """
+        Retrieve a voting record using a request model.
+
+        Args:
+            requestmodel (VotingRequestModel): The request model containing the voting ID.
+            session (Session): The database session.
+
+        Returns:
+            Voting | None: The voting record or None if not found.
+        """
         return self.voting(requestmodel.voting_id)
 
     @Repository.with_session(
@@ -57,6 +87,16 @@ class VotingRepository:
     def delete_voting(
         self, requestmodel: VotingDeleteRequestModel, session: Session
     ) -> bool:
+        """
+        Delete a voting record from the database.
+
+        Args:
+            requestmodel (VotingDeleteRequestModel): The request model containing the voting ID.
+            session (Session): The database session.
+
+        Returns:
+            bool: True if the voting record was successfully deleted, False otherwise.
+        """
         logger.info(f"Delete voting request for ID:{requestmodel.voting_id}")
         voting = self.voting(requestmodel.voting_id)
 
