@@ -1,6 +1,7 @@
 import pytest
 import uuid
 from sqlalchemy.orm import sessionmaker
+from flask_bcrypt import check_password_hash
 
 from app.models import User, Base
 from app.models.user.requests import UserCreateRequestModel
@@ -77,7 +78,7 @@ def test_create_and_verify_user_persisted():
         assert persisted_user.username == username
         assert persisted_user.email == email
         assert str(persisted_user.user_id) == response_model.user_id
-        assert persisted_user.check_password(password), (
+        assert check_password_hash(persisted_user.password, password), (
             "Stored password hash does not match the provided password."
         )
 
