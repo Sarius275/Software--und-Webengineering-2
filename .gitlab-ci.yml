@@ -13,6 +13,12 @@ stages:
 setup-environment:
   image: python:3.13-alpine
   stage: setup
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+    paths:
+      - .uv_cache/
+  before_script:
+    - export UV_CACHE_DIR=".uv_cache"
   script:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
@@ -40,7 +46,13 @@ ruff-format:
 .test-base:
   image: python:3.13-alpine
   stage: test
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+    paths:
+      - .uv_cache/
+    policy: pull # Only pull for test jobs, setup job populates it
   before_script:
+    - export UV_CACHE_DIR=".uv_cache"
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
@@ -82,22 +94,25 @@ config-tests:
 .integration-test-base:
   image: python:3.13-alpine
   stage: integration-test
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+    paths:
+      - .uv_cache/
+    policy: pull # Only pull for test jobs, setup job populates it
   services:
     - name: mariadb:latest
       alias: mariadb-ci
       command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
   variables:
     DB_HOST: "mariadb-ci"
-    DB_USER: "user"
-    DB_PASSWORD: "a123sas234d67978asdh"
-    DB_DATABASE: "moviematcher"
-    MARIADB_ROOT_PASSWORD: "a123sas234dhn9845dwda"
-    MARIADB_DATABASE: "moviematcher"
-    MARIADB_USER: "user"
-    MARIADB_PASSWORD: "a123sas234d67978asdh"
-    TMDB_API_KEY: "${TMDB_API_KEY}" # MUST be set in GitLab CI/CD variables
-    # JWT_SECRET_KEY: "${JWT_SECRET_KEY}" # If needed by app during tests, set in GitLab CI/CD variables
+    DB_USER: "${DB_USER}"
+    DB_PASSWORD: "${DB_PASSWORD}"
+    DB_DATABASE: "${DB_DATABASE}"
+    MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
+    TMDB_API_KEY: "${TMDB_API_KEY}"
+    JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
   before_script:
+    - export UV_CACHE_DIR=".uv_cache"
     - apk add --no-cache mariadb-connector-c-dev build-base mariadb-client
     - pip install uv
     - uv pip install --system pytest pytest-cov requests-mock
@@ -117,8 +132,6 @@ config-tests:
         sleep 2
       done
       echo "MariaDB is ready!"
-    # Placeholder for schema initialization if needed beyond what tests do
-    # - python -m app.db.init_test_db # Uncomment and create this script if needed
     # Initialize database and create tables like in main.py
     - python -c "from app.repositories import db_connector; connector = db_connector(); connector.connect(); connector.create_tables(); print('Database tables creation attempted.')"
   allow_failure: false
@@ -127,33 +140,25 @@ repository-integration-tests:
   extends: .integration-test-base
   script:
     - python -m pytest tests/integration/test_dummy_user_creation.py -v
-  needs: # Ensure unit tests and setup pass first
-    - setup-environment
+  needs: 
+    - job: setup-environment
+      artifacts: true
     - user-repository-tests
     - movie-repository-tests
     - group-repository-tests
     - services-tests
     - config-tests
 
-
-# api-integration-tests:
-#   extends: .integration-test-base
-#   script:
-#     # Example: You'll need to create this integration test file
-#     - python -m pytest tests/integration/test_integration_tmdb_service.py -v
-#   needs: # Ensure unit tests and setup pass first
-#     - setup-environment
-#     - user-repository-tests # Or any other relevant unit tests
-#     - services-tests # Assuming TMDB unit tests are here
-
 # Build stage
 build-application:
   image: python:3.13-alpine
   stage: build
   needs:
-    - setup-environment
+    - job: setup-environment
+      artifacts: true
     - user-repository-tests
     - movie-repository-tests
+    - group-repository-tests
     - services-tests
     - config-tests
     - repository-integration-tests
