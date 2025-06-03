@@ -6,30 +6,30 @@ from app.repositories import db_connector
 
 
 class BaseDatabaseIntegration:
-    def __init__(self):
-        self.connector = None
-        self.SessionLocal = None
+    connector = None
+    SessionLocal = None
 
-    @pytest.fixture(scope="function", autouse=True)
-    def manage_database_state(self):
-        self.connector = db_connector()
+    @pytest.fixture(scope="class", autouse=True)
+    def setup_database(self, request):
+        cls = request.cls
+        cls.connector = db_connector()
 
-        if not self.connector.engine:
-            self.connector.connect()
+        if not cls.connector.engine:
+            cls.connector.connect()
 
-        self.connector.create_tables()
+        cls.connector.create_tables()
 
-        self.SessionLocal = sessionmaker(
-            autoflush=False, autocommit=False, bind=self.connector.engine
+        cls.SessionLocal = sessionmaker(
+            autoflush=False, autocommit=False, bind=cls.connector.engine
         )
 
         yield
 
-        Base.metadata.drop_all(self.connector.engine)
+        Base.metadata.drop_all(cls.connector.engine)
 
     @pytest.fixture
     def db_session(self):
-        session = self.SessionLocal()
+        session = self.__class__.SessionLocal()
         try:
             yield session
         finally:
