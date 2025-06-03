@@ -3,7 +3,7 @@ from flask_bcrypt import check_password_hash
 
 from app import UserRequestModel
 from app.models import User
-from app.models.user.requests import UserCreateRequestModel
+from app.models.user.requests import UserCreateRequestModel, UserDeleteRequestModel
 from tests.integration.BaseDatabaseIntegration import BaseDatabaseIntegration
 
 
@@ -15,10 +15,10 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
 
     @pytest.fixture(scope="class")
     def created_user_id(self, db_session, user_repository):
-        create_request = UserCreateRequestModel(
+        request_model = UserCreateRequestModel(
             username=self.username, email=self.email, password=self.password
         )
-        response_model = user_repository.create_user(request_model=create_request)
+        response_model = user_repository.create_user(request_model=request_model)
         return response_model.user_id
 
     def test_create_and_verify_user(self, db_session, user_repository, created_user_id):
@@ -32,6 +32,8 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert check_password_hash(persisted_user.password, self.password)
 
     def test_get_user_by_request_model(self, user_repository, created_user_id):
+        assert created_user_id is not None
+
         request_model = UserRequestModel(user_id=created_user_id)
         response_model = user_repository.user_with_request_model(
             request_model=request_model
@@ -40,3 +42,24 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert response_model is not None
         assert response_model.user_id == created_user_id
         assert response_model.username == self.username
+
+    def test_delete_user(self, user_repository, db_session):
+        request_model = UserCreateRequestModel(
+            username="delete_test", email="delete@example.com", password="delete123"
+        )
+        response_model = user_repository.create_user(request_model=request_model)
+        persisted_user = (
+            db_session.query(User).filter_by(user_id=response_model.user_id).first()
+        )
+
+        assert persisted_user is not None
+
+        delete_request_model = UserDeleteRequestModel(
+            user_id=response_model.user_id, email="delete@example.com"
+        )
+        user_repository.delete_user(request_model=delete_request_model)
+
+        persisted_user = (
+            db_session.query(User).filter_by(user_id=response_model.user_id).first()
+        )
+        assert persisted_user is None
