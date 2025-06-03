@@ -139,10 +139,10 @@ config-tests:
     - python -c "from app.repositories import db_connector; connector = db_connector(); connector.connect(); connector.create_tables(); print('Database tables creation attempted.')"
   allow_failure: false
 
-repository-integration-tests:
+user-repository-integration-tests:
   extends: .integration-test-base
   script:
-    - python -m pytest tests/integration/test_dummy_user_creation.py -v
+    - python -m pytest tests/integration/test_user_repo_integration.py -v
   needs: 
     - job: setup-environment
       artifacts: true
