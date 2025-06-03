@@ -51,6 +51,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         persisted_user = (
             db_session.query(User).filter_by(user_id=response_model.user_id).first()
         )
+        print(persisted_user)
 
         assert persisted_user is not None
 
@@ -63,3 +64,6 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
             db_session.query(User).filter_by(user_id=response_model.user_id).first()
         )
         assert persisted_user is None
+
+    def test_change_password(self, user_repository, db_session, created_user_id):
+        pass
