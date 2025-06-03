@@ -11,6 +11,8 @@ class BaseDatabaseIntegration:
 
     @pytest.fixture(scope="class", autouse=True)
     def setup_database(self, request):
+        """Define the database connector"""
+
         cls = request.cls
         cls.connector = db_connector()
 
@@ -28,6 +30,8 @@ class BaseDatabaseIntegration:
 
     @pytest.fixture(scope="class")
     def db_session(self, request):
+        """Define the default database session"""
+
         cls = request.cls
         session = cls.SessionLocal()
         yield session
@@ -35,6 +39,8 @@ class BaseDatabaseIntegration:
 
     @pytest.fixture(scope="class")
     def user_repository(self):
+        """Define the default user repository"""
+
         from app.repositories import user_repo
 
         return user_repo()

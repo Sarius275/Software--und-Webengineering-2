@@ -12,7 +12,7 @@ from app.models.user.requests import (
     UserChangeProfilePictureRequestModel,
 )
 from app.utils.enums import ProfilePicture
-from tests.integration.BaseDatabaseIntegration import BaseDatabaseIntegration
+from tests.integration.base_database_integration import BaseDatabaseIntegration
 
 
 @pytest.mark.integration
@@ -23,6 +23,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
 
     @pytest.fixture(scope="class")
     def created_user_id(self, db_session, user_repository):
+        """Create a test user as a class to get the UUID permanently"""
         request_model = UserCreateRequestModel(
             username=self.username, email=self.email, password=self.password
         )
@@ -31,6 +32,8 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         return response_model.user_id
 
     def test_create_and_verify_user(self, db_session, user_repository, created_user_id):
+        """Test whether the user has been created correctly"""
+
         persisted_user = (
             db_session.query(User).filter_by(user_id=created_user_id).first()
         )
@@ -41,6 +44,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert check_password_hash(persisted_user.password, self.password)
 
     def test_get_user_by_request_model(self, user_repository, created_user_id):
+        """Test whether the user is returned as expected based on the request model"""
         assert created_user_id is not None
 
         request_model = UserRequestModel(user_id=created_user_id)
@@ -53,6 +57,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert response_model.username == self.username
 
     def test_delete_user(self, user_repository, db_session):
+        """Test whether the user can be deleted"""
         request_model = UserCreateRequestModel(
             username="delete_test", email="delete@example.com", password="delete123"
         )
@@ -78,6 +83,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert persisted_user is None
 
     def test_user_login(self, user_repository, created_user_id):
+        """Test whether the user can log in"""
         assert created_user_id is not None
 
         request_model = UserLoginRequestModel(email=self.email, password=self.password)
@@ -87,6 +93,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert response_model.user_id == created_user_id
 
     def test_change_password(self, user_repository, db_session, created_user_id):
+        """Test whether the user can change his password"""
         assert created_user_id is not None
 
         new_password = "new_password"
@@ -107,6 +114,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert check_password_hash(persisted_user.password, new_password)
 
     def test_change_username(self, user_repository, db_session, created_user_id):
+        """Test whether the user can change their username"""
         assert created_user_id is not None
 
         new_username = "new_username"
@@ -125,6 +133,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert persisted_user.username == new_username
 
     def test_change_profile_picture(self, user_repository, db_session, created_user_id):
+        """Test whether the user can change their profile picture"""
         assert created_user_id is not None
 
         new_profile_picture = ProfilePicture.PICTURE_2
