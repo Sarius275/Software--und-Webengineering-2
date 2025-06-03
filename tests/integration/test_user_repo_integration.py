@@ -3,7 +3,11 @@ from flask_bcrypt import check_password_hash
 
 from app import UserRequestModel
 from app.models import User
-from app.models.user.requests import UserCreateRequestModel, UserDeleteRequestModel
+from app.models.user.requests import (
+    UserCreateRequestModel,
+    UserDeleteRequestModel,
+    UserChangePasswordRequestModel,
+)
 from tests.integration.BaseDatabaseIntegration import BaseDatabaseIntegration
 
 
@@ -19,6 +23,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
             username=self.username, email=self.email, password=self.password
         )
         response_model = user_repository.create_user(request_model=request_model)
+        db_session.commit()
         return response_model.user_id
 
     def test_create_and_verify_user(self, db_session, user_repository, created_user_id):
@@ -48,6 +53,8 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
             username="delete_test", email="delete@example.com", password="delete123"
         )
         response_model = user_repository.create_user(request_model=request_model)
+        db_session.commit()
+
         persisted_user = (
             db_session.query(User).filter_by(user_id=response_model.user_id).first()
         )
@@ -59,6 +66,7 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
             user_id=response_model.user_id, email="delete@example.com"
         )
         user_repository.delete_user(request_model=delete_request_model)
+        db_session.commit()
 
         persisted_user = (
             db_session.query(User).filter_by(user_id=response_model.user_id).first()
@@ -66,4 +74,21 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         assert persisted_user is None
 
     def test_change_password(self, user_repository, db_session, created_user_id):
-        pass
+        assert created_user_id is not None
+
+        new_password = "new_password"
+        request_model = UserChangePasswordRequestModel(
+            user_id=created_user_id,
+            new_password=new_password,
+            old_password=self.password,
+        )
+        response_model = user_repository.change_password(request_model=request_model)
+        db_session.commit()
+
+        assert response_model is not False
+
+        persisted_user = (
+            db_session.query(User).filter_by(user_id=created_user_id).first()
+        )
+
+        assert check_password_hash(persisted_user.password, new_password)
