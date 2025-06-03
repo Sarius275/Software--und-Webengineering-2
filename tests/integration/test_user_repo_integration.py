@@ -1,6 +1,7 @@
 import pytest
 from flask_bcrypt import check_password_hash
 
+from app import UserRequestModel
 from app.models import User
 from app.models.user.requests import UserCreateRequestModel
 from tests.integration.BaseDatabaseIntegration import BaseDatabaseIntegration
@@ -8,6 +9,7 @@ from tests.integration.BaseDatabaseIntegration import BaseDatabaseIntegration
 username = "test_integration_user"
 email = "test@exmaple.com"
 password = "RainerWinkler1234"
+user_id = None
 
 
 @pytest.mark.integration
@@ -22,7 +24,21 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
             db_session.query(User).filter_by(user_id=response_model.user_id).first()
         )
 
+        self.user_id = response_model.user_id
+
         assert persisted_user is not None
         assert persisted_user.username == username
         assert persisted_user.email == email
         assert check_password_hash(persisted_user.password, password)
+
+    def test_get_user_by_request_model(self, user_repository):
+        assert user_id is not None
+
+        request_model = UserRequestModel(user_id=self.user_id)
+        response_model = user_repository.user_with_request_model(
+            request_model=request_model
+        )
+
+        assert response_model is not None
+        assert response_model.user_id == self.user_id
+        assert response_model.username == username

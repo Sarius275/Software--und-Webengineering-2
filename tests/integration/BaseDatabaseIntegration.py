@@ -18,7 +18,6 @@ class BaseDatabaseIntegration:
             cls.connector.connect()
 
         cls.connector.create_tables()
-
         cls.SessionLocal = sessionmaker(
             autoflush=False, autocommit=False, bind=cls.connector.engine
         )
