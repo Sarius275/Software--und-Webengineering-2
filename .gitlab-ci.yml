@@ -142,7 +142,7 @@ config-tests:
 user-repository-integration-tests:
   extends: .integration-test-base
   script:
-    - python -m pytest tests/integration/test_dummy_user_creation.py -v
+    - python -m pytest tests/integration/test_user_repo_integration.py -v
   needs: 
     - job: setup-environment
       artifacts: true
@@ -164,7 +164,7 @@ build-application:
     - group-repository-tests
     - services-tests
     - config-tests
-    - repository-integration-tests
+    - user-repository-integration-tests
     # - api-integration-tests
   script:
     - python -m compileall app/
