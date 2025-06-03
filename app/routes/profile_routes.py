@@ -29,13 +29,8 @@ bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-# Check if we are in documentation generation mode
-if not is_generating_docs:
-    # Initialize database connector and user repository
-    user_repository = user_repo()
-else:
-    # Stub objects for documentation generation
-    user_repository = None
+# Initialize user repository only if not generating docs
+user_repository = None if is_generating_docs else user_repo()
 
 
 @bp.route("/account")

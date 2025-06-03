@@ -1,0 +1,19 @@
+{
+    "name": "team18-flask-app",
+    "version": "1.0.0",
+    "description": "Flask application with HTML, CSS, and JS formatting using Prettier.",
+    "scripts": {
+        "format": "prettier --write \"app/**/*.{html,css,js,json,md}\" \"*.{json,md}\" \".prettierrc.json\" \".gitlab-ci.yml\" \".pre-commit-config.yaml\"",
+        "format:check": "prettier --check \"app/**/*.{html,css,js,json,md}\" \"*.{json,md}\" \".prettierrc.json\" \".gitlab-ci.yml\" \".pre-commit-config.yaml\""
+    },
+    "keywords": [
+        "flask",
+        "python",
+        "prettier"
+    ],
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "prettier": "^3.0.0"
+    }
+}

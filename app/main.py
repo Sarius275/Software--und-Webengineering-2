@@ -9,8 +9,8 @@ from app.models.user.requests import (
     UserChangeProfilePictureRequestModel,
     UserRequestModel,
 )
+from app.repositories import db_connector, user_repo, group_repo, voting_repo
 from app.models.voting.requests import VotingCreateRequestModel
-from app.repositories import db_connector, user_repo, movie_repo, voting_repo
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import ProfilePicture
@@ -81,17 +81,11 @@ if __name__ == "__main__":
     # logger.info(random_movie_from_mock_data())
     # request_model = request_model_from_random_json()
 
-    movie_repository = movie_repo()
-    popular_movies = movie_repository.popular_movies()
-
-    # if popular_movies:
-    #    for movie in popular_movies:
-    #        logger.info(f"Currently is {movie.title} a popular movie!")
-
+    # movie_repository = movie_repo()
     # movie_repository.create_movie(request_model=request_model)
 
     # search_results = movie_repository.search_movies(
-    #     request_model=MovieSearchRequestModel(
+    #    request_model=MovieSearchRequestModel(
     #        search_type=SearchType.TITLE, value="Fuck ju"
     #    )
     # )
@@ -103,6 +97,57 @@ if __name__ == "__main__":
     #    logger.warning("No movies found or an error occurred during search")
     # logger.info(request_model.title)
     # logger.info(request_model.streaming_availability)
+
+    group_repository = group_repo()
+    # group_repository.remove_movie_suggestion(request_model=GroupRemoveMovieSuggestionRequestModel(
+    #    user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
+    #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
+    #    movie_id=233063
+    # ))
+    # add_movie_suggestion = group_repository.add_movie_suggestion(request_model=GroupAddMovieSuggestionRequestModel(
+    #    user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
+    #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
+    #    movie_id=233063
+    # ))
+
+    # group_suggestions = group_repository.movie_suggestions_for_group_by_user(request_model=GroupMovieSuggestionsByUserRequestModel(
+    #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
+    #    user_id="f2ee05b6-e769-4590-884f-ae7ba12a2539"
+    # ))
+
+    # if group_suggestions:
+    #    logger.info(f"Das sind die vorgeschlagenen Filme in der Gruppe von dem Nutzer:")
+    #    for suggestion in group_suggestions:
+    #        logger.info(f"- {suggestion.movie_response_model.title}")
+
+    # if add_movie_suggestion:
+    #    print(f"Der hinzugefügte Film hat den Titel {add_movie_suggestion.movie_response_model.title}")
+
+    # group_repository.member_leave(request_model=GroupMemberLeaveRequestModel(group_id="51732a7d-0a74-4c1d-8644-13f6be577a7f", user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539"))
+
+    # group_create_response = group_repository.create(
+    #    request_model=GroupCreateRequestModel(
+    #        user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539", title="Meine coole Gruppe"
+    #    )
+    # )
+
+    # if group_create_response:
+    #    logger.info(
+    #        f"The user {group_create_response.creator.username} has created the group {group_create_response.title}"
+    #    )
+
+    # groups = group_repository.groups_by_user(
+    #    GroupsByUserRequestModel(user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb")
+    # )
+    # if groups:
+    #    for group in groups:
+    #       logger.info(f"Der Nutzer ist in der Gruppe {group.title}")
+
+    # group_repository.add_member(
+    #    request_model=GroupAddMemberRequestModel(group_id="51732a7d-0a74-4c1d-8644-13f6be577a7f",
+    #                                             user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb"))
+
+    # is_changed = group_repository.change_title(request_model=GroupChangeTitleRequestModel(group_id="4ab8cc4f-b88d-440c-aaa1-d07b502a505d", title="Rainer Winkler Filmbande", user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539"))
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")

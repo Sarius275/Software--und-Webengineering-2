@@ -29,13 +29,9 @@ from typing import Optional, Union
 bp = Blueprint("auth_routes", __name__)
 
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
-# Check if we are in documentation generation mode
-if not is_generating_docs:
-    # Stub objects for documentation generation
-    user_repository = None
-else:
-    # Initialize user repository
-    user_repository = user_repo()
+
+# Initialize user repository only if not generating docs
+user_repository = None if is_generating_docs else user_repo()
 
 
 def check_auth_redirect() -> Optional[Response]:

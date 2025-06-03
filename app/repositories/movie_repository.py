@@ -19,7 +19,7 @@ from app.repositories import DatabaseConnector, Repository
 
 from loguru import logger
 
-from app.services.movie import TMDBInterface
+from app.services.movie.tmdb_service import TMDBInterface
 from app.utils.enums import SearchType
 
 
@@ -247,7 +247,7 @@ class MovieRepository(Repository):
         if self.is_movie_in_database(movie_id):
             db_movie = self.movie(movie_id)
             if (datetime.now() - db_movie.last_update) > timedelta(hours=6):
-                movie_from_api = self.movie_api.movie_by_id(movie_id=movie_id)
+                movie_from_api = self.movie_api.movie_details(movie_id=movie_id)
 
                 if movie_from_api is None:
                     logger.warning(

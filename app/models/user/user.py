@@ -4,6 +4,7 @@ from flask_bcrypt import generate_password_hash
 from sqlalchemy import Column, String, DateTime, func, event
 from sqlalchemy.orm import relationship
 
+from app.models.group.group import group_member
 from app.repositories import Base
 from app.utils.enums import ProfilePicture
 
@@ -21,7 +22,13 @@ class User(Base):
     )
     createdAt = Column(DateTime, nullable=False, default=func.now())
 
-    # Relationship to movie ratings
+    creator_of_groups = relationship(
+        "Group", back_populates="creator", cascade="all, delete-orphan"
+    )
+    member_of_groups = relationship(
+        "Group", secondary=group_member, back_populates="members"
+    )
+
     movie_ratings = relationship(
         "MovieRating", back_populates="user", cascade="all, delete-orphan"
     )

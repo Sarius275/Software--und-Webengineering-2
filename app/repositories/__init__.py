@@ -4,31 +4,34 @@ from app.repositories.repository import Repository
 
 __all__ = [
     "Base",
-    "Repository",
     "DatabaseConnection",
     "DatabaseConnector",
+    "Repository",
     "db_connector",
     "user_repo",
     "movie_repo",
+    "group_repo",
     "movie_rating_repo",
     "voting_repo",
 ]
 
+from app.services.movie import tmdb_interface
 from app.repositories.user_repository import UserRepository
 from app.repositories.movie_repository import MovieRepository
+from app.repositories.group_repository import GroupRepository
 from app.repositories.movie_rating_repository import MovieRatingRepository
 from app.repositories.voting_repository import VotingRepository
-from app.services.movie import tmdb_interface
 
 
 _db_connector = None
 _user_repository = None
 _movie_repository = None
+_group_repository = None
 _movie_rating_repository = None
 _voting_repository = None
 
 
-def db_connector() -> DatabaseConnector:
+def db_connector() -> DatabaseConnector | None:
     """Get the database connector singleton instance"""
     global _db_connector
     if _db_connector is None:
@@ -36,17 +39,15 @@ def db_connector() -> DatabaseConnector:
     return _db_connector
 
 
-def user_repo():
+def user_repo() -> UserRepository | None:
     """Get the user repository singleton instance"""
     global _user_repository
     if _user_repository is None:
-        # Lazy import to avoid circular dependency
-
         _user_repository = UserRepository(db_connector())
     return _user_repository
 
 
-def movie_repo():
+def movie_repo() -> MovieRepository | None:
     """Get the movie repository singleton instance"""
     global _movie_repository
     if _movie_repository is None:
@@ -54,12 +55,17 @@ def movie_repo():
     return _movie_repository
 
 
-def movie_rating_repo():
+def group_repo() -> GroupRepository | None:
+    global _group_repository
+    if _group_repository is None:
+        _group_repository = GroupRepository(db_connector(), user_repo(), movie_repo())
+    return _group_repository
+
+
+def movie_rating_repo() -> MovieRatingRepository | None:
     """Get the movie rating repository singleton instance"""
     global _movie_rating_repository
     if _movie_rating_repository is None:
-        # Lazy import to avoid circular dependency
-
         _movie_rating_repository = MovieRatingRepository(db_connector())
     return _movie_rating_repository
 
