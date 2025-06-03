@@ -7,7 +7,11 @@ from app.models.user.requests import (
     UserCreateRequestModel,
     UserDeleteRequestModel,
     UserChangePasswordRequestModel,
+    UserChangeUsernameRequestModel,
+    UserLoginRequestModel,
+    UserChangeProfilePictureRequestModel,
 )
+from app.utils.enums import ProfilePicture
 from tests.integration.BaseDatabaseIntegration import BaseDatabaseIntegration
 
 
@@ -73,6 +77,15 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
         )
         assert persisted_user is None
 
+    def test_user_login(self, user_repository, created_user_id):
+        assert created_user_id is not None
+
+        request_model = UserLoginRequestModel(email=self.email, password=self.password)
+        response_model = user_repository.login(request_model=request_model)
+
+        assert response_model is not False
+        assert response_model.user_id == created_user_id
+
     def test_change_password(self, user_repository, db_session, created_user_id):
         assert created_user_id is not None
 
@@ -91,5 +104,43 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
             db_session.query(User).filter_by(user_id=created_user_id).first()
         )
 
-        print(persisted_user.password)
         assert check_password_hash(persisted_user.password, new_password)
+
+    def test_change_username(self, user_repository, db_session, created_user_id):
+        assert created_user_id is not None
+
+        new_username = "new_username"
+        request_model = UserChangeUsernameRequestModel(
+            user_id=created_user_id, new_username=new_username
+        )
+        response_model = user_repository.change_username(request_model=request_model)
+        db_session.commit()
+
+        assert response_model is not False
+
+        persisted_user = (
+            db_session.query(User).filter_by(user_id=created_user_id).first()
+        )
+
+        assert persisted_user.username == new_username
+
+    def test_change_profile_picture(self, user_repository, db_session, created_user_id):
+        assert created_user_id is not None
+
+        new_profile_picture = ProfilePicture.PICTURE_2
+
+        request_model = UserChangeProfilePictureRequestModel(
+            user_id=created_user_id, profile_picture=new_profile_picture.value
+        )
+        response_model = user_repository.change_profile_picture(
+            request_model=request_model
+        )
+        db_session.commit()
+
+        assert response_model is not False
+
+        persisted_user = (
+            db_session.query(User).filter_by(user_id=created_user_id).first()
+        )
+
+        assert persisted_user.profile_picture == new_profile_picture.value
