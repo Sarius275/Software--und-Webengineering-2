@@ -45,7 +45,7 @@ group_voting = Table(
     "group_voting",
     Base.metadata,
     Column("group_id", String(64), ForeignKey("groups.group_id")),
-    Column("voting_id", String(64), ForeignKey("votings.voting_id")),
+    Column("voting_id", String(64), ForeignKey("voting.voting_id")),
     UniqueConstraint("group_id", "voting_id", name="unique_group_voting"),
 )
 
