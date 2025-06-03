@@ -35,8 +35,8 @@
                 {% if user_is_authenticated %}
                 <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
                     {% if current_user %}
-                    <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
-                         alt="Profile" class="header-profile-img">
+                    <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" alt="Profile"
+                        class="header-profile-img">
                     {% endif %}
                     Account
                 </a>
@@ -52,8 +52,8 @@
             {% if user_is_authenticated %}
             <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
                 {% if current_user %}
-                <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
-                     alt="Profile" class="header-profile-img">
+                <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" alt="Profile"
+                    class="header-profile-img">
                 {% endif %}
                 Account
             </a>

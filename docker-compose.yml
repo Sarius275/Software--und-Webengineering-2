@@ -4,7 +4,7 @@ services:
       build:
         context: .
       ports:
-        - "8080:8080"
+        - "${HOST_PORT:-8080}:8080" # If not set, use 8080, else use the value of HOST_PORT (for deployment when port 8080 is already in use)
       depends_on:
         mariadb:
             condition: service_healthy
