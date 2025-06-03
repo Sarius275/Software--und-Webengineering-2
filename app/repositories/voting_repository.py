@@ -9,7 +9,7 @@ from app.models.voting.requests import (
 )
 from app.models.voting.responses import VotingResponseModel
 from app.models.voting.voting import Voting
-from app.repositories import DatabaseConnector, Repository
+from app.repositories import DatabaseConnector, Repository, GroupRepository
 
 
 class VotingRepository:
@@ -17,14 +17,15 @@ class VotingRepository:
 
     _instance = None
 
-    def __new__(cls, database: DatabaseConnector):
+    def __new__(cls, database: DatabaseConnector, group_repository: GroupRepository):
         if cls._instance is None:
             cls._instance = super(VotingRepository, cls).__new__(cls)
-            cls._instance.__init__(database=database)
+            cls._instance.__init__(database=database, group_repository=group_repository)
         return cls._instance
 
-    def __init__(self, database: DatabaseConnector):
+    def __init__(self, database: DatabaseConnector, group_repository: GroupRepository):
         super().__init__(database)
+        self.group_repository = group_repository
 
     @Repository.with_session(
         error_message="An error occurred when creating a new voting!"
@@ -42,14 +43,16 @@ class VotingRepository:
         Returns:
             VotingResponseModel | None: The response model with voting details or None if creation failed.
         """
-        logger.info(f"Create voting request with ID: {request_model.voting_id}")
+        logger.info(f"Create voting request with Enddate: {request_model.end_date}")
         voting = Voting()
 
         session.add(voting)
         session.commit()
 
-        logger.info(f"Create voting with ID: {request_model.voting_id} successfull")
-        return VotingResponseModel(voting.voting_id, voting.group_id)
+        logger.info(
+            f"Voting with Enddate: {request_model.end_date} successfully created!"
+        )
+        return VotingResponseModel.convert(voting)
 
     @Repository.with_session(error_message="An error occurred when getting the voting!")
     def voting(self, voting_id: uuid.UUID, session: Session) -> Voting | None:
