@@ -91,4 +91,5 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
             db_session.query(User).filter_by(user_id=created_user_id).first()
         )
 
+        print(persisted_user.password)
         assert check_password_hash(persisted_user.password, new_password)
