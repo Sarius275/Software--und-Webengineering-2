@@ -26,15 +26,14 @@ class BaseDatabaseIntegration:
 
         Base.metadata.drop_all(cls.connector.engine)
 
-    @pytest.fixture
-    def db_session(self):
-        session = self.__class__.SessionLocal()
-        try:
-            yield session
-        finally:
-            session.close()
+    @pytest.fixture(scope="class")
+    def db_session(self, request):
+        cls = request.cls
+        session = cls.SessionLocal()
+        yield session
+        session.close()
 
-    @pytest.fixture
+    @pytest.fixture(scope="class")
     def user_repository(self):
         from app.repositories import user_repo
 
