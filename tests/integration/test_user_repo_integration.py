@@ -12,33 +12,31 @@ class TestUserRepoIntegration(BaseDatabaseIntegration):
     username = "test_integration_user"
     email = "test@exmaple.com"
     password = "RainerWinkler1234"
-    user_id = None
 
-    def test_create_and_verify_user(self, db_session, user_repository):
+    @pytest.fixture(scope="class")
+    def created_user_id(self, db_session, user_repository):
         create_request = UserCreateRequestModel(
             username=self.username, email=self.email, password=self.password
         )
         response_model = user_repository.create_user(request_model=create_request)
+        return response_model.user_id
 
+    def test_create_and_verify_user(self, db_session, user_repository, created_user_id):
         persisted_user = (
-            db_session.query(User).filter_by(user_id=response_model.user_id).first()
+            db_session.query(User).filter_by(user_id=created_user_id).first()
         )
-
-        self.user_id = response_model.user_id
 
         assert persisted_user is not None
         assert persisted_user.username == self.username
         assert persisted_user.email == self.email
         assert check_password_hash(persisted_user.password, self.password)
 
-    def test_get_user_by_request_model(self, user_repository):
-        assert self.user_id is not None
-
-        request_model = UserRequestModel(user_id=self.user_id)
+    def test_get_user_by_request_model(self, user_repository, created_user_id):
+        request_model = UserRequestModel(user_id=created_user_id)
         response_model = user_repository.user_with_request_model(
             request_model=request_model
         )
 
         assert response_model is not None
-        assert response_model.user_id == self.user_id
+        assert response_model.user_id == created_user_id
         assert response_model.username == self.username
