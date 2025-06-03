@@ -30,7 +30,6 @@ if __name__ == "__main__":
     voting_id = uuid.uuid4()
     voting_repository.create_voting(
         request_model=VotingCreateRequestModel(
-            voting_id=voting_id,
             start_date=datetime.today().strftime("%Y-%m-%d"),
             end_date=(datetime.today() + timedelta(days=7)).strftime("%Y-%m-%d"),
         )
