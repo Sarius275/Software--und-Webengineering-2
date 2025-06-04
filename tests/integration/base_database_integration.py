@@ -44,3 +44,11 @@ class BaseDatabaseIntegration:
         from app.repositories import user_repo
 
         return user_repo()
+
+    @pytest.fixture(scope="class")
+    def movie_repository(self):
+        """Define the default movie repository"""
+
+        from app.repositories import movie_repo
+
+        return movie_repo()
