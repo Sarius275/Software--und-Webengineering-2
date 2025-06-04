@@ -1,14 +1,13 @@
-import os  # Add os import
+import os
 from flask import Blueprint, render_template
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
-from app.repositories import movie_repo  # Import movie_repo
-from loguru import logger  # Import logger
+from app.repositories import movie_repo
+from loguru import logger
 
 bp = Blueprint("home_routes", __name__)
 
-# Initialize repository conditionally
 _movie_repository = None
 if os.environ.get("GENERATING_DOCS") != "true":
     try:
