@@ -12,7 +12,7 @@ from app.models.voting.voting import Voting
 from app.repositories import DatabaseConnector, Repository, GroupRepository
 
 
-class VotingRepository:
+class VotingRepository(Repository):
     """Class to manage the users in the database"""
 
     _instance = None
