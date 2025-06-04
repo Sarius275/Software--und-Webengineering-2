@@ -78,12 +78,7 @@ class MovieRepository(Repository):
         self._populate_movie_relations(movie, request_model, session)
         session.commit()
 
-        return MovieResponseModel(
-            movie_id=movie.id,
-            title=movie.title,
-            description=movie.description,
-            streaming_availability=movie.streaming_availability,
-        )
+        return MovieResponseModel.convert(movie)
 
     @Repository.with_session(
         error_message="An error occurred when try to get the movie!"
@@ -268,11 +263,22 @@ class MovieRepository(Repository):
                 if movie_from_api_hash != db_movie.hash:
                     # Update movie in the database
                     self.update_movie(request_model=movie_from_api)
+                try:
+                    release = datetime.strptime(
+                        movie_from_api.release_date, "%Y-%m-%d"
+                    ).date()
+                except ValueError:
+                    release = datetime.now().date()
                 return MovieResponseModel(
                     movie_id=movie_from_api.movie_id,
                     title=movie_from_api.title,
                     description=movie_from_api.description,
+                    genres=movie_from_api.genres,
                     streaming_availability=movie_from_api.streaming_availability,
+                    release_date=release,
+                    poster_path=movie_from_api.poster_path,
+                    runtime=movie_from_api.runtime,
+                    vote_average=movie_from_api.vote_average,
                 )
         return None
 
