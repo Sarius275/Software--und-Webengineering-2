@@ -1,8 +1,10 @@
 document.addEventListener("DOMContentLoaded", function () {
     const voteButtons = document.querySelectorAll(".button--vote");
 
-    // Fetch current ratings for all movies on the page when authenticated
-    fetchCurrentRatings();
+    // Fetch current ratings for all movies on the page only when authenticated
+    if (typeof window.USER_IS_AUTHENTICATED === 'boolean' && window.USER_IS_AUTHENTICATED) {
+        fetchCurrentRatings();
+    }
 
     voteButtons.forEach(function (button) {
         button.addEventListener("click", function () {

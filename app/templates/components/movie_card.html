@@ -42,8 +42,8 @@
         </p>
         <div class="movie-card__genres">
             {% if movie.genres is defined and movie.genres and movie.genres|length > 0 %}
-                {% for genre_item in movie.genres %}
-                    <span class="genre-tag">{{ genre_item.name if genre_item.name is defined else genre_item }}</span>
+                {% for genre in movie.genres %}
+                    <span class="genre-tag">{{ genre.name }}</span>
                 {% endfor %}
             {% else %}
                 <span class="genre-tag">Genre N/A</span>

@@ -2,6 +2,9 @@
 context %} {% set active_page = 'home' %} {% block title %}MovieMatcher - Find Movies Together{%
 endblock %} {% block description %}Personalized movie picks, seamless group voting, and stress-free
 streaming decisions.{% endblock %} {% block additional_scripts %}
+<script>
+    window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
+</script>
 <script src="{{ url_for('static', filename='scripts/vote_button.js') }}"></script>
 <script src="{{ url_for('static', filename='scripts/tooltip.js') }}"></script>
 {% endblock %} {% block content %}
