@@ -30,7 +30,6 @@ class TestMovieRatingRepository:
         Returns:
             MovieRatingRepository
         """
-        # Reset singleton for tests isolation
         MovieRatingRepository._instance = None
         return MovieRatingRepository(mock_db)
 
@@ -45,11 +44,9 @@ class TestMovieRatingRepository:
         rating_request: MovieRatingRequestModel,
     ):
         """Test adding a new rating when one doesn't exist"""
-        # Setup mock session
         mock_session = MagicMock()
         mock_session.query.return_value.filter_by.return_value.first.return_value = None
 
-        # Create mock movie rating and response
         mock_movie_rating = MagicMock(spec=MovieRating)
         mock_response = MagicMock(spec=MovieRatingResponseModel)
 
@@ -66,11 +63,7 @@ class TestMovieRatingRepository:
                 ),
             ):
                 MockMovieRating.return_value = mock_movie_rating
-
-                # Call the method
                 result = rating_repository.add_rating(rating_request)
-
-                # Assertions
                 assert result == mock_response
                 MockMovieRating.assert_called_once_with(
                     user_id=rating_request.user_id,
@@ -86,14 +79,11 @@ class TestMovieRatingRepository:
         rating_request: MovieRatingRequestModel,
     ):
         """Test updating an existing rating"""
-        # Setup mock session and existing rating
         mock_session = MagicMock()
         existing_rating = MagicMock(spec=MovieRating)
         mock_session.query.return_value.filter_by.return_value.first.return_value = (
             existing_rating
         )
-
-        # Create mock response
         mock_response = MagicMock(spec=MovieRatingResponseModel)
 
         with patch("app.repositories.repository.Session") as mock_session_class:
@@ -103,10 +93,7 @@ class TestMovieRatingRepository:
                 "app.repositories.movie_rating_repository.MovieRatingResponseModel.convert",
                 return_value=mock_response,
             ):
-                # Call the method
                 result = rating_repository.add_rating(rating_request)
-
-                # Assertions
                 assert result == mock_response
                 assert existing_rating.rating == rating_request.rating
                 mock_session.add.assert_called_once_with(existing_rating)
@@ -138,14 +125,12 @@ class TestMovieRatingRepository:
         rating_request: MovieRatingRequestModel,
     ):
         """Test updating an existing rating"""
-        # Setup mock session and existing rating
         mock_session = MagicMock()
         existing_rating = MagicMock(spec=MovieRating)
         mock_session.query.return_value.filter_by.return_value.first.return_value = (
             existing_rating
         )
 
-        # Create mock response
         mock_response = MagicMock(spec=MovieRatingResponseModel)
 
         with patch("app.repositories.repository.Session") as mock_session_class:
@@ -155,10 +140,7 @@ class TestMovieRatingRepository:
                 "app.repositories.movie_rating_repository.MovieRatingResponseModel.convert",
                 return_value=mock_response,
             ):
-                # Call the method
                 result = rating_repository.update_rating(rating_request)
-
-                # Assertions
                 assert result == mock_response
                 assert existing_rating.rating == rating_request.rating
                 mock_session.add.assert_called_once_with(existing_rating)
@@ -175,11 +157,7 @@ class TestMovieRatingRepository:
 
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
-
-            # Call the method
             result = rating_repository.update_rating(rating_request)
-
-            # Assertions
             assert result is None
             mock_session.add.assert_not_called()
             mock_session.commit.assert_not_called()
@@ -212,16 +190,12 @@ class TestMovieRatingRepository:
         """Test retrieving all ratings for a user"""
         user_id = "user1"
         mock_session = MagicMock()
-
-        # Create mock ratings
         mock_rating1 = MagicMock(spec=MovieRating)
         mock_rating2 = MagicMock(spec=MovieRating)
         mock_session.query.return_value.filter_by.return_value.all.return_value = [
             mock_rating1,
             mock_rating2,
         ]
-
-        # Create mock responses
         mock_response1 = MagicMock(spec=MovieRatingResponseModel)
         mock_response2 = MagicMock(spec=MovieRatingResponseModel)
 
@@ -232,10 +206,7 @@ class TestMovieRatingRepository:
                 "app.repositories.movie_rating_repository.MovieRatingResponseModel.convert",
                 side_effect=[mock_response1, mock_response2],
             ):
-                # Call the method
                 results = rating_repository.user_ratings(user_id)
-
-                # Assertions
                 assert len(results) == 2
                 assert results[0] == mock_response1
                 assert results[1] == mock_response2
@@ -252,11 +223,7 @@ class TestMovieRatingRepository:
 
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
-
-            # Call the method
             results = rating_repository.user_ratings(user_id)
-
-            # Assertions
             assert isinstance(results, list)
             assert len(results) == 0
             mock_session.query.assert_called_once()
@@ -282,16 +249,12 @@ class TestMovieRatingRepository:
         """Test retrieving all ratings for a movie"""
         movie_id = 42
         mock_session = MagicMock()
-
-        # Create mock ratings
         mock_rating1 = MagicMock(spec=MovieRating)
         mock_rating2 = MagicMock(spec=MovieRating)
         mock_session.query.return_value.filter_by.return_value.all.return_value = [
             mock_rating1,
             mock_rating2,
         ]
-
-        # Create mock responses
         mock_response1 = MagicMock(spec=MovieRatingResponseModel)
         mock_response2 = MagicMock(spec=MovieRatingResponseModel)
 
@@ -302,10 +265,7 @@ class TestMovieRatingRepository:
                 "app.repositories.movie_rating_repository.MovieRatingResponseModel.convert",
                 side_effect=[mock_response1, mock_response2],
             ):
-                # Call the method
                 results = rating_repository.movie_ratings(movie_id)
-
-                # Assertions
                 assert len(results) == 2
                 assert results[0] == mock_response1
                 assert results[1] == mock_response2
@@ -322,11 +282,7 @@ class TestMovieRatingRepository:
 
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
-
-            # Call the method
             results = rating_repository.movie_ratings(movie_id)
-
-            # Assertions
             assert isinstance(results, list)
             assert len(results) == 0
             mock_session.query.assert_called_once()
@@ -355,14 +311,10 @@ class TestMovieRatingRepository:
         user_id = "user1"
         movie_id = 42
         mock_session = MagicMock()
-
-        # Create mock rating
         mock_rating = MagicMock(spec=MovieRating)
         mock_session.query.return_value.filter_by.return_value.first.return_value = (
             mock_rating
         )
-
-        # Create mock response
         mock_response = MagicMock(spec=MovieRatingResponseModel)
 
         with patch("app.repositories.repository.Session") as mock_session_class:
@@ -372,10 +324,7 @@ class TestMovieRatingRepository:
                 "app.repositories.movie_rating_repository.MovieRatingResponseModel.convert",
                 return_value=mock_response,
             ):
-                # Call the method
                 result = rating_repository.user_rating_for_movie(user_id, movie_id)
-
-                # Assertions
                 assert result == mock_response
                 mock_session.query.assert_called_once()
                 mock_session.query.return_value.filter_by.assert_called_once_with(
@@ -393,11 +342,7 @@ class TestMovieRatingRepository:
 
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
-
-            # Call the method
             result = rating_repository.user_rating_for_movie(user_id, movie_id)
-
-            # Assertions
             assert result is None
             mock_session.query.assert_called_once()
             mock_session.query.return_value.filter_by.assert_called_once_with(
