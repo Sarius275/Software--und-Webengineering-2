@@ -27,19 +27,19 @@ voting_movie_nomination = Table(
     "voting_movie_nomination",
     Base.metadata,
     Column("voting_id", String(64), ForeignKey("voting.voting_id")),
-    Column("movie_id", Integer, ForeignKey("movies.movie_id")),
+    Column("movie_id", Integer, ForeignKey("movies.id")),
     Column("user_id", String(64), ForeignKey("users.user_id")),
     UniqueConstraint(
         "voting_id", "movie_id", "user_id", name="unique_voting_movie_nomination"
     ),
 )
 
-user_voting = Table(
-    "user_voting",
+users_voting = Table(
+    "users_voting",
     Base.metadata,
     Column("voting_id", String(64), ForeignKey("voting.voting_id")),
     Column("user_id", String(64), ForeignKey("users.user_id")),
-    Column("movie_id", Integer, ForeignKey("movies.movie_id")),
+    Column("movie_id", Integer, ForeignKey("movies.id")),
     Column("vote", Integer, nullable=True),
     UniqueConstraint("voting_id", "user_id", "movie_id", name="unique_user_voting"),
 )
