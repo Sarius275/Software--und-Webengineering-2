@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timedelta
 
 from app import create_app
+from app.models.group.requests import GroupCreateRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -26,26 +27,6 @@ if __name__ == "__main__":
     connector.create_tables()
 
     tmdb_interface = tmdb_interface()
-    voting_repository = voting_repo()
-    voting_id = uuid.uuid4()
-    voting_repository.create_voting(
-        request_model=VotingCreateRequestModel(
-            group_id=uuid.UUID("776549fc-df24-48f2-bb63-7b0635a73b26"),
-            start_date=datetime.today().strftime("%Y-%m-%d"),
-            end_date=(datetime.today() + timedelta(days=7)).strftime("%Y-%m-%d"),
-        )
-    )
-
-    voting = voting_repo().voting(voting_id)
-    if voting:
-        logger.info(
-            f"{voting.voting_id} , "
-            f"with startdate {voting.start_date} "
-            f"and Enddate: {voting.end_date} "
-            f"has been created!"
-        )
-    else:
-        logger.info("getting voting failed")
 
     user_repository = user_repo()
 
@@ -125,16 +106,16 @@ if __name__ == "__main__":
 
     # group_repository.member_leave(request_model=GroupMemberLeaveRequestModel(group_id="51732a7d-0a74-4c1d-8644-13f6be577a7f", user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539"))
 
-    # group_create_response = group_repository.create(
-    #    request_model=GroupCreateRequestModel(
-    #        user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539", title="Meine coole Gruppe"
-    #    )
-    # )
+    group_create_response = group_repository.create(
+        request_model=GroupCreateRequestModel(
+            user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539", title="Meine coole Gruppe"
+        )
+    )
 
-    # if group_create_response:
-    #    logger.info(
-    #        f"The user {group_create_response.creator.username} has created the group {group_create_response.title}"
-    #    )
+    if group_create_response:
+        logger.info(
+            f"The user {group_create_response.creator.username} has created the group {group_create_response.title}"
+        )
 
     # groups = group_repository.groups_by_user(
     #    GroupsByUserRequestModel(user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb")
@@ -148,6 +129,27 @@ if __name__ == "__main__":
     #                                             user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb"))
 
     # is_changed = group_repository.change_title(request_model=GroupChangeTitleRequestModel(group_id="4ab8cc4f-b88d-440c-aaa1-d07b502a505d", title="Rainer Winkler Filmbande", user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539"))
+
+    voting_repository = voting_repo()
+    voting_id = uuid.uuid4()
+    voting_repository.create_voting(
+        request_model=VotingCreateRequestModel(
+            group_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
+            start_date=datetime.today(),
+            end_date=(datetime.today() + timedelta(days=7)),
+        )
+    )
+
+    voting = voting_repo().voting(voting_id)
+    if voting:
+        logger.info(
+            f"{voting.voting_id} , "
+            f"with startdate {voting.start_date} "
+            f"and Enddate: {voting.end_date} "
+            f"has been created!"
+        )
+    else:
+        logger.info("getting voting failed")
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
