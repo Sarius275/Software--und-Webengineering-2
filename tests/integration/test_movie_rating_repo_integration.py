@@ -81,6 +81,7 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         )
 
         response = movie_rating_repository.update_rating(request_model)
+        db_session.commit()
         assert response is not None
         assert response.user_id == self.test_user_id
         assert response.movie_id == self.test_movie_id
