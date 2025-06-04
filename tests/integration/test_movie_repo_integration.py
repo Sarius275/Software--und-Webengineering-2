@@ -51,3 +51,14 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         assert response_model is not None
         assert len(response_model) > 0
         assert response_model[0].movie_id == created_movie.movie_id
+
+    def test_search_by_genre(self, movie_repository, created_movie):
+        """Test the search function by title"""
+        request_model = MovieSearchRequestModel(
+            search_type=SearchType.GENRE, value=created_movie.title
+        )
+        response_model = movie_repository.search_movies(request_model=request_model)
+
+        assert response_model is not None
+        assert len(response_model) > 0
+        assert response_model[0].movie_id == created_movie.movie_id

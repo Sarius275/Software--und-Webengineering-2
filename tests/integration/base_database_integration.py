@@ -57,7 +57,7 @@ class BaseDatabaseIntegration:
         mock_api.popular_movies.return_value = []
         return mock_api
 
-    @pytest.fixture(scope="class")
+    @pytest.fixture(scope="function")
     def movie_repository(self, mock_movie_api):
         """Define the default movie repository"""
 
