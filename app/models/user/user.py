@@ -35,5 +35,11 @@ class User(Base):
 
 
 @event.listens_for(User, "before_insert")
-def hash_password(mapper, connection, target):
+def hash_password_on_insert(mapper, connection, target):
     target.password = generate_password_hash(target.password).decode("UTF-8")
+
+
+@event.listens_for(User, "before_update")
+def hash_password_on_update(mapper, connection, target):
+    if target.password and not target.password.startswith("$2b$"):
+        target.password = generate_password_hash(target.password).decode("UTF-8")

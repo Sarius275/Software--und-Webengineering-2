@@ -2,6 +2,7 @@ stages:
   - setup
   - lint
   - test
+  - integration-test
   - build
   - package
   - docs
@@ -12,6 +13,12 @@ stages:
 setup-environment:
   image: python:3.13-alpine
   stage: setup
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+    paths:
+      - .uv_cache/
+  before_script:
+    - export UV_CACHE_DIR=".uv_cache"
   script:
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
@@ -39,7 +46,13 @@ ruff-format:
 .test-base:
   image: python:3.13-alpine
   stage: test
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+    paths:
+      - .uv_cache/
+    policy: pull # Only pull for test jobs, setup job populates it
   before_script:
+    - export UV_CACHE_DIR=".uv_cache"
     - apk add --no-cache mariadb-connector-c-dev build-base
     - pip install uv
     - uv pip install --system pytest pytest-cov
@@ -77,16 +90,82 @@ config-tests:
     - python -m pytest tests/test_config.py -v --cov=app/config
   allow_failure: false
 
+
+.integration-test-base:
+  image: python:3.13-alpine
+  stage: integration-test
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+    paths:
+      - .uv_cache/
+    policy: pull # Only pull for test jobs, setup job populates it
+  services:
+    - name: mariadb:latest
+      alias: mariadb-ci
+      command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+  variables:
+    DB_HOST: "mariadb-ci"
+    DB_USER: "${DB_USER}"
+    DB_PASSWORD: "${DB_PASSWORD}"
+    DB_DATABASE: "${DB_DATABASE}"
+    MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
+    MARIADB_DATABASE: "${DB_DATABASE}"
+    MARIADB_USER: "${DB_USER}"
+    MARIADB_PASSWORD: "${DB_PASSWORD}"
+    TMDB_API_KEY: "${TMDB_API_KEY}"
+    JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
+  before_script:
+    - export UV_CACHE_DIR=".uv_cache"
+    - apk add --no-cache mariadb-connector-c-dev build-base mariadb-client
+    - pip install uv
+    - uv pip install --system pytest pytest-cov requests-mock
+    - uv pip install --system -e .
+    # Robust wait for MariaDB
+    - |
+      echo "Waiting for MariaDB to be ready..."
+      max_attempts=30
+      attempt=0
+      while ! mysqladmin ping -h"$DB_HOST" -u"$DB_USER" -p"$DB_PASSWORD" --silent; do
+        attempt=$((attempt+1))
+        if [ $attempt -gt $max_attempts ]; then
+          echo "MariaDB did not become ready in time"
+          exit 1
+        fi
+        echo "Waiting for MariaDB... ($attempt/$max_attempts)"
+        sleep 2
+      done
+      echo "MariaDB is ready!"
+    # Initialize database and create tables like in main.py
+    - python -c "from app.repositories import db_connector; connector = db_connector(); connector.connect(); connector.create_tables(); print('Database tables creation attempted.')"
+  allow_failure: false
+
+user-repository-integration-tests:
+  extends: .integration-test-base
+  script:
+    - python -m pytest tests/integration/test_user_repo_integration.py -v
+  needs: 
+    - job: setup-environment
+      artifacts: true
+    - user-repository-tests
+    - movie-repository-tests
+    - group-repository-tests
+    - services-tests
+    - config-tests
+
 # Build stage
 build-application:
   image: python:3.13-alpine
   stage: build
   needs:
-    - setup-environment
+    - job: setup-environment
+      artifacts: true
     - user-repository-tests
     - movie-repository-tests
+    - group-repository-tests
     - services-tests
     - config-tests
+    - user-repository-integration-tests
+    # - api-integration-tests
   script:
     - python -m compileall app/
   artifacts:
