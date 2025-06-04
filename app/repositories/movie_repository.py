@@ -467,7 +467,6 @@ class MovieRepository(Repository):
         session.flush()
 
 
-# Not ready for productive use, only for testing (remove later)!
 def request_model_from_random_json() -> MovieCreateRequestModel | None:
     movie_data = random_movie_from_mock_data()
     if not movie_data:
