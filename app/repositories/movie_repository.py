@@ -224,6 +224,10 @@ class MovieRepository(Repository):
             )
             return False
 
+        movie.genres.clear()
+        movie.streaming_availability.clear()
+        session.flush()
+
         session.delete(movie)
         session.commit()
         return True
