@@ -113,6 +113,7 @@ config-tests:
     MARIADB_USER: "${DB_USER}"
     MARIADB_PASSWORD: "${DB_PASSWORD}"
     TMDB_API_KEY: "${TMDB_API_KEY}"
+    TMDB_LANGUAGE: "${TMDB_LANGUAGE}"
     JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
   before_script:
     - export UV_CACHE_DIR=".uv_cache"
