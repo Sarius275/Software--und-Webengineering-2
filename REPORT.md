@@ -160,3 +160,12 @@ In diesem Spring habe ich mehrere kleinere Sachen gefixt/ verbessert, hab die Da
 
 In diesem Sprint habe ich mich um die MovieRepository gekümmert, weil dort mit der API ein Fehler aufgetreten war, den ich dann an Simon weitergeleitet habe.
 Ansonsten habe ich mich um eher kleine Punkte gekümmert und habe angefangen die Popular Movie Tabelle zu erstellen und den Repository-Teil dazu zuerstellen.
+
+# Report for 22.05.2025
+
+### Reflection Team Member: Marvin
+
+In disem Sprint habe ich die GroupRepository inklusive der Zwischentabellen wie die Tabelle um zu speichern welcher Nutzer in welcher Gruppe ist.
+Außerdem habe ich die Unit Tests dazu programmiert. Danach habe ich den user integration test programmiert und einen denkfehler im Group
+und Movie Hash gefixt. Dann habe ich angefangen mit dem integration Test für den Movie und dabei habe ich einen Fehler gefunden den ich gerade noch
+behebe.
