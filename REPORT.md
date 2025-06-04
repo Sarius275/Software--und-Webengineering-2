@@ -171,6 +171,13 @@ am Projekt zu arbeiten.
 
 
 # Report for 04.06.2025
+### Reflection Team Member: Fabian
+
+In diesem Sprint habe ich das VotingRepository implementiert. Marvin hat mir sehr dabei geholfen. Auch
+wenn noch lange nicht alle Funktionen im Repository sind und wahrscheinlich auch noch ein paar RequestModels fehlen,
+bin ich froh, dass ich das Konnzept dahinter verstanden habe. Das war erstmal ein großer Brocken, die Vorarbeit, 
+die Marvin geleistet hat zu verstehen und mich da einzuarbeiten. Jetzt grade bin ich noch dabei einige Unit Tests
+für das Repository zu schreiben. Alles zusammen hat deutlich länger gedauert als angenommen.
 
 ### Reflection Team Member: Marvin
 
