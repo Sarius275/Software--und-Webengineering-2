@@ -161,7 +161,7 @@ In diesem Spring habe ich mehrere kleinere Sachen gefixt/ verbessert, hab die Da
 In diesem Sprint habe ich mich um die MovieRepository gekümmert, weil dort mit der API ein Fehler aufgetreten war, den ich dann an Simon weitergeleitet habe.
 Ansonsten habe ich mich um eher kleine Punkte gekümmert und habe angefangen die Popular Movie Tabelle zu erstellen und den Repository-Teil dazu zuerstellen.
 
-# Report for 22.05.2025
+# Report for 04.06.2025
 
 ### Reflection Team Member: Marvin
 
