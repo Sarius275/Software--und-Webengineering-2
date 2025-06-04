@@ -1,5 +1,4 @@
 import time
-import uuid
 from datetime import datetime, timedelta
 
 from app import create_app
@@ -108,7 +107,7 @@ if __name__ == "__main__":
 
     group_create_response = group_repository.create(
         request_model=GroupCreateRequestModel(
-            user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539", title="Meine coole Gruppe"
+            user_id=login.user_id, title="Meine coole Gruppe"
         )
     )
 
@@ -116,6 +115,7 @@ if __name__ == "__main__":
         logger.info(
             f"The user {group_create_response.creator.username} has created the group {group_create_response.title}"
         )
+        logger.info(f"group_id: {group_create_response.group_id}")
 
     # groups = group_repository.groups_by_user(
     #    GroupsByUserRequestModel(user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb")
@@ -131,22 +131,21 @@ if __name__ == "__main__":
     # is_changed = group_repository.change_title(request_model=GroupChangeTitleRequestModel(group_id="4ab8cc4f-b88d-440c-aaa1-d07b502a505d", title="Rainer Winkler Filmbande", user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539"))
 
     voting_repository = voting_repo()
-    voting_id = uuid.uuid4()
-    voting_repository.create_voting(
+
+    voting_create_response = voting_repository.create_voting(
         request_model=VotingCreateRequestModel(
-            group_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
+            group_id=group_create_response.group_id,
             start_date=datetime.today(),
             end_date=(datetime.today() + timedelta(days=7)),
         )
     )
 
-    voting = voting_repo().voting(voting_id)
-    if voting:
+    if voting_create_response:
         logger.info(
-            f"{voting.voting_id} , "
-            f"with startdate {voting.start_date} "
-            f"and Enddate: {voting.end_date} "
-            f"has been created!"
+            f"Group ({group_create_response.group_id}) has created a  "
+            f"voting({voting_create_response.voting_id}) "
+            f"with startdate {voting_create_response.start_date} "
+            f"and enddate: {voting_create_response.end_date} !"
         )
     else:
         logger.info("getting voting failed")
