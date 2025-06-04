@@ -8,16 +8,18 @@ class MovieResponseModel:
         movie_id: int,
         title: str,
         description: str,
+        genres: list,
         streaming_availability: list,
         release_date: Date,
         poster_path: str,
         runtime: int,
         vote_average: float,
     ):
-        self.streaming_availability = streaming_availability
-        self.description = description
-        self.title = title
         self.movie_id = movie_id
+        self.title = title
+        self.description = description
+        self.genres = genres
+        self.streaming_availability = streaming_availability
         self.release_date = release_date
         self.poster_path = poster_path
         self.runtime = runtime
@@ -26,15 +28,20 @@ class MovieResponseModel:
     @staticmethod
     def convert(movie: Movie) -> "MovieResponseModel":
         return MovieResponseModel(
-            movie.id,
-            movie.title,
-            movie.description,
-            movie.streaming_availability,
-            movie.release_date,
-            movie.poster_path,
-            movie.runtime,
-            movie.vote_average,
+            movie_id=movie.id,
+            title=movie.title,
+            description=movie.description,
+            genres=movie.genres,
+            streaming_availability=movie.streaming_availability,
+            release_date=movie.release_date,
+            poster_path=movie.poster_path,
+            runtime=movie.runtime,
+            vote_average=movie.vote_average,
         )
 
     def __str__(self):
-        return f"MovieResponseModel(movie_id={self.movie_id}, title={self.title}, description={self.description}, streaming_availability={self.streaming_availability}, release_date={self.release_date}, poster_path={self.poster_path}, runtime={self.runtime}, vote_average={self.vote_average})"
+        genres = [genre.name for genre in self.genres]
+        streaming_availability = [
+            service.name for service in self.streaming_availability
+        ]
+        return f"MovieResponseModel(movie_id={self.movie_id}, title={self.title}, genres={genres}, streaming_availability={streaming_availability}, release_date={self.release_date}, poster_path={self.poster_path}, runtime={self.runtime}, vote_average={self.vote_average})"
