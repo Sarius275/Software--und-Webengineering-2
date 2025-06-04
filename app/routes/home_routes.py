@@ -8,12 +8,9 @@ from loguru import logger
 
 bp = Blueprint("home_routes", __name__)
 
-_movie_repository = None
-if os.environ.get("GENERATING_DOCS") != "true":
-    try:
-        _movie_repository = movie_repo()
-    except Exception as e:
-        logger.error(f"Error initializing MovieRepository in home_routes: {e}")
+
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+_movie_repository = None if is_generating_docs else movie_repo()
 
 
 @bp.route("/")
