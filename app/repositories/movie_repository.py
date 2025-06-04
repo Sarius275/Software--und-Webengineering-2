@@ -265,7 +265,6 @@ class MovieRepository(Repository):
                 )
 
                 if movie_from_api_hash != db_movie.hash:
-                    # Update movie in the database
                     self.update_movie(request_model=movie_from_api)
                 try:
                     release = datetime.strptime(
