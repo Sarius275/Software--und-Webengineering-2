@@ -41,14 +41,12 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         assert response_model.release_date == created_movie.release_date
         assert response_model.movie_id == created_movie.movie_id
 
-    def test_search_by_title(self, movie_repository_with_mock, created_movie):
+    def test_search_by_title(self, movie_repository, created_movie):
         """Test the search function by title"""
         request_model = MovieSearchRequestModel(
             search_type=SearchType.TITLE, value=created_movie.title
         )
-        response_model = movie_repository_with_mock.search_movies(
-            request_model=request_model
-        )
+        response_model = movie_repository.search_movies(request_model=request_model)
 
         assert response_model is not None
         assert len(response_model) > 0

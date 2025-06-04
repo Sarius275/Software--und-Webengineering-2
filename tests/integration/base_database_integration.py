@@ -48,26 +48,19 @@ class BaseDatabaseIntegration:
 
         return user_repo()
 
-    @pytest.fixture(scope="class")
-    def movie_repository(self):
-        """Define the default movie repository"""
-
-        from app.repositories import movie_repo
-
-        return movie_repo()
-
     @pytest.fixture(scope="function")
     def mock_movie_api(self):
         """"""
         mock_api = MagicMock(spec=TMDBInterface)
-        mock_api.search_movies.return_value = []  # Leere Liste als Default-Rückgabewert
+        mock_api.search_movies.return_value = []
         mock_api.movie_details.return_value = None
         mock_api.popular_movies.return_value = []
         return mock_api
 
-    @pytest.fixture(scope="function")
-    def movie_repository_with_mock(self, mock_movie_api):
-        """"""
+    @pytest.fixture(scope="class")
+    def movie_repository(self, mock_movie_api):
+        """Define the default movie repository"""
+
         from app.repositories import movie_repo
 
         repo = movie_repo()
