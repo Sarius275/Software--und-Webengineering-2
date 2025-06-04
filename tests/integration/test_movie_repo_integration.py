@@ -1,7 +1,11 @@
 import pytest
 
 from app.models import Movie
-from app.models.movie.requests import MovieRequestModel, MovieSearchRequestModel
+from app.models.movie.requests import (
+    MovieRequestModel,
+    MovieSearchRequestModel,
+    MovieDeleteRequestModel,
+)
 from app.repositories.movie_repository import request_model_from_random_json
 from app.utils import SearchType
 from tests.integration.base_database_integration import BaseDatabaseIntegration
@@ -64,4 +68,21 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         assert response_model[0].movie_id == created_movie.movie_id
 
     def test_delete_movie(self, movie_repository, db_session):
-        pass
+        request_model = request_model_from_random_json()
+        response_model = movie_repository.create_movie(request_model=request_model)
+        db_session.commit()
+
+        persisted_movie = (
+            db_session.query(Movie).filter_by(id=response_model.movie_id).first()
+        )
+
+        assert persisted_movie is not None
+
+        delete_request_model = MovieDeleteRequestModel(movie_id=response_model.movie_id)
+        delete_response_model = movie_repository.delete_movie(
+            request_model=delete_request_model
+        )
+        db_session.commit()
+
+        assert delete_response_model is True
+        assert persisted_movie is None
