@@ -67,30 +67,51 @@ class TestMovieRepository:
                 mock_movie.id = movie_create_request.movie_id
                 mock_movie.title = movie_create_request.title
                 mock_movie.description = movie_create_request.description
+                mock_movie.release_date = datetime.strptime(
+                    movie_create_request.release_date, "%Y-%m-%d"
+                ).date()
+                mock_movie.poster_path = movie_create_request.poster_path
+                mock_movie.runtime = movie_create_request.runtime
+                mock_movie.vote_average = movie_create_request.vote_average
+                mock_movie.genres = []
                 mock_movie.streaming_availability = []
                 mock_movie_class.return_value = mock_movie
 
-                result = movie_repository.create_movie(movie_create_request)
+                with patch.object(
+                    movie_repository,
+                    "movie",
+                    return_value=mock_movie,
+                ) as mock_internal_self_movie_call:
+                    expected_response_model = MagicMock(spec=MovieResponseModel)
+                    expected_response_model.movie_id = movie_create_request.movie_id
+                    expected_response_model.title = movie_create_request.title
 
-                mock_movie_class.assert_called_once_with(
-                    id=movie_create_request.movie_id,
-                    title=movie_create_request.title,
-                    description=movie_create_request.description,
-                    release_date=datetime.strptime(
-                        movie_create_request.release_date, "%Y-%m-%d"
-                    ).date(),
-                    poster_path=movie_create_request.poster_path,
-                    runtime=movie_create_request.runtime,
-                    vote_average=movie_create_request.vote_average,
-                )
+                    with patch(
+                        "app.models.movie.responses.MovieResponseModel.convert",
+                        return_value=expected_response_model,
+                    ) as mock_convert_call:
+                        result = movie_repository.create_movie(movie_create_request)
 
-                mock_session.add.assert_called_with(mock_movie)
-                mock_session.commit.assert_called_once()
+                        mock_movie_class.assert_called_once_with(
+                            id=movie_create_request.movie_id,
+                            title=movie_create_request.title,
+                            description=movie_create_request.description,
+                            release_date=datetime.strptime(
+                                movie_create_request.release_date, "%Y-%m-%d"
+                            ).date(),
+                            poster_path=movie_create_request.poster_path,
+                            runtime=movie_create_request.runtime,
+                            vote_average=movie_create_request.vote_average,
+                        )
+                        mock_session.add.assert_called_with(mock_movie)
+                        mock_session.commit.assert_called_once()
 
-                assert isinstance(result, MovieResponseModel)
-                assert result.movie_id == movie_create_request.movie_id
-                assert result.title == movie_create_request.title
-                assert result.description == movie_create_request.description
+                        mock_internal_self_movie_call.assert_called_once_with(
+                            movie_id=mock_movie.id,
+                            session=mock_session,
+                        )
+                        mock_convert_call.assert_called_once_with(mock_movie)
+                        assert result == expected_response_model
 
     def test_create_movie_exception(
         self,
@@ -99,23 +120,28 @@ class TestMovieRepository:
     ):
         """Test if the exception in the movie creates function works"""
         mock_session = MagicMock()
+        test_exception = SQLAlchemyError("Test exception")
 
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
-            mock_session.commit.side_effect = SQLAlchemyError("Test exception")
+            mock_session.commit.side_effect = test_exception
 
             with patch("app.repositories.movie_repository.Movie") as mock_movie_class:
                 mock_movie = MagicMock(spec=Movie)
                 mock_movie_class.return_value = mock_movie
 
-                with patch(
-                    "app.repositories.repository.__default_error_message__"
-                ) as mock_error_log:
-                    result = movie_repository.create_movie(movie_create_request)
+                with patch.object(movie_repository, "movie", return_value=None):
+                    with patch(
+                        "app.repositories.repository.__default_error_message__"
+                    ) as mock_error_log:
+                        result = movie_repository.create_movie(movie_create_request)
 
-                    mock_session.add.assert_called_with(mock_movie)
-                    mock_error_log.assert_called_once()
-                    assert result is None
+                        mock_session.add.assert_called_with(mock_movie)
+                        mock_error_log.assert_called_once_with(
+                            "An error occurred when creating a new movie!",
+                            test_exception,
+                        )
+                        assert result is None
 
     def test_movie_success(self, movie_repository: MovieRepository):
         """Test successful retrieval of a film using the ID"""
@@ -580,14 +606,34 @@ class TestMovieRepository:
         mock_movie = MagicMock(spec=Movie)
         mock_movie.id = 12345
         mock_movie.last_update = datetime.now() - timedelta(hours=2)
+        mock_movie.title = "Recent Movie"
+        mock_movie.description = "Description"
+        mock_movie.release_date = datetime.now().date()
+        mock_movie.poster_path = "/recent.jpg"
+        mock_movie.runtime = 120
+        mock_movie.vote_average = 7.0
+        mock_movie.genres = []
+        mock_movie.streaming_availability = []
+
+        expected_response = MagicMock(spec=MovieResponseModel)
+        expected_response.movie_id = 12345
+        expected_response.title = "Recent Movie"
 
         with patch.object(movie_repository, "is_movie_in_database", return_value=True):
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
-                result = movie_repository.check_and_update(movie_id=12345)
+            with patch.object(
+                movie_repository, "movie", return_value=mock_movie
+            ) as mock_internal_movie_call:
+                with patch(
+                    "app.models.movie.responses.MovieResponseModel.convert",
+                    return_value=expected_response,
+                ) as mock_convert:
+                    result = movie_repository.check_and_update(movie_id=12345)
 
-                movie_repository.is_movie_in_database.assert_called_once_with(12345)
-                movie_repository.movie.assert_called_once_with(12345)
-                assert result is None
+                    movie_repository.is_movie_in_database.assert_called_once_with(12345)
+                    mock_internal_movie_call.assert_called_once_with(12345)
+                    mock_convert.assert_called_once_with(mock_movie)
+                    assert result == expected_response
+                    assert isinstance(result, MovieResponseModel)
 
     def test_check_and_update_update_needed(self, movie_repository: MovieRepository):
         """Test when movie's last update is outdated and update is needed"""
@@ -595,8 +641,29 @@ class TestMovieRepository:
         mock_movie.id = 12345
         mock_movie.last_update = datetime.now() - timedelta(hours=7)
         mock_movie.hash = "old_hash"
+        mock_movie.title = "Initial Title"
+        mock_movie.description = "Initial Description"
+        mock_movie.release_date = (datetime.now() - timedelta(days=30)).date()
+        mock_movie.poster_path = "/initial.jpg"
+        mock_movie.runtime = 110
+        mock_movie.vote_average = 7.0
+        mock_movie.genres = []
+        mock_movie.streaming_availability = []
 
-        api_movie = MovieCreateRequestModel(
+        mock_updated_db_movie = MagicMock(spec=Movie)
+        mock_updated_db_movie.id = 12345
+        mock_updated_db_movie.title = "Updated Movie"
+        mock_updated_db_movie.description = "Updated description"
+        mock_updated_db_movie.release_date = datetime.strptime(
+            "2023-01-01", "%Y-%m-%d"
+        ).date()
+        mock_updated_db_movie.poster_path = "/updated/path"
+        mock_updated_db_movie.runtime = 130
+        mock_updated_db_movie.vote_average = 9.0
+        mock_updated_db_movie.genres = []
+        mock_updated_db_movie.streaming_availability = []
+
+        api_movie_request = MovieCreateRequestModel(
             movie_id=12345,
             title="Updated Movie",
             description="Updated description",
@@ -608,14 +675,20 @@ class TestMovieRepository:
             streaming_availability=["Netflix"],
         )
 
-        mock_updated_response = MagicMock(spec=MovieResponseModel)
-        mock_updated_response.movie_id = 12345
-        mock_updated_response.title = "Updated Movie"
+        expected_response_model = MagicMock(spec=MovieResponseModel)
+        expected_response_model.movie_id = 12345
+        expected_response_model.title = "Updated Movie"
 
         with patch.object(movie_repository, "is_movie_in_database", return_value=True):
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(
+                movie_repository,
+                "movie",
+                side_effect=[mock_movie, mock_updated_db_movie],
+            ) as mock_movie_calls:
                 with patch.object(
-                    movie_repository.movie_api, "movie_details", return_value=api_movie
+                    movie_repository.movie_api,
+                    "movie_details",
+                    return_value=api_movie_request,
                 ):
                     with patch(
                         "app.models.movie.movie.build_movie_hash",
@@ -623,17 +696,31 @@ class TestMovieRepository:
                     ):
                         with patch.object(
                             movie_repository, "update_movie", return_value=True
-                        ):
-                            result = movie_repository.check_and_update(movie_id=12345)
+                        ) as mock_update_call:
+                            with patch(
+                                "app.models.movie.responses.MovieResponseModel.convert",
+                                return_value=expected_response_model,
+                            ) as mock_convert:
+                                result = movie_repository.check_and_update(
+                                    movie_id=12345
+                                )
 
-                            movie_repository.is_movie_in_database.assert_called_once_with(
-                                12345
-                            )
-                            movie_repository.movie.assert_called_once_with(12345)
-                            movie_repository.update_movie.assert_called_once()
-
-                            assert isinstance(result, MovieResponseModel)
-                            assert result.movie_id == 12345
+                                movie_repository.is_movie_in_database.assert_called_once_with(
+                                    12345
+                                )
+                                assert mock_movie_calls.call_count == 2
+                                mock_movie_calls.assert_any_call(12345)  # First call
+                                # mock_movie_calls.assert_called_with(12345) # Last call
+                                movie_repository.movie_api.movie_details.assert_called_once_with(
+                                    movie_id=12345
+                                )
+                                mock_update_call.assert_called_once_with(
+                                    request_model=api_movie_request
+                                )
+                                mock_convert.assert_called_once_with(
+                                    mock_updated_db_movie
+                                )  # Convert is called with the *updated* DB state
+                                assert result == expected_response_model
 
     def test_check_and_update_movie_not_in_database(
         self, movie_repository: MovieRepository
@@ -641,7 +728,6 @@ class TestMovieRepository:
         """Test when movie is not in the database"""
         with patch.object(movie_repository, "is_movie_in_database", return_value=False):
             result = movie_repository.check_and_update(movie_id=99999)
-
             movie_repository.is_movie_in_database.assert_called_once_with(99999)
             assert result is None
 
@@ -649,26 +735,49 @@ class TestMovieRepository:
         """Test when API returns an error while fetching movie details"""
         mock_movie = MagicMock(spec=Movie)
         mock_movie.id = 12345
-        mock_movie.last_update = datetime.now() - timedelta(hours=8)
+        mock_movie.last_update = datetime.now() - timedelta(hours=8)  # Outdated
+        mock_movie.title = "API Error Movie"
+        mock_movie.description = "Description"
+        mock_movie.release_date = datetime.now().date()
+        mock_movie.poster_path = "/apierror.jpg"
+        mock_movie.runtime = 120
+        mock_movie.vote_average = 7.0
+        mock_movie.genres = []
+        mock_movie.streaming_availability = []
+
+        expected_response = MagicMock(spec=MovieResponseModel)
+        expected_response.movie_id = 12345
+        expected_response.title = "API Error Movie"
 
         with patch.object(movie_repository, "is_movie_in_database", return_value=True):
             with patch.object(
                 movie_repository, "movie", return_value=mock_movie
-            ) as mock_movie_method:
+            ) as mock_internal_movie_call:
                 with patch.object(
                     movie_repository.movie_api, "movie_details", return_value=None
                 ):
                     with patch(
                         "app.repositories.movie_repository.logger.warning"
                     ) as mock_logger:
-                        result = movie_repository.check_and_update(movie_id=12345)
+                        with patch(
+                            "app.models.movie.responses.MovieResponseModel.convert",
+                            return_value=expected_response,
+                        ) as mock_convert:
+                            result = movie_repository.check_and_update(movie_id=12345)
 
-                        movie_repository.is_movie_in_database.assert_called_once_with(
-                            12345
-                        )
-                        mock_movie_method.assert_any_call(12345)
-                        mock_logger.assert_called_once()
-                        assert result is None
+                            movie_repository.is_movie_in_database.assert_called_once_with(
+                                12345
+                            )
+                            mock_internal_movie_call.assert_called_once_with(12345)
+                            movie_repository.movie_api.movie_details.assert_called_once_with(
+                                movie_id=12345
+                            )
+                            mock_logger.assert_called_once_with(
+                                f"API details for movie {12345} not found. Will use existing DB data."
+                            )
+                            mock_convert.assert_called_once_with(mock_movie)
+                            assert result == expected_response
+                            assert isinstance(result, MovieResponseModel)
 
     def test_update_movie_success(self, movie_repository: MovieRepository):
         """Test successful update of a movie"""

@@ -59,10 +59,13 @@ class MovieRepository(Repository):
             release_date = (
                 datetime.strptime(request_model.release_date, "%Y-%m-%d").date()
                 if request_model.release_date
-                else datetime.now().date()
+                else None
             )
         except ValueError:
-            release_date = datetime.now().date()
+            logger.warning(
+                f"Invalid date format for {request_model.title}. Defaulting release_date to None."
+            )
+            release_date = None
 
         movie = Movie(
             id=request_model.movie_id,
@@ -78,12 +81,15 @@ class MovieRepository(Repository):
         self._populate_movie_relations(movie, request_model, session)
         session.commit()
 
-        return MovieResponseModel(
-            movie_id=movie.id,
-            title=movie.title,
-            description=movie.description,
-            streaming_availability=movie.streaming_availability,
-        )
+        refreshed_movie_with_relations = self.movie(movie_id=movie.id, session=session)
+
+        if refreshed_movie_with_relations:
+            return MovieResponseModel.convert(refreshed_movie_with_relations)
+        else:
+            logger.error(
+                f"Failed to refresh movie {movie.id} after creation, cannot convert to MovieResponseModel."
+            )
+            return None
 
     @Repository.with_session(
         error_message="An error occurred when try to get the movie!"
@@ -244,37 +250,73 @@ class MovieRepository(Repository):
             MovieResponseModel:
         """
 
+        db_movie_for_conversion = None
+
         if self.is_movie_in_database(movie_id):
             db_movie = self.movie(movie_id)
+            if not db_movie:
+                logger.error(
+                    f"Movie {movie_id} found by is_movie_in_database but not by self.movie(). Inconsistency."
+                )
+                return None
+
+            db_movie_for_conversion = db_movie
+
             if (datetime.now() - db_movie.last_update) > timedelta(hours=6):
                 movie_from_api = self.movie_api.movie_details(movie_id=movie_id)
 
-                if movie_from_api is None:
-                    logger.warning(
-                        f"A movie was requested via the id {movie_id}, which could not be found via the API"
+                if movie_from_api:
+                    api_genres_for_hash = sorted(
+                        movie_from_api.genres if movie_from_api.genres else []
                     )
-                    return None
+                    api_streaming_for_hash = sorted(
+                        movie_from_api.streaming_availability
+                        if movie_from_api.streaming_availability
+                        else []
+                    )
 
-                movie_from_api_hash = build_movie_hash(
-                    movie_id=movie_from_api.movie_id,
-                    title=movie_from_api.title,
-                    description=movie_from_api.description,
-                    poster_path=movie_from_api.poster_path,
-                    vote_average=movie_from_api.vote_average,
-                    streaming_availability=movie_from_api.streaming_availability,
-                    genres=movie_from_api.genres,
-                )
+                    current_api_hash = build_movie_hash(
+                        movie_id=movie_from_api.movie_id,
+                        title=movie_from_api.title,
+                        description=movie_from_api.description,
+                        poster_path=movie_from_api.poster_path,
+                        vote_average=movie_from_api.vote_average,
+                        genres=api_genres_for_hash,
+                        streaming_availability=api_streaming_for_hash,
+                    )
 
-                if movie_from_api_hash != db_movie.hash:
-                    # Update movie in the database
-                    self.update_movie(request_model=movie_from_api)
-                return MovieResponseModel(
-                    movie_id=movie_from_api.movie_id,
-                    title=movie_from_api.title,
-                    description=movie_from_api.description,
-                    streaming_availability=movie_from_api.streaming_availability,
+                    if current_api_hash != db_movie.hash:
+                        logger.info(
+                            f"Movie {movie_id} data changed (hash mismatch). Updating in DB."
+                        )
+                        self.update_movie(request_model=movie_from_api)
+                        db_movie_for_conversion = self.movie(movie_id)
+                        if not db_movie_for_conversion:
+                            logger.error(
+                                f"Failed to re-fetch movie {movie_id} after update. Returning stale data or None."
+                            )
+                            return MovieResponseModel.convert(db_movie)
+                    else:
+                        logger.info(
+                            f"Movie {movie_id} data is up-to-date (hash match). No DB update needed."
+                        )
+                else:
+                    logger.warning(
+                        f"API details for movie {movie_id} not found. Will use existing DB data."
+                    )
+
+            if db_movie_for_conversion:
+                return MovieResponseModel.convert(db_movie_for_conversion)
+            else:
+                logger.error(
+                    f"db_movie_for_conversion is None for movie {movie_id} at end of check_and_update."
                 )
-        return None
+                return None
+        else:
+            logger.warning(
+                f"check_and_update called for movie_id {movie_id} not in DB."
+            )
+            return None
 
     @Repository.with_session(
         error_message="An error occurred when trying to update a film",

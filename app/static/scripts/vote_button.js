@@ -6,6 +6,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     voteButtons.forEach(function (button) {
         button.addEventListener("click", function () {
+            if (this.hasAttribute("disabled")) {
+                console.log("Button is disabled. User might need to log in.");
+                return;
+            }
+
             const movieCard = this.closest(".movie-card");
             const movieId = movieCard.getAttribute("data-movie-id");
             const action = this.getAttribute("data-action");

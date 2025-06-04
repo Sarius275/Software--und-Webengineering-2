@@ -1,8 +1,20 @@
+import os  # Add os import
 from flask import Blueprint, render_template
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
+from app.repositories import movie_repo  # Import movie_repo
+from loguru import logger  # Import logger
+
 bp = Blueprint("home_routes", __name__)
+
+# Initialize repository conditionally
+_movie_repository = None
+if os.environ.get("GENERATING_DOCS") != "true":
+    try:
+        _movie_repository = movie_repo()
+    except Exception as e:
+        logger.error(f"Error initializing MovieRepository in home_routes: {e}")
 
 
 @bp.route("/")
@@ -20,8 +32,31 @@ def index():
     Returns:
         Response: Render HTML template for home page
     """
+    popular_movies_data = []
+    if _movie_repository:
+        try:
+            popular_movies_data = _movie_repository.popular_movies()
+            if popular_movies_data is None:
+                popular_movies_data = []
+                logger.warning(
+                    "Popular movies data was None, defaulting to empty list."
+                )
+            # else:
+            #     logger.info(f"Fetched {len(popular_movies_data)} popular movies. Logging details:")
+            #     # (method) def popular_movies(session: Session) -> (list[MovieResponseModel] | None)
+            #     for movie_idx, movie_item in enumerate(popular_movies_data):
+            #         if movie_item:
+            #             print(movie_item)
+            #         else:
+            #             logger.warning(f"Movie item at index {movie_idx} is None.")
+
+        except Exception as e:
+            logger.error(f"Error fetching popular movies: {e}")
+
     # user_is_authenticated is automatically injected by the context processor
-    return render_template("index.html", active_page="home")
+    return render_template(
+        "index.html", active_page="home", popular_movies=popular_movies_data
+    )
 
 
 @bp.route("/explore")
