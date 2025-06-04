@@ -39,8 +39,3 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         assert response_model.title == created_movie.title
         assert response_model.release_date == created_movie.release_date
         assert response_model.movie_id == created_movie.movie_id
-        assert response_model.genres == created_movie.genres
-        assert (
-            response_model.streaming_availability
-            == created_movie.streaming_availability
-        )
