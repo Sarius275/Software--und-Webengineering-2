@@ -152,6 +152,19 @@ user-repository-integration-tests:
     - services-tests
     - config-tests
 
+tmdb-integration-tests:
+  extends: .integration-test-base
+  script:
+    - python -m pytest tests/integration/test_tmdb_integration.py -v
+  needs:
+    - job: setup-environment
+      artifacts: true
+    - user-repository-tests
+    - movie-repository-tests
+    - group-repository-tests
+    - services-tests
+    - config-tests
+
 # Build stage
 build-application:
   image: python:3.13-alpine
