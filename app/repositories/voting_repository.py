@@ -44,7 +44,12 @@ class VotingRepository(Repository):
             VotingResponseModel | None: The response model with voting details or None if creation failed.
         """
         logger.info(f"Create voting request with Enddate: {request_model.end_date}")
-        voting = Voting()
+
+        voting = Voting(
+            group_id=request_model.group_id,
+            start_date=request_model.start_date,
+            end_date=request_model.end_date,
+        )
 
         session.add(voting)
         session.commit()
