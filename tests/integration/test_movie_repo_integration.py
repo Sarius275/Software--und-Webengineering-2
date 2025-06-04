@@ -55,7 +55,7 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
     def test_search_by_genre(self, movie_repository, created_movie):
         """Test the search function by title"""
         request_model = MovieSearchRequestModel(
-            search_type=SearchType.GENRE, value=created_movie.genres[0]
+            search_type=SearchType.GENRE, value=created_movie.genres[0].name
         )
         response_model = movie_repository.search_movies(request_model=request_model)
 
