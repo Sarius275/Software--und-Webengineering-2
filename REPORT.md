@@ -150,17 +150,14 @@ Das hat quälend lange gedauert. Hab noch einen Bug für jwt gefixt, das hat auc
 Ich hab die group html gebaut: Eine Seite auf der die Gruppen der User angezeigt werden.
 Ich habe angefangen den voter-Algorithmus zu implementieren. Das hat Spaß gemacht, leider bin ich nicht fertig geworden.
 
-
 ### Reflection Team Member: Erik
 
 In diesem Spring habe ich mehrere kleinere Sachen gefixt/ verbessert, hab die Datenbank erweitert sowie migriert und migrationsscripts erstellt. Habe die verbindung vom backend mit dem frontend verbessert, so kann man nun sein passwort und profilbild ändern. Auch habe ich die wichtigsten 4xx und 5xx Fehlerseiten erstellt. Test laufen jetzt im precommit check. Configs sind fertig. Absprachen mit dem Team haben auch geklappt, Meetings liefen auch gut. Ich fand die Woche sehr produktiv und habe auch jeden fall viel geschafft und zusammengebracht, so dass vieles jetzt miteinander funktioniert, was sehr befriedigend ist.
-
 
 ### Reflection Team Member: Marvin
 
 In diesem Sprint habe ich mich um die MovieRepository gekümmert, weil dort mit der API ein Fehler aufgetreten war, den ich dann an Simon weitergeleitet habe.
 Ansonsten habe ich mich um eher kleine Punkte gekümmert und habe angefangen die Popular Movie Tabelle zu erstellen und den Repository-Teil dazu zuerstellen.
-
 
 ### Reflection Team Member: Simon
 
@@ -169,13 +166,13 @@ hat gut Zeit in Anspruch genommen, da diese geupdated wurde, ohne die Dokumentat
 Den Hinweis dafür hab ich von Marvin bekommen, die Absprachen generell in der Gruppe funktionieren immer besser und es macht viel Spaß mit der Gruppe
 am Projekt zu arbeiten.
 
-
 # Report for 04.06.2025
+
 ### Reflection Team Member: Fabian
 
 In diesem Sprint habe ich das VotingRepository implementiert. Marvin hat mir sehr dabei geholfen. Auch
 wenn noch lange nicht alle Funktionen im Repository sind und wahrscheinlich auch noch ein paar RequestModels fehlen,
-bin ich froh, dass ich das Konnzept dahinter verstanden habe. Das war erstmal ein großer Brocken, die Vorarbeit, 
+bin ich froh, dass ich das Konnzept dahinter verstanden habe. Das war erstmal ein großer Brocken, die Vorarbeit,
 die Marvin geleistet hat zu verstehen und mich da einzuarbeiten. Jetzt grade bin ich noch dabei einige Unit Tests
 für das Repository zu schreiben. Alles zusammen hat deutlich länger gedauert als angenommen.
 
@@ -193,3 +190,7 @@ und den Code ein bisschen ausbessern. Ansonsten hatte ich die Integrationstests 
 letztes Wochenende sehr viel um die Ohren, weswegen ich nicht mehr geschafft habe. Beim Integrationstest für das Interface fiel mir auf,
 dass mein API-Key, den ich benutzt habe nur für Lesen ist, musste mir also den richtigen nochmal holen. Für den "Fehler" hab ich eine halbe Stunde gebraucht,
 da ich vorerst nicht verstanden hab, warum in der Pipeline kommt, dass der API_KEY invalid ist.
+
+# Reflection Team Member: Erik
+
+In diesem Sprint habe ich angefangen, eines unserer Ziele zu implementieren, PWA funktioniert jetzt. Es hat zwar etwas länger gedauert, da ich kaum Ahnung davon hatte, aber mit ein paar Tutorials und etwas Code funktioniert die App jetzt auch offline (halbwegs). Ich habe außerdem einen Formatter für HTML, JS, CSS, MD, YAML usw. erstellt und die Grundstrukturen der Integrationstests aufgebaut. Das war ebenfalls sehr viel Arbeit, da ich zuvor noch nie Integrationstests geschrieben oder erstellt hatte. Zusätzlich habe ich das User-Repository mit Popularmovies und dem Repository verbunden, sodass nun die aktuellen Lieblingsfilme auf der Homepage angezeigt werden. Zusammengefasst habe ich viel geschafft, aber auch viel gelernt, da ich zahlreiche neue Dinge implementieren konnte.
