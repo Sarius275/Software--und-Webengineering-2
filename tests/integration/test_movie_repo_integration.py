@@ -25,4 +25,4 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         assert persisted_movie is not None
         assert persisted_movie.title == created_movie.title
         assert persisted_movie.release_date == created_movie.release_date
-        assert persisted_movie.movie_id == created_movie.movie_id
+        assert persisted_movie.id == created_movie.movie_id
