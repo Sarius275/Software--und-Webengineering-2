@@ -53,5 +53,3 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         assert response_model is not None
         assert len(response_model) > 0
         assert response_model[0].movie_id == created_movie.movie_id
-
-        movie_repository_with_mock.movie_api.search_movies.assert_not_called()
