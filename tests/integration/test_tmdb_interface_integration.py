@@ -80,7 +80,7 @@ class TestTMDBInterfaceIntegration:
         assert movie is None
 
     def test_pagination(self, tmdb_interface):
-        """Test pagination for multi-page results"""
+        """Test pagination for multipage results"""
         movies = tmdb_interface.popular_movies(total_pages=2)
         assert len(movies) > 20
         assert all(isinstance(movie, MovieCreateRequestModel) for movie in movies)
