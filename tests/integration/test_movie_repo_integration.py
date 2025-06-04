@@ -46,7 +46,7 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         request_model = MovieSearchRequestModel(
             search_type=SearchType.TITLE, value=created_movie.title
         )
-        response_model = movie_repository_with_mock.search_movie_by_id(
+        response_model = movie_repository_with_mock.search_movies(
             request_model=request_model
         )
 
