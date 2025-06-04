@@ -90,6 +90,12 @@ config-tests:
     - python -m pytest tests/test_config.py -v --cov=app/config
   allow_failure: false
 
+movie-rating-repository-tests:
+  extends: .test-base
+  script:
+    - python -m pytest tests/repositories/test_movie_rating_repository.py -v --cov=app/repositories/movie_rating_repository.py
+  allow_failure: false
+
 
 .integration-test-base:
   image: python:3.13-alpine
@@ -144,6 +150,19 @@ user-repository-integration-tests:
   script:
     - python -m pytest tests/integration/test_user_repo_integration.py -v
   needs: 
+    - job: setup-environment
+      artifacts: true
+    - user-repository-tests
+    - movie-repository-tests
+    - group-repository-tests
+    - services-tests
+    - config-tests
+
+movie-rating-repository-integration-tests:
+  extends: .integration-test-base
+  script:
+    - python -m pytest tests/integration/test_movie_rating_repo_integration.py -v
+  needs:
     - job: setup-environment
       artifacts: true
     - user-repository-tests
