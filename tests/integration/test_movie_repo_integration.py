@@ -84,5 +84,9 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         )
         db_session.commit()
 
+        persisted_movie = (
+            db_session.query(Movie).filter_by(id=response_model.movie_id).first()
+        )
+
         assert delete_response_model is True
         assert persisted_movie is None
