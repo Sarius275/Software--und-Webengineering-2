@@ -144,7 +144,22 @@ class Movie(Base):
 
 
 @event.listens_for(Movie, "before_insert")
-def generate_movie_hash(mapper, connection, target: Movie):
+def generate_movie_hash_on_insert(mapper, connection, target: Movie):
+    """Generate the movie hash"""
+
+    target.hash = build_movie_hash(
+        target.id,
+        target.title,
+        target.description,
+        target.poster_path,
+        target.vote_average,
+        target.streaming_availability,
+        target.genres,
+    )
+
+
+@event.listens_for(Movie, "before_update")
+def generate_movie_hash_on_update(mapper, connection, target: Movie):
     """Generate the movie hash"""
 
     target.hash = build_movie_hash(
