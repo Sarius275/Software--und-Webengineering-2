@@ -56,21 +56,28 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         return {"user": user, "movie": movie}
 
     @pytest.fixture(scope="class")
-    def initial_rating(self, db_session, movie_rating_repository, setup_test_data):
+    def initial_rating(
+        self, db_session, movie_rating_repository, setup_test_data, test_user_id
+    ):
         """Create an initial rating to test with"""
         request_model = MovieRatingRequestModel(
-            user_id=self.test_user_id, movie_id=self.test_movie_id, rating=True
+            user_id=test_user_id, movie_id=self.test_movie_id, rating=True
         )
         response = movie_rating_repository.add_rating(request_model)
         db_session.commit()
         return response
 
     def test_add_rating_and_verify(
-        self, db_session, movie_rating_repository, setup_test_data, initial_rating
+        self,
+        db_session,
+        movie_rating_repository,
+        setup_test_data,
+        initial_rating,
+        test_user_id,
     ):
         """Test that a rating has been created correctly"""
         assert initial_rating is not None
-        assert initial_rating.user_id == self.test_user_id
+        assert initial_rating.user_id == test_user_id
         assert initial_rating.movie_id == self.test_movie_id
         assert initial_rating.rating is True
         persisted_rating = (
@@ -85,11 +92,16 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         assert persisted_rating.rating is True
 
     def test_update_existing_rating(
-        self, db_session, movie_rating_repository, setup_test_data, initial_rating
+        self,
+        db_session,
+        movie_rating_repository,
+        setup_test_data,
+        initial_rating,
+        test_user_id,
     ):
         """Test updating an existing rating"""
         request_model = MovieRatingRequestModel(
-            user_id=self.test_user_id, movie_id=self.test_movie_id, rating=False
+            user_id=test_user_id, movie_id=self.test_movie_id, rating=False
         )
 
         response = movie_rating_repository.update_rating(request_model)
@@ -100,7 +112,7 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         assert response.rating is False
         persisted_rating = (
             db_session.query(MovieRating)
-            .filter_by(user_id=self.test_user_id, movie_id=self.test_movie_id)
+            .filter_by(user_id=test_user_id, movie_id=self.test_movie_id)
             .first()
         )
 
@@ -117,7 +129,7 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         assert response is None
 
     def test_get_user_ratings(
-        self, movie_rating_repository, setup_test_data, initial_rating
+        self, movie_rating_repository, setup_test_data, initial_rating, test_user_id
     ):
         """Test retrieving all ratings for a user"""
         ratings = movie_rating_repository.user_ratings(self.test_user_id)
@@ -127,32 +139,32 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
             (r for r in ratings if r.movie_id == self.test_movie_id), None
         )
         assert test_rating is not None
-        assert test_rating.user_id == self.test_user_id
+        assert test_rating.user_id == test_user_id
 
     def test_get_movie_ratings(
-        self, movie_rating_repository, setup_test_data, initial_rating
+        self, movie_rating_repository, setup_test_data, initial_rating, test_user_id
     ):
         """Test retrieving all ratings for a movie"""
         ratings = movie_rating_repository.movie_ratings(self.test_movie_id)
         assert ratings is not None
         assert len(ratings) >= 1
-        test_rating = next((r for r in ratings if r.user_id == self.test_user_id), None)
+        test_rating = next((r for r in ratings if r.user_id == test_user_id), None)
         assert test_rating is not None
         assert test_rating.movie_id == self.test_movie_id
 
     def test_get_specific_rating(
-        self, movie_rating_repository, setup_test_data, initial_rating
+        self, movie_rating_repository, setup_test_data, initial_rating, test_user_id
     ):
         """Test retrieving a specific user's rating for a movie"""
         rating = movie_rating_repository.user_rating_for_movie(
-            self.test_user_id, self.test_movie_id
+            test_user_id, self.test_movie_id
         )
         assert rating is not None
-        assert rating.user_id == self.test_user_id
+        assert rating.user_id == test_user_id
         assert rating.movie_id == self.test_movie_id
 
     def test_multiple_ratings(
-        self, db_session, movie_rating_repository, setup_test_data
+        self, db_session, movie_rating_repository, setup_test_data, test_user_id
     ):
         """Test adding multiple ratings for different movies"""
         movie_repository = movie_repo()
@@ -173,7 +185,7 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         movie_repository.create_movie(second_movie_request)
         db_session.commit()
         request_model = MovieRatingRequestModel(
-            user_id=self.test_user_id, movie_id=second_movie_id, rating=False
+            user_id=test_user_id, movie_id=second_movie_id, rating=False
         )
 
         response = movie_rating_repository.add_rating(request_model)
@@ -181,7 +193,7 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         assert response.user_id == self.test_user_id
         assert response.movie_id == second_movie_id
         assert response.rating is False
-        user_ratings = movie_rating_repository.user_ratings(self.test_user_id)
+        user_ratings = movie_rating_repository.user_ratings(test_user_id)
         assert len(user_ratings) >= 2
         first_movie_rating = next(
             (r for r in user_ratings if r.movie_id == self.test_movie_id), None
