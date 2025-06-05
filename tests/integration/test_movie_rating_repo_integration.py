@@ -204,3 +204,24 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         assert first_movie_rating is not None
         assert second_movie_rating is not None
         assert second_movie_rating.rating is False
+
+    def test_add_rating_by_nonexistent_user(self, movie_rating_repository):
+        """Test adding a rating for a movie by a user that does not exist"""
+        request_model = MovieRatingRequestModel(
+            user_id="nonexistent_user_id", movie_id=self.test_movie_id, rating=True
+        )
+
+        response = movie_rating_repository.add_rating(request_model)
+        assert response is None
+
+    def test_add_rating_for_nonexistent_movie(
+        self, movie_rating_repository, test_user_id
+    ):
+        """Test adding a rating for a movie that does not exist"""
+        nonexistent_movie_id = 9999
+        request_model = MovieRatingRequestModel(
+            user_id=test_user_id, movie_id=nonexistent_movie_id, rating=True
+        )
+
+        response = movie_rating_repository.add_rating(request_model)
+        assert response is None
