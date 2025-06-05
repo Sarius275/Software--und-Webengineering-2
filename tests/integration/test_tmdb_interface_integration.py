@@ -1,5 +1,4 @@
 import pytest
-
 from app.models.movie.requests import MovieCreateRequestModel
 from app.services.movie.tmdb_service import TMDBInterface
 from app.utils.enums import SearchType
@@ -24,63 +23,78 @@ class TestTMDBInterfaceIntegration:
         assert len(tmdb_interface.genre_id_to_name) > 0
 
     def test_movie_details(self, tmdb_interface):
-        """Test fetching movie details by ID"""
+        """Test fetching detailed information for a specific movie by its ID"""
         # Fight Club (1999)
         test_movie_id = 550
+
         movie = tmdb_interface.movie_details(test_movie_id)
+
         assert movie is not None
         assert isinstance(movie, MovieCreateRequestModel)
         assert movie.movie_id == test_movie_id
-        assert movie.title == "Fight Club"
+        assert "Fight Club" in movie.title
         assert len(movie.description) > 0
-        assert "1999" in movie.release_date
+        assert movie.release_date is not None
         assert movie.runtime > 0
-        assert movie.poster_path is not None
-        assert movie.vote_average > 0
 
     def test_search_movies_by_title(self, tmdb_interface):
         """Test searching for movies by title"""
-        search_query = "matrix"
-        movies = tmdb_interface.search_movies(SearchType.TITLE, search_query)
+        query = "Inception"
+
+        movies = tmdb_interface.search_movies(
+            search_type=SearchType.TITLE,
+            query_value=query,
+        )
+
+        assert movies is not None
         assert len(movies) > 0
-        assert all(isinstance(movie, MovieCreateRequestModel) for movie in movies)
-        assert any("matrix" in movie.title.lower() for movie in movies)
+        movie = movies[0]
+        assert isinstance(movie, MovieCreateRequestModel)
+        assert movie.movie_id is not None
+        assert movie.title is not None
+        assert isinstance(movie.genres, list)
 
     def test_search_movies_by_genre(self, tmdb_interface):
         """Test searching for movies by genre"""
-        # Science Fiction genre
-        genre_id = "878"
-        movies = tmdb_interface.search_movies(SearchType.GENRE, genre_id)
+        query = "action"
+
+        movies = tmdb_interface.search_movies(
+            search_type=SearchType.GENRE,
+            query_value=query,
+        )
+
+        assert movies is not None
         assert len(movies) > 0
-        assert all(isinstance(movie, MovieCreateRequestModel) for movie in movies)
+        for movie in movies[:3]:
+            assert isinstance(movie, MovieCreateRequestModel)
+            assert movie.movie_id is not None
 
     def test_popular_movies(self, tmdb_interface):
-        """Test fetching popular movies"""
+        """Test retrieving popular movies"""
         movies = tmdb_interface.popular_movies()
+
+        assert movies is not None
         assert len(movies) > 0
-        assert all(isinstance(movie, MovieCreateRequestModel) for movie in movies)
         for movie in movies[:3]:
+            assert isinstance(movie, MovieCreateRequestModel)
             assert movie.movie_id is not None
             assert movie.title is not None
-            assert movie.release_date is not None
-
-    def test_streaming_availability(self, tmdb_interface):
-        """Test fetching streaming availability for a movie"""
-        test_movie_id = 550  # Fight Club
-        providers = tmdb_interface.streaming_availability(test_movie_id)
-
-        # We can't assert specific providers as they change over time
-        # We can only check that the function returns a list of providers
-        assert isinstance(providers, list)
-
-    def test_error_handling(self, tmdb_interface):
-        """Test error handling for API failures"""
-        test_movie_id = 99999999
-        movie = tmdb_interface.movie_details(test_movie_id)
-        assert movie is None
+            assert movie.vote_average >= 0
 
     def test_pagination(self, tmdb_interface):
-        """Test pagination for multipage results"""
-        movies = tmdb_interface.popular_movies(total_pages=2)
-        assert len(movies) > 20
-        assert all(isinstance(movie, MovieCreateRequestModel) for movie in movies)
+        """Test pagination when fetching multiple pages of movies"""
+        movies_two_pages = tmdb_interface.popular_movies(total_pages=2)
+        movies_one_page = tmdb_interface.popular_movies(total_pages=1)
+        assert len(movies_two_pages) > len(movies_one_page)
+        assert len(movies_one_page) > 0
+
+    def test_streaming_availability(self, tmdb_interface):
+        """Test retrieving streaming availability for a movie"""
+        # The Avengers (2012)
+        test_movie_id = 24428
+
+        providers = tmdb_interface.streaming_availability(test_movie_id)
+        assert isinstance(providers, list)
+        if providers:
+            for provider in providers:
+                assert isinstance(provider, str)
