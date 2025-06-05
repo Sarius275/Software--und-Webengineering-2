@@ -622,7 +622,7 @@ class TestMovieRepository:
                         return_value="new_hash",
                     ):
                         with patch.object(
-                            movie_repository, "update_movie", return_value=True
+                            movie_repository, "_update_movie", return_value=True
                         ):
                             result = movie_repository.check_and_update(movie_id=12345)
 
@@ -630,7 +630,7 @@ class TestMovieRepository:
                                 12345
                             )
                             movie_repository.movie.assert_called_once_with(12345)
-                            movie_repository.update_movie.assert_called_once()
+                            movie_repository._update_movie.assert_called_once()
 
                             assert isinstance(result, MovieResponseModel)
                             assert result.movie_id == 12345
@@ -704,7 +704,7 @@ class TestMovieRepository:
                 with patch.object(
                     movie_repository, "_populate_movie_relations"
                 ) as mock_populate:
-                    result = movie_repository.update_movie(request_model=request_model)
+                    result = movie_repository._update_movie(request_model=request_model)
 
                     movie_repository.movie.assert_called_once_with(movie_id=12345)
                     mock_populate.assert_called_once_with(
@@ -738,7 +738,7 @@ class TestMovieRepository:
             with patch(
                 "app.repositories.movie_repository.logger.warning"
             ) as mock_logger:
-                result = movie_repository.update_movie(request_model=request_model)
+                result = movie_repository._update_movie(request_model=request_model)
 
                 movie_repository.movie.assert_called_once_with(movie_id=99999)
                 mock_logger.assert_called_once()
@@ -772,7 +772,7 @@ class TestMovieRepository:
                     with patch(
                         "app.repositories.repository.__default_error_message__"
                     ) as mock_error_log:
-                        result = movie_repository.update_movie(
+                        result = movie_repository._update_movie(
                             request_model=request_model
                         )
 
@@ -812,7 +812,7 @@ class TestMovieRepository:
                         mock_datetime.now.return_value = mock_date
                         mock_datetime.strptime.side_effect = ValueError("Invalid date")
 
-                        result = movie_repository.update_movie(
+                        result = movie_repository._update_movie(
                             request_model=request_model
                         )
 

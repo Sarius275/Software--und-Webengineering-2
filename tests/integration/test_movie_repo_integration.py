@@ -1,3 +1,6 @@
+from datetime import datetime, timedelta
+from unittest.mock import patch
+
 import pytest
 
 from app.models import Movie
@@ -5,6 +8,7 @@ from app.models.movie.requests import (
     MovieRequestModel,
     MovieSearchRequestModel,
     MovieDeleteRequestModel,
+    MovieUpdateRequestModel,
 )
 from app.repositories.movie_repository import request_model_from_random_json
 from app.utils import SearchType
@@ -90,3 +94,48 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
 
         assert delete_response_model is True
         assert persisted_movie is None
+
+    def test_check_and_update(self, db_session, movie_repository, created_movie):
+        """Test the check and update function"""
+
+        movie_in_db = (
+            db_session.query(Movie).filter_by(id=created_movie.movie_id).first()
+        )
+        old_update_time = datetime.now() - timedelta(hours=7)
+        movie_in_db.last_update = old_update_time
+        old_hash = movie_in_db.hash
+        db_session.commit()
+
+        updated_title = "New title"
+        updated_movie = MovieUpdateRequestModel(
+            movie_id=created_movie.movie_id,
+            title=updated_title,
+            description=created_movie.description,
+            release_date=created_movie.release_date.strftime("%Y-%m-%d")
+            if hasattr(created_movie.release_date, "strftime")
+            else created_movie.release_date,
+            poster_path=created_movie.poster_path,
+            genres=created_movie.genres,
+            runtime=created_movie.runtime,
+            vote_average=created_movie.vote_average,
+            streaming_availability=created_movie.streaming_availability,
+        )
+
+        with patch.object(
+            movie_repository.movie_api, "movie_details", return_value=updated_movie
+        ):
+            result = movie_repository.check_and_update(movie_id=created_movie.movie_id)
+
+            movie_repository.movie_api.movie_details.assert_called_once_with(
+                movie_id=created_movie.movie_id
+            )
+
+            assert result is not None
+            assert result.title == updated_title
+
+            updated_db_movie = (
+                db_session.query(Movie).filter_by(id=created_movie.movie_id).first()
+            )
+            assert updated_db_movie.title == updated_title
+            assert updated_db_movie.hash != old_hash
+            assert updated_db_movie.last_update > old_update_time

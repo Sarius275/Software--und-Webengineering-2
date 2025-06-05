@@ -264,7 +264,7 @@ class MovieRepository(Repository):
                 )
 
                 if movie_from_api_hash != db_movie.hash:
-                    self.update_movie(request_model=movie_from_api)
+                    self._update_movie(request_model=movie_from_api)
                 try:
                     release = datetime.strptime(
                         movie_from_api.release_date, "%Y-%m-%d"
@@ -288,7 +288,7 @@ class MovieRepository(Repository):
         error_message="An error occurred when trying to update a film",
         exception_return_value=False,
     )
-    def update_movie(
+    def _update_movie(
         self, request_model: MovieUpdateRequestModel, session: Session
     ) -> bool:
         """
