@@ -224,12 +224,11 @@ class MovieRepository(Repository):
             )
             return False
 
-        movie.genres.clear()
-        movie.streaming_availability.clear()
-        session.flush()
-
         session.delete(movie)
         session.commit()
+        logger.info(
+            f"The movie {request_model.movie_id} was successfully deleted from the database"
+        )
         return True
 
     def check_and_update(self, movie_id: int) -> MovieResponseModel | None:
