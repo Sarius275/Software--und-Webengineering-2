@@ -107,12 +107,13 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
 
         genre_names = (
             [genre.name for genre in created_movie.genres]
-            if hasattr(created_movie.genres[0], "name")
+            if created_movie.genres and hasattr(created_movie.genres[0], "name")
             else created_movie.genres
         )
         streaming_names = (
             [service.name for service in created_movie.streaming_availability]
-            if hasattr(created_movie.streaming_availability[0], "name")
+            if created_movie.streaming_availability
+            and hasattr(created_movie.streaming_availability[0], "name")
             else created_movie.streaming_availability
         )
 

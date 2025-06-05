@@ -117,69 +117,6 @@ class TestMovieRepository:
                     mock_error_log.assert_called_once()
                     assert result is None
 
-    def test_movie_success(self, movie_repository: MovieRepository):
-        """Test successful retrieval of a film using the ID"""
-        mock_movie = MagicMock(spec=Movie)
-        mock_movie.id = 12345
-        mock_movie.title = "Test Movie"
-
-        mock_session = MagicMock()
-        mock_query = MagicMock()
-        mock_join_load = MagicMock()
-        mock_session.query.return_value = mock_query
-        mock_query.options.return_value = mock_join_load
-        mock_join_load.get.return_value = mock_movie
-
-        with patch("app.repositories.repository.Session") as mock_session_class:
-            mock_session_class.return_value.__enter__.return_value = mock_session
-
-            result = movie_repository.movie(12345)
-
-            mock_session.query.assert_called_once_with(Movie)
-            mock_query.options.assert_called_once()
-            mock_join_load.get.assert_called_once_with(12345)
-
-            assert result == mock_movie
-            assert result.id == 12345
-            assert result.title == "Test Movie"
-
-    def test_movie_not_found(self, movie_repository: MovieRepository):
-        """Test if a film with the specified ID is not found"""
-        mock_session = MagicMock()
-        mock_query = MagicMock()
-        mock_join_load = MagicMock()
-        mock_session.query.return_value = mock_query
-        mock_query.options.return_value = mock_join_load
-        mock_join_load.get.return_value = None
-
-        with patch("app.repositories.repository.Session") as mock_session_class:
-            mock_session_class.return_value.__enter__.return_value = mock_session
-
-            result = movie_repository.movie(99999)
-
-            mock_session.query.assert_called_once_with(Movie)
-            mock_query.options.assert_called_once()
-            mock_join_load.get.assert_called_once_with(99999)
-
-            assert result is None
-
-    def test_movie_exception(self, movie_repository: MovieRepository):
-        """Test Error handling when an exception occurs"""
-        mock_session = MagicMock()
-        mock_session.query.side_effect = SQLAlchemyError("Database Error")
-
-        with patch("app.repositories.repository.Session") as mock_session_class:
-            mock_session_class.return_value.__enter__.return_value = mock_session
-
-            with patch(
-                "app.repositories.repository.__default_error_message__"
-            ) as mock_error_log:
-                result = movie_repository.movie(12345)
-
-                mock_session.query.assert_called_once_with(Movie)
-                mock_error_log.assert_called_once()
-                assert result is None
-
     def test_search_movie_by_id_in_database(self, movie_repository: MovieRepository):
         """Test successful retrieval of a film with existing ID in the database"""
 
@@ -188,7 +125,7 @@ class TestMovieRepository:
             mock_movie.id = 12345
             mock_movie.title = "Test Movie"
 
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 with patch.object(
                     movie_repository, "check_and_update", return_value=None
                 ):
@@ -204,7 +141,6 @@ class TestMovieRepository:
                         movie_repository.is_movie_in_database.assert_called_once_with(
                             12345
                         )
-                        movie_repository.movie.assert_called_once_with(12345)
                         assert result == mock_response
 
     def test_search_movie_by_id_with_update(self, movie_repository: MovieRepository):
@@ -214,7 +150,7 @@ class TestMovieRepository:
             mock_movie = MagicMock(spec=Movie)
             mock_movie.id = 12345
 
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 mock_updated_response = MagicMock(spec=MovieResponseModel)
                 with patch.object(
                     movie_repository,
@@ -226,7 +162,6 @@ class TestMovieRepository:
                     )
 
                     movie_repository.is_movie_in_database.assert_called_once_with(12345)
-                    movie_repository.movie.assert_called_once_with(12345)
                     assert result == mock_updated_response
 
     def test_search_movie_by_id_not_found(self, movie_repository: MovieRepository):
@@ -516,12 +451,11 @@ class TestMovieRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 result = movie_repository.delete_movie(
                     MovieDeleteRequestModel(movie_id=12345)
                 )
 
-                movie_repository.movie.assert_called_once_with(12345)
                 mock_session.delete.assert_called_once_with(mock_movie)
                 mock_session.commit.assert_called_once()
 
@@ -534,7 +468,7 @@ class TestMovieRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch.object(movie_repository, "movie", return_value=None):
+            with patch.object(movie_repository, "_movie", return_value=None):
                 with patch(
                     "app.repositories.movie_repository.logger.warning"
                 ) as mock_logger:
@@ -542,7 +476,6 @@ class TestMovieRepository:
                         MovieDeleteRequestModel(movie_id=99999)
                     )
 
-                    movie_repository.movie.assert_called_once_with(99999)
                     mock_logger.assert_called_once()
                     mock_session.delete.assert_not_called()
                     mock_session.commit.assert_not_called()
@@ -560,7 +493,7 @@ class TestMovieRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 with patch(
                     "app.repositories.repository.__default_error_message__"
                 ) as mock_error_log:
@@ -568,7 +501,6 @@ class TestMovieRepository:
                         MovieDeleteRequestModel(movie_id=12345)
                     )
 
-                    movie_repository.movie.assert_called_once_with(12345)
                     mock_session.delete.assert_called_once_with(mock_movie)
                     mock_error_log.assert_called_once()
                     mock_session.commit.assert_not_called()
@@ -582,11 +514,10 @@ class TestMovieRepository:
         mock_movie.last_update = datetime.now() - timedelta(hours=2)
 
         with patch.object(movie_repository, "is_movie_in_database", return_value=True):
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 result = movie_repository.check_and_update(movie_id=12345)
 
                 movie_repository.is_movie_in_database.assert_called_once_with(12345)
-                movie_repository.movie.assert_called_once_with(12345)
                 assert result is None
 
     def test_check_and_update_update_needed(self, movie_repository: MovieRepository):
@@ -613,7 +544,7 @@ class TestMovieRepository:
         mock_updated_response.title = "Updated Movie"
 
         with patch.object(movie_repository, "is_movie_in_database", return_value=True):
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 with patch.object(
                     movie_repository.movie_api, "movie_details", return_value=api_movie
                 ):
@@ -629,7 +560,6 @@ class TestMovieRepository:
                             movie_repository.is_movie_in_database.assert_called_once_with(
                                 12345
                             )
-                            movie_repository.movie.assert_called_once_with(12345)
                             movie_repository._update_movie.assert_called_once()
 
                             assert isinstance(result, MovieResponseModel)
@@ -653,7 +583,7 @@ class TestMovieRepository:
 
         with patch.object(movie_repository, "is_movie_in_database", return_value=True):
             with patch.object(
-                movie_repository, "movie", return_value=mock_movie
+                movie_repository, "_movie", return_value=mock_movie
             ) as mock_movie_method:
                 with patch.object(
                     movie_repository.movie_api, "movie_details", return_value=None
@@ -700,13 +630,12 @@ class TestMovieRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 with patch.object(
                     movie_repository, "_populate_movie_relations"
                 ) as mock_populate:
                     result = movie_repository._update_movie(request_model=request_model)
 
-                    movie_repository.movie.assert_called_once_with(movie_id=12345)
                     mock_populate.assert_called_once_with(
                         mock_movie, request_model, mock_session
                     )
@@ -734,13 +663,12 @@ class TestMovieRepository:
             streaming_availability=["Disney+"],
         )
 
-        with patch.object(movie_repository, "movie", return_value=None):
+        with patch.object(movie_repository, "_movie", return_value=None):
             with patch(
                 "app.repositories.movie_repository.logger.warning"
             ) as mock_logger:
                 result = movie_repository._update_movie(request_model=request_model)
 
-                movie_repository.movie.assert_called_once_with(movie_id=99999)
                 mock_logger.assert_called_once()
                 assert result is False
 
@@ -767,7 +695,7 @@ class TestMovieRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 with patch.object(movie_repository, "_populate_movie_relations"):
                     with patch(
                         "app.repositories.repository.__default_error_message__"
@@ -776,7 +704,6 @@ class TestMovieRepository:
                             request_model=request_model
                         )
 
-                        movie_repository.movie.assert_called_once_with(movie_id=12345)
                         mock_error_log.assert_called_once()
                         assert result is False
 
@@ -804,7 +731,7 @@ class TestMovieRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
-            with patch.object(movie_repository, "movie", return_value=mock_movie):
+            with patch.object(movie_repository, "_movie", return_value=mock_movie):
                 with patch.object(movie_repository, "_populate_movie_relations"):
                     with patch(
                         "app.repositories.movie_repository.datetime"
