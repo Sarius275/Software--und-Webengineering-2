@@ -72,6 +72,7 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         assert response_model[0].movie_id == created_movie.movie_id
 
     def test_delete_movie(self, movie_repository, db_session):
+        """Test the delete function"""
         request_model = request_model_from_random_json()
         response_model = movie_repository.create_movie(request_model=request_model)
         db_session.commit()
