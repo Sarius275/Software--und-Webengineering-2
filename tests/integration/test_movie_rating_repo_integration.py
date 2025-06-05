@@ -1,6 +1,7 @@
 import pytest
 
-from app.repositories import movie_repo
+from app.models.user.requests import UserCreateRequestModel
+from app.repositories import movie_repo, user_repo
 from app.models.movie.movie_rating import MovieRating
 from app.models.movie.requests import MovieCreateRequestModel
 from app.models.movie.requests.movie_rating_request_model import MovieRatingRequestModel
@@ -9,7 +10,7 @@ from tests.integration.base_database_integration import BaseDatabaseIntegration
 
 @pytest.mark.integration
 class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
-    test_user_id = "test_user_123"
+    test_user_id = ""
     test_movie_id = 42
 
     @pytest.fixture(scope="class")
@@ -22,17 +23,19 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
     @pytest.fixture(scope="class")
     def setup_test_data(self, db_session):
         """Create a test user and movie for the tests"""
-        from app.models.user.user import User
 
+        user_repository = user_repo()
         movie_repository = movie_repo()
 
-        user = User(
-            user_id=self.test_user_id,
+        user_request = UserCreateRequestModel(
             username="test_username",
             email="test@example.com",
             password="password123",
         )
-        db_session.add(user)
+        user = user_repository.create_user(user_request)
+        self.test_user_id = user.user_id
+        db_session.commit()
+
         movie_request = MovieCreateRequestModel(
             movie_id=self.test_movie_id,
             title="Test Movie",
