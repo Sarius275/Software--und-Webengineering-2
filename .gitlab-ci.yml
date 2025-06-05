@@ -170,6 +170,7 @@ movie-repository-integration-tests:
         - group-repository-tests
         - services-tests
         - config-tests
+
 movie-rating-repository-integration-tests:
   extends: .integration-test-base
   script:
