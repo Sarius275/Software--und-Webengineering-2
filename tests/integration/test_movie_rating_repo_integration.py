@@ -1,7 +1,8 @@
 import pytest
-from datetime import date
 
+from app.repositories import movie_repo
 from app.models.movie.movie_rating import MovieRating
+from app.models.movie.requests import MovieCreateRequestModel
 from app.models.movie.requests.movie_rating_request_model import MovieRatingRequestModel
 from tests.integration.base_database_integration import BaseDatabaseIntegration
 
@@ -22,7 +23,8 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
     def setup_test_data(self, db_session):
         """Create a test user and movie for the tests"""
         from app.models.user.user import User
-        from app.models.movie.movie import Movie
+
+        movie_repository = movie_repo()
 
         user = User(
             user_id=self.test_user_id,
@@ -31,15 +33,18 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
             password="password123",
         )
         db_session.add(user)
-        movie = Movie(
-            id=self.test_movie_id,
+        movie_request = MovieCreateRequestModel(
+            movie_id=self.test_movie_id,
             title="Test Movie",
             description="A movie for testing",
-            release_date=date(2023, 1, 1),
+            release_date="01.01.2023",
             runtime=120,
             vote_average=7.5,
+            genres=["Drama", "Action"],
+            poster_path="http://example.com/poster.jpg",
+            streaming_availability=["Netflix"],
         )
-        db_session.add(movie)
+        movie = movie_repository.create_movie(movie_request)
         db_session.commit()
         return {"user": user, "movie": movie}
 
@@ -143,19 +148,22 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         self, db_session, movie_rating_repository, setup_test_data
     ):
         """Test adding multiple ratings for different movies"""
-        from app.models.movie.movie import Movie
+        movie_repository = movie_repo()
 
         second_movie_id = 43
 
-        second_movie = Movie(
-            id=second_movie_id,
+        second_movie_request = MovieCreateRequestModel(
+            movie_id=second_movie_id,
             title="Another Test Movie",
             description="A second movie for testing",
-            release_date=date(2023, 1, 2),
+            release_date="02.01.2023",
             runtime=110,
             vote_average=8.0,
+            genres=["Comedy", "Adventure"],
+            poster_path="http://example.com/another_poster.jpg",
+            streaming_availability=["Amazon Prime"],
         )
-        db_session.add(second_movie)
+        movie_repository.create_movie(second_movie_request)
         db_session.commit()
         request_model = MovieRatingRequestModel(
             user_id=self.test_user_id, movie_id=second_movie_id, rating=False
