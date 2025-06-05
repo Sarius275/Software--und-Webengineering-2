@@ -13,9 +13,9 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
     test_movie_id = 42
 
     @pytest.fixture(scope="class")
-    def test_user_id(self):
+    def test_user_id(self, setup_test_data):
         """Holds the user ID across tests"""
-        return getattr(self, "test_user_id", None)
+        return self.test_user_id
 
     @pytest.fixture(scope="class")
     def movie_rating_repository(self):
