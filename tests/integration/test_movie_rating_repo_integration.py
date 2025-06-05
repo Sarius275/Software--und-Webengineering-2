@@ -10,8 +10,12 @@ from tests.integration.base_database_integration import BaseDatabaseIntegration
 
 @pytest.mark.integration
 class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
-    test_user_id = ""
     test_movie_id = 42
+
+    @pytest.fixture(scope="class")
+    def test_user_id(self):
+        """Holds the user ID across tests"""
+        return ""
 
     @pytest.fixture(scope="class")
     def movie_rating_repository(self):
@@ -21,7 +25,7 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         return movie_rating_repo()
 
     @pytest.fixture(scope="class")
-    def setup_test_data(self, db_session):
+    def setup_test_data(self, db_session, test_user_id, request):
         """Create a test user and movie for the tests"""
 
         user_repository = user_repo()
@@ -33,7 +37,7 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
             password="password123",
         )
         user = user_repository.create_user(user_request)
-        self.test_user_id = user.user_id
+        request.cls.test_user_id = user.user_id
         db_session.commit()
 
         movie_request = MovieCreateRequestModel(
