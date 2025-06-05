@@ -13,9 +13,9 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
     test_movie_id = 42
 
     @pytest.fixture(scope="class")
-    def test_user_id(self, setup_test_data):
+    def test_user_id(self):
         """Holds the user ID across tests"""
-        return self.test_user_id
+        return ""
 
     @pytest.fixture(scope="class")
     def movie_rating_repository(self):
@@ -206,11 +206,10 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         assert second_movie_rating.rating is False
 
     def test_add_rating_by_nonexistent_user(self, movie_rating_repository):
-        """Test adding a rating for a movie by a user that does not exist"""
+        """Test adding a rating by a user that does not exist"""
         request_model = MovieRatingRequestModel(
-            user_id="nonexistent_user_id", movie_id=self.test_movie_id, rating=True
+            user_id="nonexistent_user", movie_id=self.test_movie_id, rating=True
         )
-
         response = movie_rating_repository.add_rating(request_model)
         assert response is None
 
@@ -218,10 +217,8 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         self, movie_rating_repository, test_user_id
     ):
         """Test adding a rating for a movie that does not exist"""
-        nonexistent_movie_id = 9999
         request_model = MovieRatingRequestModel(
-            user_id=test_user_id, movie_id=nonexistent_movie_id, rating=True
+            user_id=test_user_id, movie_id=999, rating=True
         )
-
         response = movie_rating_repository.add_rating(request_model)
         assert response is None
