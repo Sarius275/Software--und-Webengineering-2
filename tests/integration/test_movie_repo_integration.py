@@ -97,7 +97,6 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
 
     def test_check_and_update(self, db_session, movie_repository, created_movie):
         """Test the check and update function"""
-
         movie_in_db = (
             db_session.query(Movie).filter_by(id=created_movie.movie_id).first()
         )
@@ -105,6 +104,17 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         movie_in_db.last_update = old_update_time
         old_hash = movie_in_db.hash
         db_session.commit()
+
+        genre_names = (
+            [genre.name for genre in created_movie.genres]
+            if hasattr(created_movie.genres[0], "name")
+            else created_movie.genres
+        )
+        streaming_names = (
+            [service.name for service in created_movie.streaming_availability]
+            if hasattr(created_movie.streaming_availability[0], "name")
+            else created_movie.streaming_availability
+        )
 
         updated_title = "New title"
         updated_movie = MovieUpdateRequestModel(
@@ -115,10 +125,10 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
             if hasattr(created_movie.release_date, "strftime")
             else created_movie.release_date,
             poster_path=created_movie.poster_path,
-            genres=created_movie.genres,
+            genres=genre_names,
             runtime=created_movie.runtime,
             vote_average=created_movie.vote_average,
-            streaming_availability=created_movie.streaming_availability,
+            streaming_availability=streaming_names,
         )
 
         with patch.object(
