@@ -30,8 +30,12 @@ movie_genre = Table(
 streaming_services = Table(
     "movie_streaming",
     Base.metadata,
-    Column("movie_id", Integer, ForeignKey("movies.id")),
-    Column("streaming_service_id", Integer, ForeignKey("streaming_services.id")),
+    Column("movie_id", Integer, ForeignKey("movies.id", ondelete="CASCADE")),
+    Column(
+        "streaming_service_id",
+        Integer,
+        ForeignKey("streaming_services.id", ondelete="CASCADE"),
+    ),
     UniqueConstraint("movie_id", "streaming_service_id", name="unique_movie_streaming"),
 )
 
@@ -53,6 +57,8 @@ class Genre(Base):
     id = Column(Integer, primary_key=True)
     name = Column(String(150), nullable=False, unique=True)
 
+    movies = relationship("Movie", secondary=movie_genre, back_populates="genres")
+
 
 class StreamingServices(Base):
     """ORM Streaming services Class"""
@@ -60,6 +66,10 @@ class StreamingServices(Base):
     __tablename__ = "streaming_services"
     id = Column(Integer, primary_key=True)
     name = Column(String(150), nullable=False, unique=True)
+
+    movies = relationship(
+        "Movie", secondary=streaming_services, back_populates="streaming_availability"
+    )
 
 
 def build_movie_hash(
@@ -100,11 +110,21 @@ class Movie(Base):
     description = Column(Text, nullable=False, default="No description available")
     release_date = Column(Date, nullable=False)
     poster_path = Column(String(512))
-    genres = relationship("Genre", secondary=movie_genre, backref="movies")
+    genres = relationship(
+        "Genre",
+        secondary=movie_genre,
+        back_populates="movies",
+        cascade="all, delete",
+        passive_deletes=True,
+    )
     runtime = Column(Integer, nullable=False, default=0)
     vote_average = Column(Float, nullable=False, default=0.0)
     streaming_availability = relationship(
-        "StreamingServices", secondary=streaming_services, backref="movies"
+        "StreamingServices",
+        secondary=streaming_services,
+        back_populates="movies",
+        cascade="all, delete",
+        passive_deletes=True,
     )
     last_update = Column(DateTime, nullable=False, default=func.now())
     hash = Column(String(512), nullable=False)

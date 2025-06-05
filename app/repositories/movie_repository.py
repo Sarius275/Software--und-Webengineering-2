@@ -83,7 +83,7 @@ class MovieRepository(Repository):
     @Repository.with_session(
         error_message="An error occurred when try to get the movie!"
     )
-    def movie(self, movie_id: int, session: Session) -> Movie | None:
+    def _movie(self, movie_id: int, session: Session) -> Movie | None:
         """
         Search for a movie with the id
 
@@ -114,7 +114,7 @@ class MovieRepository(Repository):
         """
         if self.is_movie_in_database(request_model.movie_id):
             # Check last update time
-            db_movie = self.movie(request_model.movie_id)
+            db_movie = self._movie(request_model.movie_id)
             check_and_update = self.check_and_update(movie_id=db_movie.id)
             if check_and_update is not None:
                 return check_and_update
@@ -216,7 +216,7 @@ class MovieRepository(Repository):
             bool
         """
 
-        movie = self.movie(request_model.movie_id)
+        movie = self._movie(request_model.movie_id)
 
         if movie is None:
             logger.warning(
@@ -226,6 +226,9 @@ class MovieRepository(Repository):
 
         session.delete(movie)
         session.commit()
+        logger.info(
+            f"The movie {request_model.movie_id} was successfully deleted from the database"
+        )
         return True
 
     def check_and_update(self, movie_id: int) -> MovieResponseModel | None:
@@ -240,7 +243,7 @@ class MovieRepository(Repository):
         """
 
         if self.is_movie_in_database(movie_id):
-            db_movie = self.movie(movie_id)
+            db_movie = self._movie(movie_id)
             if (datetime.now() - db_movie.last_update) > timedelta(hours=6):
                 movie_from_api = self.movie_api.movie_details(movie_id=movie_id)
 
@@ -261,8 +264,7 @@ class MovieRepository(Repository):
                 )
 
                 if movie_from_api_hash != db_movie.hash:
-                    # Update movie in the database
-                    self.update_movie(request_model=movie_from_api)
+                    self._update_movie(request_model=movie_from_api)
                 try:
                     release = datetime.strptime(
                         movie_from_api.release_date, "%Y-%m-%d"
@@ -286,7 +288,7 @@ class MovieRepository(Repository):
         error_message="An error occurred when trying to update a film",
         exception_return_value=False,
     )
-    def update_movie(
+    def _update_movie(
         self, request_model: MovieUpdateRequestModel, session: Session
     ) -> bool:
         """
@@ -300,7 +302,7 @@ class MovieRepository(Repository):
             bool:
         """
 
-        movie = self.movie(movie_id=request_model.movie_id)
+        movie = self._movie(movie_id=request_model.movie_id)
         if not movie:
             logger.warning(
                 f"The film with the ID {request_model.movie_id} could not be found when trying to update this film"
@@ -396,7 +398,7 @@ class MovieRepository(Repository):
                 movie_response = self.check_and_update(movie_id=movie.movie_id)
                 if not movie_response:
                     movie_response = MovieResponseModel.convert(
-                        self.movie(movie.movie_id)
+                        self._movie(movie.movie_id)
                     )
 
             if movie_response:
@@ -467,7 +469,6 @@ class MovieRepository(Repository):
         session.flush()
 
 
-# Not ready for productive use, only for testing (remove later)!
 def request_model_from_random_json() -> MovieCreateRequestModel | None:
     movie_data = random_movie_from_mock_data()
     if not movie_data:

@@ -1,8 +1,11 @@
+from unittest.mock import MagicMock
+
 import pytest
 from sqlalchemy.orm import sessionmaker
 
 from app.models import Base
 from app.repositories import db_connector
+from app.services.movie.tmdb_service import TMDBInterface
 
 
 class BaseDatabaseIntegration:
@@ -44,3 +47,21 @@ class BaseDatabaseIntegration:
         from app.repositories import user_repo
 
         return user_repo()
+
+    @pytest.fixture(scope="class")
+    def mock_movie_api(self):
+        """Mock für die TMDB API"""
+        mock_api = MagicMock(spec=TMDBInterface)
+        mock_api.search_movies.return_value = []
+        mock_api.movie_details.return_value = None
+        mock_api.popular_movies.return_value = []
+        return mock_api
+
+    @pytest.fixture(scope="class")
+    def movie_repository(self, mock_movie_api):
+        """Define the default movie repository"""
+        from app.repositories import movie_repo
+
+        repo = movie_repo()
+        repo.movie_api = mock_movie_api
+        return repo
