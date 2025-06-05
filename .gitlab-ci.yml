@@ -196,6 +196,7 @@ build-application:
     - services-tests
     - config-tests
     - user-repository-integration-tests
+    - movie-repository-integration-tests
     # - api-integration-tests
   script:
     - python -m compileall app/
