@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Genre, StreamingServices
-from app.models.movie.movie import Movie, build_movie_hash, PopularMovie
+from app.models import Genre, StreamingServices, PopularMovie
+from app.models.movie.movie import Movie, build_movie_hash
 from app.models.movie.requests import (
     MovieCreateRequestModel,
     MovieRequestModel,
@@ -38,6 +38,40 @@ class MovieRepository(Repository):
         super().__init__(database)
         self.database = database
         self.movie_api = movie_api
+
+    @Repository.with_session(
+        error_message="An error occurred when initializing the genre"
+    )
+    def init_genres(self, session: Session):
+        logger.info(
+            "An attempt is made to initialize the genre from the tmdb api into the database"
+        )
+
+        for genre_id, genre_name in self.movie_api.genre_id_to_name.items():
+            logger.info(
+                f"The genre {genre_name} ({genre_id}) is currently being initialized in the database"
+            )
+
+            genre = session.query(Genre).filter_by(id=genre_id).first()
+
+            if not genre:
+                logger.info(
+                    f"The genre {genre_name} ({genre_id}) was not found in the database and will now be added"
+                )
+                session.add(Genre(id=genre_id, name=genre_name))
+                session.commit()
+            else:
+                logger.info(
+                    f"The genre {genre_name} ({genre_id}) is already in the database, it is checked whether the name has changed"
+                )
+                if genre.name != genre_name:
+                    logger.info(
+                        f"The genre {genre_name} ({genre_id}) has been successfully updated"
+                    )
+
+                    genre.name = genre_name
+                    session.add(genre)
+                    session.commit()
 
     @Repository.with_session(
         error_message="An error occurred when creating a new movie!"
@@ -448,12 +482,10 @@ class MovieRepository(Repository):
         movie.streaming_availability.clear()
         session.flush()
 
-        # print(request_model.genres)
-
-        for genre_data in request_model.genres:
-            genre = session.query(Genre).filter_by(name=genre_data).first()
+        for genre_request in request_model.genres:
+            genre = session.query(Genre).filter_by(id=genre_request.genre_id).first()
             if not genre:
-                genre = Genre(name=genre_data)
+                genre = Genre(id=genre_request.genre_id, name=genre_request.name)
             movie.genres.append(genre)
 
         for streaming_service in request_model.streaming_availability:

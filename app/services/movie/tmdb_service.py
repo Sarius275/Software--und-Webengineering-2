@@ -2,6 +2,7 @@ import requests
 from typing import Optional, Dict, List, Any
 from loguru import logger
 
+from app.models.genre.requests import GenreRequestModel
 from app.models.movie.requests import MovieCreateRequestModel
 from app.utils.enums import SearchType
 from app.config import settings
@@ -164,12 +165,6 @@ class TMDBInterface:
 
         for item in raw_movie_items:
             try:
-                genre_identifiers = item.get("genre_ids", [])
-                genre_labels = [
-                    self.genre_id_to_name.get(identifier, "Unknown")
-                    for identifier in genre_identifiers
-                ]
-
                 movie_model = MovieCreateRequestModel(
                     movie_id=item.get("id"),
                     title=item.get("title", ""),
@@ -177,7 +172,13 @@ class TMDBInterface:
                     release_date=item.get("release_date", "0000-00-00"),
                     runtime=item.get("runtime", 0),
                     poster_path=item.get("poster_path", ""),
-                    genres=genre_labels,
+                    genres=[
+                        GenreRequestModel(
+                            genre_id=genre_id,
+                            name=self.genre_id_to_name.get(genre_id, "Unknown"),
+                        )
+                        for genre_id in item.get("genre_ids", [])
+                    ],
                     vote_average=item.get("vote_average", 0.0),
                     streaming_availability=self.streaming_availability(item.get("id")),
                 )
@@ -203,11 +204,6 @@ class TMDBInterface:
             return None
 
         try:
-            raw_genre_ids = detail_data.get("genre_ids", [])
-            genre_names = [
-                self.genre_id_to_name.get(genre_id, "Unknown")
-                for genre_id in raw_genre_ids
-            ]
             return MovieCreateRequestModel(
                 movie_id=detail_data.get("id"),
                 title=detail_data.get("title", ""),
@@ -215,7 +211,10 @@ class TMDBInterface:
                 release_date=detail_data.get("release_date", "0000-00-00"),
                 runtime=detail_data.get("runtime", 0),
                 poster_path=detail_data.get("poster_path", ""),
-                genres=genre_names,
+                genres=[
+                    GenreRequestModel(genre_id=genre.get("id"), name=genre.get("name"))
+                    for genre in detail_data.get("genres", [])
+                ],
                 vote_average=detail_data.get("vote_average", 0.0),
                 streaming_availability=self.streaming_availability(movie_id),
             )

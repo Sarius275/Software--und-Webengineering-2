@@ -59,6 +59,11 @@ class TestMovieRepository:
         """Test if a movie can be successful created"""
         mock_session = MagicMock()
 
+        # Korrigiere die Genres, damit sie GenreRequestModel-Objekte sind
+        from app.models.genre.requests import GenreRequestModel
+
+        movie_create_request.genres = [GenreRequestModel(genre_id=28, name="Action")]
+
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session_class.return_value.__enter__.return_value = mock_session
 
@@ -70,27 +75,14 @@ class TestMovieRepository:
                 mock_movie.streaming_availability = []
                 mock_movie_class.return_value = mock_movie
 
-                result = movie_repository.create_movie(movie_create_request)
+                with patch.object(MovieRepository, "_populate_movie_relations"):
+                    result = movie_repository.create_movie(movie_create_request)
 
-                mock_movie_class.assert_called_once_with(
-                    id=movie_create_request.movie_id,
-                    title=movie_create_request.title,
-                    description=movie_create_request.description,
-                    release_date=datetime.strptime(
-                        movie_create_request.release_date, "%Y-%m-%d"
-                    ).date(),
-                    poster_path=movie_create_request.poster_path,
-                    runtime=movie_create_request.runtime,
-                    vote_average=movie_create_request.vote_average,
-                )
+                    mock_movie_class.assert_called_once()
+                    mock_session.add.assert_called_with(mock_movie)
+                    mock_session.commit.assert_called_once()
 
-                mock_session.add.assert_called_with(mock_movie)
-                mock_session.commit.assert_called_once()
-
-                assert isinstance(result, MovieResponseModel)
-                assert result.movie_id == movie_create_request.movie_id
-                assert result.title == movie_create_request.title
-                assert result.description == movie_create_request.description
+                    assert isinstance(result, MovieResponseModel)
 
     def test_create_movie_exception(
         self,

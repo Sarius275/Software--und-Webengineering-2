@@ -3,6 +3,8 @@ import os.path
 from random import randrange
 from loguru import logger
 
+from app.models.genre.requests import GenreRequestModel
+
 
 class MovieCreateRequestModel:
     """The request class to create/add a movie to the database"""
@@ -15,7 +17,7 @@ class MovieCreateRequestModel:
         description: str,
         release_date: str,
         poster_path: str,
-        genres: list,
+        genres: list[GenreRequestModel],
         runtime: int,
         vote_average: float,
         streaming_availability: list,

@@ -40,38 +40,6 @@ streaming_services = Table(
 )
 
 
-class PopularMovie(Base):
-    __tablename__ = "popular_movies"
-
-    id = Column(Integer, primary_key=True, index=True)
-    movie_id = Column(Integer, ForeignKey("movies.id"), nullable=False)
-    last_updated = Column(DateTime, default=func.now())
-
-    movie = relationship("Movie")
-
-
-class Genre(Base):
-    """ORM Genre Model Class"""
-
-    __tablename__ = "genres"
-    id = Column(Integer, primary_key=True)
-    name = Column(String(150), nullable=False, unique=True)
-
-    movies = relationship("Movie", secondary=movie_genre, back_populates="genres")
-
-
-class StreamingServices(Base):
-    """ORM Streaming services Class"""
-
-    __tablename__ = "streaming_services"
-    id = Column(Integer, primary_key=True)
-    name = Column(String(150), nullable=False, unique=True)
-
-    movies = relationship(
-        "Movie", secondary=streaming_services, back_populates="streaming_availability"
-    )
-
-
 def build_movie_hash(
     movie_id: int,
     title: str,
