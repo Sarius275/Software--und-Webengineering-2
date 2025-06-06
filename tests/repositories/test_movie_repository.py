@@ -525,7 +525,7 @@ class TestMovieRepository:
             poster_path="/updated/path",
             runtime=130,
             vote_average=9.0,
-            genres=["Action"],
+            genres=[GenreRequestModel(1, "Action")],
             streaming_availability=["Netflix"],
         )
 

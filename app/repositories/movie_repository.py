@@ -295,7 +295,10 @@ class MovieRepository(Repository):
                     poster_path=movie_from_api.poster_path,
                     vote_average=movie_from_api.vote_average,
                     streaming_availability=movie_from_api.streaming_availability,
-                    genres=movie_from_api.genres,
+                    genres=[
+                        Genre(id=genre.genre_id, name=genre.name)
+                        for genre in movie_from_api.genres
+                    ],
                 )
 
                 if movie_from_api_hash != db_movie.hash:
