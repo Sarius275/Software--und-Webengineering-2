@@ -42,6 +42,6 @@ class MovieResponseModel:
     def __str__(self):
         genres = [genre.name for genre in self.genres]
         streaming_availability = [
-            service.name for service in self.streaming_availability
+            service.provider_name for service in self.streaming_availability
         ]
         return f"MovieResponseModel(movie_id={self.movie_id}, title={self.title}, genres={genres}, streaming_availability={streaming_availability}, release_date={self.release_date}, poster_path={self.poster_path}, runtime={self.runtime}, vote_average={self.vote_average})"

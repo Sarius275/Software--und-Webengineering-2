@@ -114,16 +114,14 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
             GenreRequestModel(genre_id=genre.id, name=genre.name)
             for genre in created_movie.genres
         ]
-        streaming_names = [
-            (
-                StreamingProviderRequestModel(
-                    provider_id=service.provider_id,
-                    provider_name=service.provider_name,
-                    logo_path=service.logo_path,
-                    display_priority=service.display_priority,
-                )
-                for service in created_movie.streaming_availability
+        streaming_providers = [
+            StreamingProviderRequestModel(
+                provider_id=service.provider_id,
+                provider_name=service.provider_name,
+                logo_path=service.logo_path,
+                display_priority=service.display_priority,
             )
+            for service in created_movie.streaming_availability
         ]
 
         updated_title = "New title"
@@ -138,7 +136,7 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
             genres=genres,
             runtime=created_movie.runtime,
             vote_average=created_movie.vote_average,
-            streaming_availability=streaming_names,
+            streaming_availability=streaming_providers,
         )
 
         with patch.object(
