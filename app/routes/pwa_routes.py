@@ -1,6 +1,14 @@
-from flask import Blueprint, send_from_directory, render_template, jsonify, Response
+from flask import (
+    Blueprint,
+    send_from_directory,
+    render_template,
+    jsonify,
+    Response,
+    abort,
+)
 from loguru import logger
 from datetime import datetime, UTC
+from app.config import settings
 
 bp = Blueprint("pwa_routes", __name__)
 
@@ -13,6 +21,11 @@ def service_worker() -> Response:
     Returns:
         Response: Service worker JavaScript file with appropriate mimetype.
     """
+    if settings.DEV_MODE:
+        logger.debug(
+            "PWA is disabled in development mode. Aborting service worker request."
+        )
+        abort(404)
     logger.debug("Serving service-worker.js")
     return send_from_directory(
         "static", "service-worker.js", mimetype="application/javascript"
@@ -27,6 +40,9 @@ def manifest() -> Response:
     Returns:
         Response: Manifest JSON file with appropriate mimetype.
     """
+    if settings.DEV_MODE:
+        logger.debug("PWA is disabled in development mode. Aborting manifest request.")
+        abort(404)
     logger.debug("Serving manifest.json")
     return send_from_directory(
         "static", "manifest.json", mimetype="application/manifest+json"

@@ -6,6 +6,7 @@ from flask_jwt_extended import JWTManager
 from loguru import logger
 from datetime import timedelta
 from typing import Dict
+from app.config import settings
 from app.services.security import (
     refresh_expiring_jwts,
     is_authenticated,
@@ -108,6 +109,16 @@ def create_app():
     app.register_blueprint(movie_routes.bp)
     app.register_blueprint(profile_routes.bp)
     app.register_blueprint(pwa_routes.bp)
+
+    # Context processor for injecting settings into templates
+    @app.context_processor
+    def inject_settings() -> Dict[str, object]:
+        """
+        Inject settings into template context.
+        Returns:
+            Dict[str, object]: Dictionary containing settings
+        """
+        return {"settings": settings}
 
     # Context processor for checking authentication in templates
     @app.context_processor
