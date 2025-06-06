@@ -1,4 +1,4 @@
-from app.models import Movie
+from app.models import Movie, Genre, StreamingProvider
 from sqlalchemy import Date
 
 
@@ -8,8 +8,8 @@ class MovieResponseModel:
         movie_id: int,
         title: str,
         description: str,
-        genres: list,
-        streaming_availability: list,
+        genres: list[Genre],
+        streaming_availability: list[StreamingProvider],
         release_date: Date,
         poster_path: str,
         runtime: int,

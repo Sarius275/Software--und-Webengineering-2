@@ -11,6 +11,9 @@ from app.models.movie.requests import (
     MovieDeleteRequestModel,
     MovieUpdateRequestModel,
 )
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 from app.repositories.movie_repository import request_model_from_random_json
 from app.utils import SearchType
 from tests.integration.base_database_integration import BaseDatabaseIntegration
@@ -111,12 +114,17 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
             GenreRequestModel(genre_id=genre.id, name=genre.name)
             for genre in created_movie.genres
         ]
-        streaming_names = (
-            [service.name for service in created_movie.streaming_availability]
-            if created_movie.streaming_availability
-            and hasattr(created_movie.streaming_availability[0], "name")
-            else created_movie.streaming_availability
-        )
+        streaming_names = [
+            (
+                StreamingProviderRequestModel(
+                    provider_id=service.provider_id,
+                    provider_name=service.provider_name,
+                    logo_path=service.logo_path,
+                    display_priority=service.display_priority,
+                )
+                for service in created_movie.streaming_availability
+            )
+        ]
 
         updated_title = "New title"
         updated_movie = MovieUpdateRequestModel(
