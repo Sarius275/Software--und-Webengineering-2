@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session, joinedload
 
 from app.models import Genre, StreamingServices, PopularMovie
+from app.models.genre.requests import GenreRequestModel
 from app.models.movie.movie import Movie, build_movie_hash
 from app.models.movie.requests import (
     MovieCreateRequestModel,
@@ -510,13 +511,20 @@ def request_model_from_random_json() -> MovieCreateRequestModel | None:
         return None
 
     try:
+        genres = []
+        for genre_dict in movie_data.get("genres", []):
+            genre = GenreRequestModel(
+                genre_id=genre_dict.get("genre_id"), name=genre_dict.get("name")
+            )
+            genres.append(genre)
+
         movie_request = MovieCreateRequestModel(
             movie_id=movie_data.get("movie_id"),
             title=movie_data.get("title"),
             description=movie_data.get("description"),
             release_date=movie_data.get("release_date"),
             poster_path=movie_data.get("poster_path"),
-            genres=movie_data.get("genres", []),
+            genres=genres,
             runtime=movie_data.get("runtime"),
             vote_average=movie_data.get("vote_average"),
             streaming_availability=movie_data.get("streaming_availability", []),
