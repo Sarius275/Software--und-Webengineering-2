@@ -4,6 +4,7 @@ from unittest.mock import patch
 import pytest
 
 from app.models import Movie
+from app.models.genre.requests import GenreRequestModel
 from app.models.movie.requests import (
     MovieRequestModel,
     MovieSearchRequestModel,
@@ -106,11 +107,10 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         old_hash = movie_in_db.hash
         db_session.commit()
 
-        genre_names = (
-            [genre.name for genre in created_movie.genres]
-            if created_movie.genres and hasattr(created_movie.genres[0], "name")
-            else created_movie.genres
-        )
+        genres = [
+            GenreRequestModel(genre_id=genre.id, name=genre.name)
+            for genre in created_movie.genres
+        ]
         streaming_names = (
             [service.name for service in created_movie.streaming_availability]
             if created_movie.streaming_availability
@@ -127,7 +127,7 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
             if hasattr(created_movie.release_date, "strftime")
             else created_movie.release_date,
             poster_path=created_movie.poster_path,
-            genres=genre_names,
+            genres=genres,
             runtime=created_movie.runtime,
             vote_average=created_movie.vote_average,
             streaming_availability=streaming_names,

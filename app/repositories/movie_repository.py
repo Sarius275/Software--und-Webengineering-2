@@ -288,8 +288,6 @@ class MovieRepository(Repository):
                     )
                     return None
 
-                logger.info(movie_from_api.genres)
-
                 movie_from_api_hash = build_movie_hash(
                     movie_id=movie_from_api.movie_id,
                     title=movie_from_api.title,
