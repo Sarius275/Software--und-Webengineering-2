@@ -230,7 +230,7 @@ class TMDBInterface:
     def search_movies(
         self,
         search_type: SearchType,
-        query_value: str,
+        query_value: str | int,
         total_pages: int = 1,
     ) -> List[MovieCreateRequestModel]:
         """

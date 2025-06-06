@@ -228,16 +228,35 @@ class MovieRepository(Repository):
         )
 
         movies_as_response_models = []
+        search_range = min(
+            request_model.limit - request_model.offset, request_model.limit
+        )
         for movie in movies:
             movies_as_response_models.append(MovieResponseModel.convert(movie))
 
-        if (
-            not movies_as_response_models
-            or len(movies_as_response_models) + 1 != request_model.limit
-        ):
-            movies_from_api = self.movie_api.search_movies(
-                search_type=request_model.search_type, query_value=request_model.value
-            )
+        if len(movies_as_response_models) < request_model.limit:
+            movies_from_api = []
+            pages = (request_model.limit // 20) + 1
+
+            if request_model.search_type == SearchType.TITLE:
+                movies_from_api = self.movie_api.search_movies(
+                    search_type=request_model.search_type,
+                    query_value=request_model.value,
+                    total_pages=pages,
+                )
+            elif request_model.search_type == SearchType.GENRE:
+                genre = (
+                    session.query(Genre)
+                    .filter(Genre.name.ilike(search_pattern))
+                    .first()
+                )
+
+                movies_from_api = self.movie_api.search_movies(
+                    search_type=request_model.search_type,
+                    query_value=genre.id,
+                    total_pages=pages,
+                )
+
             if not movies_from_api:
                 logger.info(
                     f"No further films were found by the api {len(movies_as_response_models)} films are returned"
@@ -246,7 +265,7 @@ class MovieRepository(Repository):
 
             movie_ids = {movie.id for movie in movies}
             for movie_from_api in movies_from_api:
-                if len(movies_as_response_models) >= request_model.limit:
+                if len(movies_as_response_models) >= search_range:
                     break
 
                 if movie_from_api.movie_id not in movie_ids:
@@ -256,13 +275,13 @@ class MovieRepository(Repository):
                         )
                         continue
 
-                    movies_as_response_models.append(
-                        self.search_movie_by_id(
-                            request_model=MovieRequestModel(
-                                movie_id=movie_from_api.movie_id
-                            )
-                        )
-                    )
+                    # movies_as_response_models.append(
+                    #    self.search_movie_by_id(
+                    #        request_model=MovieRequestModel(
+                    #            movie_id=movie_from_api.movie_id
+                    #        )
+                    #    )
+                    # )
                     movie_ids.add(movie_from_api.movie_id)
 
         for movie in movies_as_response_models:
