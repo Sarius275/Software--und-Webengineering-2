@@ -36,7 +36,7 @@ class MovieCreateRequestModel:
 # Remove this method later
 def random_movie_from_mock_data():
     file_path = os.path.join(
-        os.path.dirname(__file__), "..", "..", "..", "services", "mock_movies.json"
+        os.path.dirname(__file__), "..", "..", "..", "services", "popular_movies.json"
     )
 
     try:

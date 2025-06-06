@@ -17,6 +17,7 @@ from app.repositories.movie_repository import (
     MovieRepository,
     request_model_from_random_json,
 )
+from app.models.genre.requests import GenreRequestModel
 from app.utils.enums import SearchType
 
 
@@ -58,9 +59,6 @@ class TestMovieRepository:
     ):
         """Test if a movie can be successful created"""
         mock_session = MagicMock()
-
-        # Korrigiere die Genres, damit sie GenreRequestModel-Objekte sind
-        from app.models.genre.requests import GenreRequestModel
 
         movie_create_request.genres = [GenreRequestModel(genre_id=28, name="Action")]
 

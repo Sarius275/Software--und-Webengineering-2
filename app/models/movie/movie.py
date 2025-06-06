@@ -22,8 +22,8 @@ from app.repositories import Base
 movie_genre = Table(
     "movie_genre",
     Base.metadata,
-    Column("movie_id", Integer, ForeignKey("movies.id")),
-    Column("genre_id", Integer, ForeignKey("genres.id")),
+    Column("movie_id", Integer, ForeignKey("movies.id", ondelete="CASCADE")),
+    Column("genre_id", Integer, ForeignKey("genres.id", ondelete="CASCADE")),
     UniqueConstraint("movie_id", "genre_id", name="unique_genre_movie"),
 )
 
