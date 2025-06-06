@@ -1,6 +1,7 @@
 # Custom
 describe-commit
 patches/
+*.db
 
 # Logs
 logs/

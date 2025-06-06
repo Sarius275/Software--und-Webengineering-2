@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables"""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    DEV_MODE: bool = False
+
     # Database configuration
     DB_ROOT_PASSWORD: str = ""
     DB_DATABASE: str = "moviematcher"
@@ -46,6 +49,16 @@ class Settings(BaseSettings):
     # Swagger configuration
     FLASK_ENV: str = "development"
     FLASK_DEBUG: int = 1
+
+    @property
+    def SQLALCHEMY_DATABASE_URI(self) -> str:
+        if self.DEV_MODE:
+            return "sqlite:///development.db"
+        else:
+            return (
+                f"mariadb+mariadbconnector://{self.DB_USER}:{self.DB_PASSWORD}"
+                f"@{self.DB_HOST}/{self.DB_DATABASE}"
+            )
 
 
 settings = Settings()
