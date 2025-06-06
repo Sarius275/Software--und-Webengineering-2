@@ -65,6 +65,13 @@ group-repository-tests:
     - python -m pytest tests/repositories/test_group_repository.py -v --cov=app/repositories/group_repository.py
   allow_failure: false
 
+voting-repository-tests:
+  extends: .test-base
+  script:
+    - python -m pytest tests/repositories/test_voting_repository.py -v --cov=app/repositories/voting_repository.py
+  allow_failure: false
+
+
 services-tests:
   extends: .test-base
   script:
