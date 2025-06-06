@@ -1,0 +1,2404 @@
+[
+  {
+    "movie_id": 552524,
+    "title": "Lilo & Stitch",
+    "description": "Der Film enthält Sequenzen, die sich auf photosensitive Menschen oder Menschen mit photosensitiver Epilepsie auswirken könnten.  Alle lieben Stitch. Und Lilo. Und noch besser sind sie live und in Action! Erlebe (d)ein blaues Wunder, wenn ein leicht durchgeknallter, aber liebenswerter Außerirdischer Hawaii auf den Kopf stellt, dabei das Herz eines kleinen Mädchens erobert und letztlich ihre Familie rettet. Freu dich auf ein außergewöhnliches Kinoerlebnis mit ganz viel Herz und noch mehr Spaß. Mit Stitch ist das Chaos eben immer nur einen Schritt entfernt!",
+    "release_date": "2025-05-17",
+    "poster_path": "/n18725mrFHP3dUyc6fxeIQnNxJR.jpg",
+    "genres": [
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.1,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1233413,
+    "title": "Blood & Sinners",
+    "description": "Beim Versuch, ihr von Problemen geplagtes Leben hinter sich zu lassen, kehren Zwillingsbrüder in ihre Heimatstadt zurück, um dort einen Neuanfang zu wagen. Doch schon bald müssen sie feststellen, dass bei ihrer Rückkehr ein noch größeres Übel auf sie wartet.",
+    "release_date": "2025-04-16",
+    "poster_path": "/445HsfnktkmM5y4cr62vYGzfo6h.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.53,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 950387,
+    "title": "Ein Minecraft Film",
+    "description": "Vier Außenseiter werden durch ein geheimnisvolles Portal gezogen – mitten in ein skurriles kubisches Wunderland, das von der Vorstellungskraft lebt. Um wieder nach Hause zu kommen, begeben sie sich mit dem Handwerker Steve auf eine magische Reise. Es wird ein Abenteuer, das von allen Mut verlangt – auch den, sich wieder mit den Eigenschaften zu verbinden, die jeden von ihnen kreativ machen.",
+    "release_date": "2025-03-31",
+    "poster_path": "/wf4qB9E5g8VOYFspFH24EY6JifM.jpg",
+    "genres": [
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.498,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1257960,
+    "title": "Sikandar",
+    "description": "Ein unerschrockener junger Mann will sich nicht länger mit der um sich greifenden Korruption abfinden und für sein Volk kämpfen, das endgültig genug Ungerechtigkeiten erfahren hat.",
+    "release_date": "2025-03-29",
+    "poster_path": "/aOOx5J2NyLAktNSgDZbkYNsLyv4.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.2,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 870028,
+    "title": "The Accountant 2",
+    "description": "Christian Wolff hat ein Talent dafür, komplizierte Probleme zu lösen. Als ein alter Weggefährte ermordet wird und eine kryptische Nachricht hinterlässt, in der es heißt, man solle „den Accountant finden“, ist Wolff gezwungen, sich des Falls anzunehmen. Bald erkennt er, dass drastische Schritte unumgänglich sind. Also zieht er seinen entfremdeten und hochgefährlichen Bruder Brax als Verstärkung heran. Gemeinsam mit Marybeth Medina, der stellvertretenden Direktorin des US-Finanzministeriums, decken sie eine tödliche Verschwörung auf. Dadurch geraten sie ins Visier eines skrupellosen Netzwerks von Killern, die vor nichts zurückschrecken, um ihre Geheimnisse zu vertuschen.",
+    "release_date": "2025-04-23",
+    "poster_path": "/jSTogPlJlU7i0pOnkQFpQnfhxYF.jpg",
+    "genres": [
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.139,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 757725,
+    "title": "Shadow Force - Die letzte Mission",
+    "description": "Die Agenten Kyrah und Isaac waren die Anführer einer multinationalen Spezialeinheit namens Shadow Force – sie brachen aber die strengen Regeln der Organisation, als sie sich ineinander verliebten. Um ihren gemeinsamen Sohn vor der Vergeltung der ehemaligen Mitkämpfer und ihrem rachsüchtigen Boss zu schützen, gehen sie in den Untergrund. Gnadenlos werden sie mit einem hohen Kopfgeld gejagt und für ihre Familie geht es bei diesem Kampf um alles!",
+    "release_date": "2025-05-01",
+    "poster_path": "/bQjIC2Lscy8oNBioD4P1gcbze67.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.107,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1197306,
+    "title": "A Working Man",
+    "description": "Levon Cade hat eine erfolgreiche Militärkarriere im Bereich Geheimoperationen hinter sich gelassen, um ein einfaches Leben als Arbeiter auf dem Bau zu führen. Als jedoch die Tochter seines Vorgesetzten, die für ihn wie eine Tochter ist, von einem Menschenhändlerring entführt wird, zieht er noch einmal in den Kampf. Bei seiner Suche stößt er auf eine Welt voller Korruption, die selbst seine schlimmsten Vorstellungen übertrifft.",
+    "release_date": "2025-03-26",
+    "poster_path": "/se0zJXl4GXvSOgDFhUcOtsiX6Me.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.7,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 574475,
+    "title": "Final Destination Bloodlines",
+    "description": "Immer wieder wird die Studentin Stefanie von einem schrecklichen Albtraum heimgesucht. Sie beschließt, in ihre Heimatstadt zurückzukehren. Dort hofft sie, die einzige Person zu finden, die den Teufelskreis durchbrechen und ihre gesamte Familie vor dem grausamen Tod bewahren kann, der sie alle unweigerlich erwartet …",
+    "release_date": "2025-05-14",
+    "poster_path": "/sQa9tOrVnmaNtuAIPtwU9SFsI6F.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.972,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1411773,
+    "title": "The Last Stand of Ellen Cole",
+    "description": "",
+    "release_date": "2024-10-18",
+    "poster_path": "/oq1pGVQ2t3Cy4v7sA4LRhNjtZuJ.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.2,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 575265,
+    "title": "Mission: Impossible - The Final Reckoning",
+    "description": "Die Jagd ist noch nicht vorbei: Ethan Hunt und sein Team von der legendären Impossible Mission Force (IMF) sehen sich weiterhin einer extrem mächtigen und die Welt bedrohgenden künstlichen Intelligenz, die nur die „Entität\" genannt wird, gegenüber. Dafür müssen sie das den Namen „Sewastopol“ tragende russische U-Boot finden, dem eine Schlüsselrolle in diesem brodelnden Konflikt zukommt. Doch mit diesem Ziel sind Hunt und sein Team natürlich nicht alleine: Auch Gabriel, letztlich ein Handlanger der Entität, sucht fieberhaft nach der Sewastopol. Denn für ihn ist sie der Schlüssel, der sozusagen das Tor zur Hölle auf Erden öffnet, mit dem die Welt ins Chaos gestürzt werden kann. Gabriel scheint in diesem erbitterten Kampf eine Geheimwaffe in der Hinterhand zu haben, denn er und Hunt haben offenbar eine gemeinsame Vergangenheit, die den IMF-Agenten nun endgültig einholt...",
+    "release_date": "2025-05-17",
+    "poster_path": "/6BUnmGbYufxvReIahkRNPxKP9j9.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.165,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 299536,
+    "title": "Avengers: Infinity War",
+    "description": "Der mächtige Titan Thanos  hat es sich zur Aufgabe gemacht das halbe Universum auszulöschen. Um diesen perfiden Plan Realität werden zu lassen, benötigt er allerdings zuerst alle sechs Infinity-Steine, die ihm in Verbindung mit einem speziell gefertigten Handschuh, gottgleiche Kräfte verleihen. Da sich unglücklicherweise auch auf der Erde zwei dieser Steine befinden, betraut er seine treu ergebene Black Order mit deren Beschaffung. Sowohl die Avengers, als auch die Guardians of the Galaxy und Thor erfahren jedoch von Thanos' Plänen und stellen sich dem Schurken entgegen. Doch mit einen derart mächtigen Gegner hatte es bisher keiner von ihnen zu tun...",
+    "release_date": "2018-04-25",
+    "poster_path": "/uoXC8LdLIjF3wyXNGVSwQ6JMaDb.jpg",
+    "genres": [
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.2,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1284120,
+    "title": "The Ugly Stepsister",
+    "description": "Elvira hat genug vom Dasein im Schatten ihrer bildhübschen Stiefschwester Agnes. Um die Blicke von Prinz Julian, dem begehrtesten Junggesellen des gesamten Königreichs, auf sich zu ziehen, ist ihr jedes Mittel recht. Unter Einsatz von Blut, Schweiß und Tränen schreckt Elvira vor nichts zurück, um den Prinzen für sich zu gewinnen.",
+    "release_date": "2025-03-07",
+    "poster_path": "/uOkB9tuJPyy3KBpA3fXxEnyb2Tu.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.036,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 436969,
+    "title": "The Suicide Squad",
+    "description": "Die Regierung schickt die gefährlichsten Superschurken der Welt auf die abgelegene und von feindlichen Truppen besetzte Insel Corto Maltese. Bewaffnet mit High-Tech-Waffen ziehen die rehabilitierten Verbrecher auf einer selbstmörderischen Suchmission durch den gefährlichen Dschungel. Einzig Colonel Rick Flag ist dazu abgestellt, dafür zu sorgen, dass die schurkische Trupppe nicht komplett außer Kontrolle gerät.",
+    "release_date": "2021-07-28",
+    "poster_path": "/zNrFrmShSsu0bZfa6paQ2Dhv7En.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.486,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 284054,
+    "title": "Black Panther",
+    "description": "Aufgrund von Bodenschätzen außerirdischen Ursprungs ist das afrikanische Königreich Wakanda unermesslich reich. Nur hier kommt das Vibrationen jeder Art und Stärke absorbierende Mineral Vibranium vor. Den Bewohnern von Wakanda ist sehr daran gelegen, vor den Augen Fremder verborgen zu bleiben.  Reichtum weckt Begehrlichkeiten, und es braucht einen starken Führer, ihn zu verteidigen: Den Black Panther! Die Verantwortung des Black Panther wird vom König Wakandas an den jeweiligen Nachfolger weitergegeben. Und so nimmt T’Challa die Bürde und die Würde des ihm vorbestimmten Schicksals von seinem Vater T’Chaka nach dessen tragischen Tod entgegen.",
+    "release_date": "2018-02-13",
+    "poster_path": "/l6y476RPWK35Y7zmiMPcih4uU7A.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.4,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 568770,
+    "title": "Poseída",
+    "description": "",
+    "release_date": "2025-06-05",
+    "poster_path": "/t9MqBGo9BWainDLms66YLiDr5aS.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.714,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 822119,
+    "title": "Captain America: Brave New World",
+    "description": "Einfache, freundschaftliche Meetings scheint es für Sam Wilson aka Captain America nicht zu geben. Denn das Treffen mit dem gerade erst ins Amt gewählten US-Präsidenten Thaddeus Ross verwickelt den Avenger mit dem ikonischen Vibranium-Schild in einen Konflikt globalen Ausmaßes. Doch noch ist Zeit, die Welt davor zu bewahren, ins absolute Chaos zu stürzen. Nur drängt die Zeit...",
+    "release_date": "2025-02-12",
+    "poster_path": "/b8c6rRVmDBV7TxaCloYGUMcWpNf.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.072,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 315635,
+    "title": "Spider-Man: Homecoming",
+    "description": "Nach seinem Aufeinandertreffen mit den Avengers ist Peter Parker alias Spider-Man wieder zurück in New York, wo er bei seiner Tante May wohnt. Seitdem er mit bzw. gegen die anderen Helden kämpfte, fragt er sich, ob er mit seinen herausragenden Fähigkeiten nicht mehr machen sollte, als nur die freundliche Spinne aus der Nachbarschaft zu sein, die den einen oder anderen Einbruch verhindert und Taschendiebe stoppt. Doch daneben muss der von seinem neuen Mentor Tony Stark geförderte Jugendliche auch noch den Alltag auf die Reihe bekommen, den Alltag als Teenager an einer Highschool, wo er sich in Liz verguckt hat. Blöd, dass ausgerechnet in dieser Situation ein Bösewicht für Unruhe sorgt, der technisch bestens ausgestattet ist und von Rachedurst getrieben: der Vogelmann Vulture.",
+    "release_date": "2017-07-05",
+    "poster_path": "/elU7H73qN3WEQmmfdn0CdH3q8H8.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.3,
+    "streaming_availability": [
+      "Netflix",
+      "Amazon Prime Video",
+      "RTL+",
+      "Netflix Standard with Ads",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 1241436,
+    "title": "Warfare",
+    "description": "Ein Platoon junger Navy Seals soll das Haus einer irakischen Familie besetzen, um ein aufständisches Gebiet abzusichern. Zuerst läuft alles nach Plan. Sie halten die Bewohner in Schach und verteilen sich in dem zweistöckigen Gebäude, um die Umgebung zu beobachten. Als sie eine bewaffnete Gruppe Männer bemerken, ist es schon zu spät.",
+    "release_date": "2025-04-09",
+    "poster_path": "/4TNQmN2Vt99xSnhsuN7W6KIhpkA.jpg",
+    "genres": [
+      {
+        "genre_id": 10752,
+        "name": "Kriegsfilm"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.3,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 447273,
+    "title": "Schneewittchen",
+    "description": "Schneewittchen ist jung und schön. Deshalb wird ihre Stiefmutter, die böse Königin, regelrecht vom Neid zerfressen. Denn sie will um jeden Preis die schönste Frau im ganzen Land sein, doch wegen ihrer Stieftochter wird daraus eben nichts. Das lässt sie auch der magische Spiegel (Stimme im englischen Original: Patrick Page) regelmäßig wissen. Schneewittchens Leben bei der Königin wird deshalb immer unerträglicher. Also fasst sie sich eines Tages ein Herz und ergreift die Flucht. Ihr Weg führt sie tief in den Wald, wo sie schließlich auf ein Haus stößt und sich darin versteckt. Was sie jedoch nicht weiß: Dort leben die sieben Zwerge Pimpel, Chef, Seppel, Brummbär, Happy, Schlafmütz und Hatschi.",
+    "release_date": "2025-03-12",
+    "poster_path": "/11EgmkaY6B6pXjtkmWnpDAvqMZH.jpg",
+    "genres": [
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 4.288,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 321612,
+    "title": "Die Schöne und das Biest",
+    "description": "Belle ist eine ebenso kluge wie anmutige junge Frau, die gemeinsam mit ihrem etwas verschrobenen Vater Maurice ein ruhiges und zufriedenes Leben in dem kleinen Dorf Villeneuve lebt. Ihr beschaulicher Alltag wird nur durch den selbstverliebten Schönling Gaston gestört, der Belle regelmäßig den Hof macht und sich auch durch ihre Ablehnung nicht abschrecken lässt. Da gerät Belles Vater während einer Reise in die Fänge des Biestes, das in einem verwunschenen Schloss in der Nähe des Dorfes wohnt. Das Biest war einst ein selbstsüchtiger Prinz, der dazu verflucht wurde, als hässliches Ungeheuer zu leben, bis er jemanden dazu bringen kann, ihn trotz seines abschreckenden Äußeren wahrlich zu lieben. Doch davon ahnt Belle noch nichts, als sie sich selbstlos anstatt ihres Vaters in die Gefangenschaft des Biestes begibt. Erst langsam freundet sie sich mit den ebenfalls verzauberten Bediensteten im Schloss an und beginnt zu ahnen, dass hinter der abscheulichen Fassade des Biestes noch mehr steckt.",
+    "release_date": "2017-03-16",
+    "poster_path": "/2fZ8FQXplJPA9EloPH7Fkaw4mQX.jpg",
+    "genres": [
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.972,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 376867,
+    "title": "Moonlight",
+    "description": "Der neunjährige, „Little“ genannte Chiron spricht nicht viel. Er frisst den Kummer in sich hinein, den seine alleinerziehende Mutter Paula mit ihrer Cracksucht verursacht. Es braucht eine Ersatzfamilie, den Drogenhändler Juan und dessen Freundin Teresa, damit sich der Junge langsam öffnet. Als Teenager hat Chiron dann starke Probleme an der Highschool. Schließlich, mit Ende 20, hat Chiron die Opferrolle abgelegt. Er nennt sich Black und macht sein Geld als Drogendealer. Ein überraschender Anruf von Kevin aber löst etwas in ihm aus: Der Freund von früher, inzwischen ein Koch, bittet Black, ihn in Miami zu besuchen...",
+    "release_date": "2016-10-21",
+    "poster_path": "/qsBqDYSg7bBlxVGQNyK5V9aFVha.jpg",
+    "genres": [
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.4,
+    "streaming_availability": [
+      "MUBI",
+      "MUBI Amazon Channel",
+      "Joyn Plus",
+      "Kabel Eins Classics Amazon Channel",
+      "Seven Entertainment Amazon Channel",
+      "Magenta TV+"
+    ]
+  },
+  {
+    "movie_id": 11544,
+    "title": "Lilo & Stitch",
+    "description": "Weil das Alien namens Stitch nur auf Zerstörung programmiert ist, soll der garstige Kerl eliminiert werden. Ihm gelingt die Flucht nach Hawaii, wo er von dem einsamen Mädchen Lilo aufgenommen wird, das Stitch für ein Hündchen hält. Zunächst hat Stich nur Mätzchen im Kopf, als aber außerirdische Kopfgeldjäger Jagd auf ihn machen, ist er gezwungen, sich mit Lilo zu arrangieren.",
+    "release_date": "2002-06-21",
+    "poster_path": "/yRbdxf23SwgZ04kTZF5cmTEWu9e.jpg",
+    "genres": [
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.6,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 297762,
+    "title": "Wonder Woman",
+    "description": "Diana stammt von Themyscira, der Insel der Amazonen, wo Frauen regieren und es keine Männer gibt. Doch auch auf dem paradiesisch wirkenden Eiland geht es um Macht und Kampf. Schon als Kind lernt Diana von ihrer Tante Antiope das Kämpfen. Als der amerikanische Pilot Steve Trevor auf der Insel strandet und von einem grauenvollen Krieg berichtet, der in der Welt der Menschen tobt, vermutet Diana dahinter das Wirken des vor langer Zeit verbannten Kriegsgottes Ares. So folgt sie Steve in unsere Welt und lässt ihr Zuhause mit ihrer Mutter, Königin Hippolyta, hinter sich, um Ares dort zu suchen, wo das Schlachtgetümmel am dichtesten ist. Doch in den Wirren des Ersten Weltkriegs bekommt sie es zunächst mit dem deutschen Heerführer General Ludendorff und dessen getreuer Wissenschaftlerin Dr. Maru zu tun, die den Krieg mit allen Mitteln für sich entscheiden wollen …",
+    "release_date": "2017-05-30",
+    "poster_path": "/j3RkGeFgG0gv5HDDZ1KVT5BkYSn.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.2,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 1241894,
+    "title": "Woodwalkers",
+    "description": "Auf den ersten Blick sieht Carag aus wie ein ganz normaler Junge, doch hinter seinen leuchtenden Augen verbirgt sich ein unglaubliches Geheimnis: Carag ist ein Gestaltwandler. Als Berglöwe ist er in der Wildnis aufgewachsen und lebt nun in seiner Jungengestalt in der Menschenwelt. Erst als Carag in der Clearwater High aufgenommen wird, einem geheimen Internat für Woodwalker wie ihn, verspürt er ein Gefühl von Heimat. In Holly, einem frechen Rothörnchen, und Brandon, einem schüchternen Bison, findet er schnell Freunde. Und die kann Carag gut gebrauchen – denn die Welt der Woodwalker steckt voller Rätsel und Gefahren …",
+    "release_date": "2024-10-17",
+    "poster_path": "/n84V8SLmc7242ltKRePD5uvP8Xb.jpg",
+    "genres": [
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.1,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1199974,
+    "title": "Párvulos: Hijos Del Apocalipsis",
+    "description": "",
+    "release_date": "2024-10-18",
+    "poster_path": "/oAj9KEuPZgQjd0UO2VmBqAY0wnd.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.433,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 447273,
+    "title": "Schneewittchen",
+    "description": "Schneewittchen ist jung und schön. Deshalb wird ihre Stiefmutter, die böse Königin, regelrecht vom Neid zerfressen. Denn sie will um jeden Preis die schönste Frau im ganzen Land sein, doch wegen ihrer Stieftochter wird daraus eben nichts. Das lässt sie auch der magische Spiegel (Stimme im englischen Original: Patrick Page) regelmäßig wissen. Schneewittchens Leben bei der Königin wird deshalb immer unerträglicher. Also fasst sie sich eines Tages ein Herz und ergreift die Flucht. Ihr Weg führt sie tief in den Wald, wo sie schließlich auf ein Haus stößt und sich darin versteckt. Was sie jedoch nicht weiß: Dort leben die sieben Zwerge Pimpel, Chef, Seppel, Brummbär, Happy, Schlafmütz und Hatschi.",
+    "release_date": "2025-03-12",
+    "poster_path": "/11EgmkaY6B6pXjtkmWnpDAvqMZH.jpg",
+    "genres": [
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 4.288,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1397832,
+    "title": "Die schwarze Witwe",
+    "description": "Als ein Mann tot aufgefunden wird, lassen die Ermittlungen in diesem Thriller nach wahren Begebenheiten die perfekte Fassade seiner Witwe bröckeln und enthüllen ein Doppelleben.",
+    "release_date": "2025-05-29",
+    "poster_path": "/qBD7iq4l3P8L66e3X2sQznPPXAY.jpg",
+    "genres": [
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.474,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 1417059,
+    "title": "Mountainhead",
+    "description": "",
+    "release_date": "2025-06-01",
+    "poster_path": "/jZKK5mFKWbquxhAGMkRJtNYwk0I.jpg",
+    "genres": [
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.465,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 293167,
+    "title": "Kong: Skull Island",
+    "description": "Ein sehr vielfältiges Team aus Wissenschaftlern, Soldaten und Abenteurern macht sich gemeinsam auf die Reise zu einer unerforschten Pazifikinsel: Die Insel birgt nicht nur Naturschönheiten, sondern auch große Gefahren, weil die Entdecker nicht ahnen, dass sie in das Revier des gewaltigen Kong eindringen. Weitab von der Zivilisation kommt es dort zur ultimativen Konfrontation zwischen Mensch und Natur. Schnell entwickelt sich die Forschungsreise zum Überlebenskampf, in dem es nur noch darum geht, dem urweltlichen Eden zu entkommen. Denn Menschen haben dort nichts verloren...",
+    "release_date": "2017-03-08",
+    "poster_path": "/hyTtTW9SMeMmz7mN9SpPWpi7qh4.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.545,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Sky Go",
+      "WOW",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 541671,
+    "title": "Ballerina",
+    "description": "Eve Macarro schwört Vergeltung für den Mord an ihrer Familie. Der Film, der während der Ereignisse von „John Wick: Kapitel 3“ spielt, folgt der jungen Rächerin, die bei den berüchtigten Ruska-Roma ihre Ausbildung in der Kunst des Tötens beginnt.",
+    "release_date": "2025-06-04",
+    "poster_path": "/w7FnZ4Si2kjeiF95HIK9hIZijCu.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.5,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 977294,
+    "title": "Tin Soldier",
+    "description": "In einem besonderen Programm werden Veteranen der US-Armee für ihren weiteren Lebensweg ausgebildet. Doch die Regierung bekommt es langsam mit der Angst zu tun, was das einem Kult ähnelnde System mit seiner Armee aus schwer bewaffneten, bestens ausgebildeten und folgsamen Kampfmaschinen anrichten könnte..",
+    "release_date": "2025-05-22",
+    "poster_path": "/iuMFEUiW1eYcb5LLFYVRIeJWpMF.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.0,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 181808,
+    "title": "Star Wars: Die letzten Jedi",
+    "description": "Die planetenvernichtende Starkiller-Basis der Ersten Ordnung ist zwar zerstört, die Neue Republik nach der vorherigen Zerstörung von fünf Welten aber massiv geschwächt. Sie steht am Abgrund und wird nur noch von Generalin Leias Widerstand verteidigt, für den auch Pilot Poe Dameron und der desertierte Ex-Sturmtruppler Finn kämpfen. Rey, mit den Erfahrungen ihres ersten großen Abenteuers in den Knochen, geht unterdessen bei Luke Skywalker auf dem Inselplaneten Ahch-To in die Lehre. Luke ist der letzte Jedi, der letzte Vertreter des Ordens, auf dem die Hoffnung ruht, dass Frieden in der Galaxis einkehrt. Doch die Erste Ordnung wirft ihren Schatten auch auf Luke und Rey: Der verlorene, ehemalige Schützling des alten Meisters, Kylo Ren, hat die finstere Mission noch längst nicht beendet, die ihm der sinistere Strippenzieher Snoke auftrug ...",
+    "release_date": "2017-12-13",
+    "poster_path": "/cBRoeauknmTrcmv7jAbFKluOtSV.jpg",
+    "genres": [
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.776,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1232933,
+    "title": "Fear Below",
+    "description": "Ein Team von Berufstauchern soll in Australien in den 1940er-Jahren ein versunkenes Auto in einem Fluss orten und bergen. Bei ihren Bemühungen werden sie von einem äußerst aggressiven Bullenhai gestört, der in den Gewässern jagt.",
+    "release_date": "2025-05-02",
+    "poster_path": "/24uJJJSRYwxHfNAqVCUmqjtmXgz.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.4,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 464052,
+    "title": "Wonder Woman 1984",
+    "description": "Diana Prince wird während des Kalten Krieges in den 1980ern in einen Konflikt mit der Sowjetunion verwickelt und trifft dabei auf eine ebenbürtige Gegenspielerin namens Cheetah.",
+    "release_date": "2020-12-16",
+    "poster_path": "/ftwMLX86qWcE3GI8wwfeLotorAc.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.4,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 497698,
+    "title": "Black Widow",
+    "description": "Nachdem sie das Sokovia-Abkommen abgelehnt und Steve Rogers zur Flucht verholfen hat, befindet sich Natasha Romanoff auf der Flucht. Von der Regierung gejagt, führt sie ihr Weg nach Russland, wo sie auf alte Verbündete und neue Feinde trifft.",
+    "release_date": "2021-07-07",
+    "poster_path": "/gkyoYo9d6g98xjScnZwh3nL2Yfp.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.2,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1403735,
+    "title": "లైలా",
+    "description": "",
+    "release_date": "2025-02-14",
+    "poster_path": "/l4gsNxFPGpzbq0D6QK1a8vO1lBz.jpg",
+    "genres": [
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.0,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 299534,
+    "title": "Avengers: Endgame",
+    "description": "Thanos hat also tatsächlich Wort gehalten, seinen Plan in die Tat umgesetzt und die Hälfte allen Lebens im Universum ausgelöscht. Die Avengers? Machtlos. Iron Man und Nebula sitzen auf dem Planeten Titan fest, während auf der Erde absolutes Chaos herrscht. Doch dann finden Captain America und die anderen überlebenden Helden auf der Erde heraus, dass Nick Fury vor den verheerenden Ereignissen gerade noch ein Notsignal absetzen konnte, um Verstärkung auf den Plan zu rufen. Die Superhelden-Gemeinschaft bekommt mit Captain Marvel kurzerhand tatkräftige Unterstützung im Kampf gegen ihren vermeintlich übermächtigen Widersacher. Und dann ist da auch noch Ant-Man, der wie aus dem Nichts auftaucht und sich der Truppe erneut anschließt, um die ganze Sache womöglich doch noch zu einem guten Ende zu bringen …",
+    "release_date": "2019-04-24",
+    "poster_path": "/ibO8Pj0aA1nwj3Q9FMpMcYZkdCA.jpg",
+    "genres": [
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.2,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 986056,
+    "title": "Thunderbolts*",
+    "description": "Marvel Studios und eine Crew von Indie-Veteranen, die sich selbst verkauft haben, präsentieren Thunderbolts*, ein unkonventionelles Team bestehend aus der depressiven Attentäterin Yelena Belova zusammen mit den sonderbarsten Außenseitern des MCU. Neben einigen spannenden neuen Gesichtern, bringt der Film außerdem die Marvel-Cinematic-Universe-Charaktere Bucky Barnes, Red Guardian, John Walker, Taskmaster, Ghost und Valentina Allegra de Fontaine zurück auf die Leinwand",
+    "release_date": "2025-04-30",
+    "poster_path": "/7valL7vfG9nB3nwlNhPsrodceBp.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.4,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 567609,
+    "title": "Ready or Not - Auf die Plätze, fertig, tot",
+    "description": "Es sollte eigentlich der schönste Tag ihres Lebens werden, denn die junge Grace steht kurz davor, ihren geliebten Alex Le Domas zu heiraten. Die Einführung in die ebenso exzentrische wie schwer reiche Familie geht allerdings alles andere als feierlich vonstatten. Anlässlich der Hochzeit gilt es für den Le-Domas-Klan nämlich allen voran, eine Tradition zu wahren. Und die besagt nun mal, dass ein neues Familienmitglied mit einem Spiel eingeführt werden soll. Und ehe sich Grace versieht, befindet sie sich in einem perfiden Katz-und-Maus-Spiel um Leben und Tod in dem riesigen Anwesen, das über das altbekannte Versteckspiel weit hinausgeht. Brutal und mit allen möglichen Waffen wird Jagd auf Grace gemacht, doch die frisch gebackene Ehefrau hat gar nicht vor, kampflos aufzugeben - und bekommt in dem unerbittlichen Kampf ums Überleben außerdem schon bald Unterstützung...",
+    "release_date": "2019-08-21",
+    "poster_path": "/8KxdQAakZ3mhM8e887ppuX2BVWG.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.0,
+    "streaming_availability": [
+      "Netflix",
+      "Disney Plus",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 680,
+    "title": "Pulp Fiction",
+    "description": "Vincent Vega und Jules Winnfield holen für ihren Boss Marsellus Wallace eine schwarze Aktentasche aus einer Wohnung ab. Drei Jungs, die ihnen dabei im Weg stehen, lassen ihr Leben. Die Killer machen sich mit einem vierten Jungen als Geisel auf den Weg ins Hauptquartier. Doch als das Auto über eine Straßenerhöhung schaukelt, erschießt Vincent aus Versehen die Geisel. Um den blutverspritzten Wagen zu reinigen, machen die beiden einen Abstecher zu Jules's Freund Jimmie, wo auf Befehl vom Boss ein Spezialist für schwierige Aufträge zu ihnen stößt: The Wolf...",
+    "release_date": "1994-09-10",
+    "poster_path": "/cZj7z3sCiHmj7aj06S4EYnpaEwB.jpg",
+    "genres": [
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.489,
+    "streaming_availability": [
+      "Paramount Plus",
+      "Paramount+ Amazon Channel",
+      "Paramount Plus Apple TV Channel ",
+      "Kabel Eins Classics Amazon Channel",
+      "Seven Entertainment Amazon Channel",
+      "Magenta TV+"
+    ]
+  },
+  {
+    "movie_id": 181808,
+    "title": "Star Wars: Die letzten Jedi",
+    "description": "Die planetenvernichtende Starkiller-Basis der Ersten Ordnung ist zwar zerstört, die Neue Republik nach der vorherigen Zerstörung von fünf Welten aber massiv geschwächt. Sie steht am Abgrund und wird nur noch von Generalin Leias Widerstand verteidigt, für den auch Pilot Poe Dameron und der desertierte Ex-Sturmtruppler Finn kämpfen. Rey, mit den Erfahrungen ihres ersten großen Abenteuers in den Knochen, geht unterdessen bei Luke Skywalker auf dem Inselplaneten Ahch-To in die Lehre. Luke ist der letzte Jedi, der letzte Vertreter des Ordens, auf dem die Hoffnung ruht, dass Frieden in der Galaxis einkehrt. Doch die Erste Ordnung wirft ihren Schatten auch auf Luke und Rey: Der verlorene, ehemalige Schützling des alten Meisters, Kylo Ren, hat die finstere Mission noch längst nicht beendet, die ihm der sinistere Strippenzieher Snoke auftrug ...",
+    "release_date": "2017-12-13",
+    "poster_path": "/cBRoeauknmTrcmv7jAbFKluOtSV.jpg",
+    "genres": [
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.776,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 302946,
+    "title": "The Accountant",
+    "description": "Christian Wolff ist ein Mathematik-Genie, der mit Zahlen deutlich besser zurechtkommt als mit Menschen. Unter der Tarnung einer kleinstädtischen Steuerberatung arbeitet er als Buchhalter für einige der gefährlichsten Unterweltorganisationen der Welt. Die Steuerfahndungsabteilung des Finanzministeriums unter Leitung von Ray King kommt ihm auf die Spur – deshalb akzeptiert Christian den Auftrag eines legalen Kunden: einer Firma, die Pionierarbeit im Bereich der Robotik leistet: Dort hat nämlich eine Buchhalterin Unstimmigkeiten in Millionenhöhe entdeckt. Doch während Christian ins Labyrinth der Buchführung einsteigt und der Wahrheit immer näher kommt, steigt die Zahl der Todesfälle in seiner Umgebung.",
+    "release_date": "2016-10-13",
+    "poster_path": "/jcSDyD6OAj5RMWh1M8i69hkPzgZ.jpg",
+    "genres": [
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.1,
+    "streaming_availability": [
+      "Netflix",
+      "Amazon Prime Video",
+      "Netflix Standard with Ads",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 299534,
+    "title": "Avengers: Endgame",
+    "description": "Thanos hat also tatsächlich Wort gehalten, seinen Plan in die Tat umgesetzt und die Hälfte allen Lebens im Universum ausgelöscht. Die Avengers? Machtlos. Iron Man und Nebula sitzen auf dem Planeten Titan fest, während auf der Erde absolutes Chaos herrscht. Doch dann finden Captain America und die anderen überlebenden Helden auf der Erde heraus, dass Nick Fury vor den verheerenden Ereignissen gerade noch ein Notsignal absetzen konnte, um Verstärkung auf den Plan zu rufen. Die Superhelden-Gemeinschaft bekommt mit Captain Marvel kurzerhand tatkräftige Unterstützung im Kampf gegen ihren vermeintlich übermächtigen Widersacher. Und dann ist da auch noch Ant-Man, der wie aus dem Nichts auftaucht und sich der Truppe erneut anschließt, um die ganze Sache womöglich doch noch zu einem guten Ende zu bringen …",
+    "release_date": "2019-04-24",
+    "poster_path": "/ibO8Pj0aA1nwj3Q9FMpMcYZkdCA.jpg",
+    "genres": [
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.2,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1001414,
+    "title": "Fear Street: Prom Queen",
+    "description": "Wer wird 1988 an der Shadyside High Prom Queen? Für Außenseiterin Lori geht es bei dem Wettbewerb um alles, und zwar, bevor ein Mörder ins Spiel kommt.",
+    "release_date": "2025-05-23",
+    "poster_path": "/gevScWYkF8l5i9NjFSXo8HfPNyy.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.366,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 986056,
+    "title": "Thunderbolts*",
+    "description": "Marvel Studios und eine Crew von Indie-Veteranen, die sich selbst verkauft haben, präsentieren Thunderbolts*, ein unkonventionelles Team bestehend aus der depressiven Attentäterin Yelena Belova zusammen mit den sonderbarsten Außenseitern des MCU. Neben einigen spannenden neuen Gesichtern, bringt der Film außerdem die Marvel-Cinematic-Universe-Charaktere Bucky Barnes, Red Guardian, John Walker, Taskmaster, Ghost und Valentina Allegra de Fontaine zurück auf die Leinwand",
+    "release_date": "2025-04-30",
+    "poster_path": "/7valL7vfG9nB3nwlNhPsrodceBp.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.4,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1403735,
+    "title": "లైలా",
+    "description": "",
+    "release_date": "2025-02-14",
+    "poster_path": "/l4gsNxFPGpzbq0D6QK1a8vO1lBz.jpg",
+    "genres": [
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.0,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 896536,
+    "title": "Die Legende von Ochi",
+    "description": "Die eigensinnige Yuri lebt mit ihrem Vater auf einer abgelegenen Insel namens Carpathia. Von klein auf schärft man ihr ein, sich vor den geheimnisvollen Tierwesen der Insel, den Ochi, zu fürchten. Doch als Yuri ein einsames Baby-Ochi findet, kommen ihr Zweifel an der Gefährlichkeit der Wesen. Sie lässt ihr Zuhause hinter sich, um das Ochi zurück zu seiner Familie zu bringen, und erlebt das größte Abenteuer ihres Lebens.",
+    "release_date": "2025-04-18",
+    "poster_path": "/dzj1UlDgClDPY1YsJ2XW7h3AKRK.jpg",
+    "genres": [
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.3,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 299537,
+    "title": "Captain Marvel",
+    "description": "Bei einem Einsatz wird die Kree-Soldatin Vers von den Skrull gefangengenommen. Als die Gestaltenwandler auf Anweisung ihres Kapitäns Talos versuchen, mit einer Maschine Informationen aus dem Gehirn ihrer Geisel herauszuziehen, kann Vers mit einer Fluchtkapsel entkommen, woraufhin sie anschließend in den USA der 1990er Jahre durch das Dach einer Videothek kracht. Während die S.H.I.E.L.D.-Agenten Nick Fury und Phil Coulson erst einmal alles daransetzen, die vermeintliche Außerirdische zu fangen, findet Vers schon bald heraus, dass sie offenbar schon einmal auf diesem Planeten war und unter dem Namen Carol Danvers als Kampfpilotin für das US-Militär gearbeitet hat …",
+    "release_date": "2019-03-06",
+    "poster_path": "/rswtOkjZw3VhwPuTlOao3AiBRmz.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.8,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1144430,
+    "title": "Verirrte Kugel 3",
+    "description": "Nach seiner Entlassung aus dem Gefängnis hat Lino nur ein Ziel: Rache für Charas. Gemeinsam mit Julia begibt er sich auf die Spur von Areski, der inzwischen nach Frankreich zurückgekehrt ist. Dort gerät dieser ins Visier von Kommandant Resz und dessen Team. Was folgt, ist eine rasante Verfolgung, in der alte Rechnungen, zerbrechliche Allianzen und explosive Begegnungen aufeinandertreffen. Während sich ehemalige Gegner gezwungen sehen, zusammenzuarbeiten, rückt ein gemeinsamer Feind in den Fokus. Die Jagd nach Gerechtigkeit führt sie durch ein Netz aus Verrat und riskanten Entscheidungen – stets mit dem Ziel, die Wahrheit ans Licht zu bringen.",
+    "release_date": "2025-05-06",
+    "poster_path": "/sTl7X5SxODLP4HfX3w6oTwuJwCa.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.648,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 680,
+    "title": "Pulp Fiction",
+    "description": "Vincent Vega und Jules Winnfield holen für ihren Boss Marsellus Wallace eine schwarze Aktentasche aus einer Wohnung ab. Drei Jungs, die ihnen dabei im Weg stehen, lassen ihr Leben. Die Killer machen sich mit einem vierten Jungen als Geisel auf den Weg ins Hauptquartier. Doch als das Auto über eine Straßenerhöhung schaukelt, erschießt Vincent aus Versehen die Geisel. Um den blutverspritzten Wagen zu reinigen, machen die beiden einen Abstecher zu Jules's Freund Jimmie, wo auf Befehl vom Boss ein Spezialist für schwierige Aufträge zu ihnen stößt: The Wolf...",
+    "release_date": "1994-09-10",
+    "poster_path": "/cZj7z3sCiHmj7aj06S4EYnpaEwB.jpg",
+    "genres": [
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.489,
+    "streaming_availability": [
+      "Paramount Plus",
+      "Paramount+ Amazon Channel",
+      "Paramount Plus Apple TV Channel ",
+      "Kabel Eins Classics Amazon Channel",
+      "Seven Entertainment Amazon Channel",
+      "Magenta TV+"
+    ]
+  },
+  {
+    "movie_id": 1245165,
+    "title": "Abschlussfahrt: Mallorca",
+    "description": "2021. Nach einem Jahr im Lockdown unternimmt eine Gruppe von Schülern ihre Abschlussfahrt nach Mallorca. Ein perfekter Plan, um die verlorene Zeit nachzuholen und Spaß zu haben wie nie zuvor. Doch ein COVID-Ausbruch durchkreuzt ihre Pläne, und sie werden dazu gezwungen, sich im Hotel einzusperren. Über 50 Schüler, ein Hotel, nur zwei Lehrer und sehr viele Minibars. Was kann da schon schiefgehen?",
+    "release_date": "2025-05-30",
+    "poster_path": "/A8E8EqXqETV8ggPiOkHjaBU8H9N.jpg",
+    "genres": [
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.396,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 1297028,
+    "title": "Rosario",
+    "description": "",
+    "release_date": "2025-05-01",
+    "poster_path": "/beLZhuHT97849WkWgty2X1hkWUa.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.2,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 668489,
+    "title": "Havoc",
+    "description": "Ein desillusionierter Detektiv muss tief in die Unterwelt vordringen, um nach einem gescheiterten Drogenraub den Sohn eines mächtigen Mannes zu retten.",
+    "release_date": "2025-04-25",
+    "poster_path": "/9OjrNiZ4Ki4EZtb9sIBAxolxyQQ.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.511,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 339846,
+    "title": "Baywatch",
+    "description": "Mitch Buchannon hat als charismatischer Anführer eines Teams von Rettungsschwimmern alle Hände voll zu tun. Vor allem ein Neuzugang bereitet ihm Sorgen: Matt Brody war einst olympischer Schwimmer, doch wurde nach einem Aufsehen erregenden Zwischenfall verbannt. Nun muss ihn Mitch als PR-Maßnahme in sein Team aufnehmen. Der Neuzugang stellt gleich mal Mitchs Autorität in Frage. Summer hat dagegen ein Auge auf den Neuankömmling geworfen. Allgemein stehen Liebe und Beziehung dem Team immer im Weg. Mitchs Ex Stephanie ist geschäftlich noch weiter seine Partnerin, doch als er sich neu verliebt, reagiert sie eifersüchtig. Und der trottelige Ronnie versucht verzweifelt, bei Sexbombe C.J. zu landen. All das muss aber bald beiseite gewischt werden, denn als Mitch und Matt einer kriminellen Verschwörung auf die Spur kommen, die ihren Strand bedroht, müssen sie alle zusammenarbeiten...",
+    "release_date": "2017-05-25",
+    "poster_path": "/6mcNfRoMJJWAYgbI4C8YoIcxrsN.jpg",
+    "genres": [
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.1,
+    "streaming_availability": [
+      "Sky Go",
+      "WOW"
+    ]
+  },
+  {
+    "movie_id": 1011477,
+    "title": "Karate Kid: Legends",
+    "description": "Nach einer Familientragödie wird das Kung-Fu-Wunderkind Li Fong aus seinem Zuhause in Peking gerissen und muss mit seiner Mutter nach New York City ziehen. Li kämpft damit, seine Vergangenheit hinter sich zu lassen, während er versucht, Anschluss bei seinen neuen Klassenkameraden zu finden. Doch obwohl er nicht kämpfen will, scheint der Ärger ihn zu verfolgen. Als ein neuer Freund seine Hilfe braucht, nimmt Li an einem Karatewettbewerb teil – aber seine Fähigkeiten allein reichen nicht aus. Lis Kung-Fu-Lehrer Mr. Han holt das legendäre Karate Kid Daniel LaRusso zu Hilfe und Li lernt eine neue Art zu kämpfen, indem er die Stile der beiden Meister für den ultimativen Martial-Arts-Showdown miteinander vereint.",
+    "release_date": "2025-05-08",
+    "poster_path": "/8CWuHnSyZqCR6xoQb1RyKGer67L.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.0,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1165642,
+    "title": "Lost in Starlight",
+    "description": "Als ein Astronaut die Erde mit dem Ziel Mars verlässt, stellen die unendlichen Weiten des Alls auch für die Liebe ein Hindernis dar.",
+    "release_date": "2025-05-30",
+    "poster_path": "/bv9xQJjtX71oUVIUqNmZ9Qnnmxi.jpg",
+    "genres": [
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.635,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 676685,
+    "title": "Pandabeer in Afrika",
+    "description": "",
+    "release_date": "2024-03-15",
+    "poster_path": "/rTQEcdM2em5cuXztQmw72U6z4lS.jpg",
+    "genres": [
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.6,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1064213,
+    "title": "Anora",
+    "description": "Die selbstbewusste Anora, eine junge Stripperin aus Brooklyn, erhält die Chance auf einen Ausstieg, als sie Ivan, den Sohn eines Oligarchen, kennenlernt und ihn kurze Zeit später spontan in Las Vegas heiratet. Als die Nachricht Russland erreicht, ist ihr Traum von einer besseren Zukunft jedoch in Gefahr: Ivans Eltern reisen nach New York, um die Ehe zu annullieren.",
+    "release_date": "2024-10-14",
+    "poster_path": "/2lkfpHXGySS0vpGihZ4VbMovWCF.jpg",
+    "genres": [
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.056,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 710258,
+    "title": "Rust - Legende des Westens",
+    "description": "Der berüchtigte Gesetzlose Harland Rust befreit seinen entfremdeten Enkel Lucas aus dem Gefängnis, nachdem Lucas wegen eines versehentlichen Mordes zum Tode durch den Strang verurteilt wurde. Die beiden müssen dem legendären US-Marshal Wood Helm und dem Kopfgeldjäger Fenton „Preacher“ Lang entkommen, die ihnen dicht auf den Fersen sind. Tief vergrabene Geheimnisse steigen empor und eine unerwartete familiäre Bindung beginnt sich zu bilden, während das ungleiche Duo versucht, an der gnadenlosen amerikanischen Grenze zu überleben.",
+    "release_date": "2025-05-01",
+    "poster_path": "/uqeEIMrlDcWn4NDj3VsP6L4RS7B.jpg",
+    "genres": [
+      {
+        "genre_id": 37,
+        "name": "Western"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.3,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1480799,
+    "title": "The Great Escape",
+    "description": "",
+    "release_date": "2023-05-26",
+    "poster_path": "/cc41H0tGevbGc8mMbVlkygoGYBH.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.7,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 939243,
+    "title": "Sonic the Hedgehog 3",
+    "description": "Sonic, Knuckles und Tails treffen auf einen neuen und überaus mächtigen Gegner: Shadow, ein mysteriöser Bösewicht, der über enorme, schier unvorstellbare Kräfte verfügt. Da ihre Fähigkeiten in jeder Hinsicht unterlegen sind, muss Team Sonic eine unerwartete Verbindung eingehen, um Shadow aufzuhalten und die Erde zu beschützen.",
+    "release_date": "2024-12-19",
+    "poster_path": "/xJ3HsAycvBJ3Yp9yEnAMCLctniE.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.712,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 319,
+    "title": "True Romance",
+    "description": "Clarence feiert seinen Geburtstag – allein im Kino. Doch dann setzt sich die sexy Blondine Alabama neben ihn, und keine 24 Stunden später sind die beiden verheiratet. Dass Alabama als Callgirl anschafft, stört Clarence wenig. Kurzerhand legt er Alabamas brutalen Zuhälter um. Und mit dem zufällig erbeuteten Rauschgiftgeld machen sich die beiden auf Hochzeitsreise – im Schlepptau Mafia, Polizei und die Leibwächter eines ziemlich angepissten Filmproduzenten.",
+    "release_date": "1993-09-09",
+    "poster_path": "/r0g4Sk8BXY8eyKPfObbLjWg5ZIT.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.546,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1094473,
+    "title": "Bambi - Eine Lebensgeschichte aus dem Walde",
+    "description": "Ein junges Rehkitz ist geboren, das nun von seiner Mutter und den Tieren des Waldes umgeben ist: seinem Freund, dem Raben, dem Kaninchen, dem Waschbären. Es entdeckt die Welt der Bäume und ihre Geheimnisse. Aber als der Herbst kommt und Bambi sich in offenes Gelände wagt, wird er von Jägern für immer von seiner Mutter getrennt. Von nun an muss das junge Rehkitz lernen, allein zu leben.",
+    "release_date": "2024-10-16",
+    "poster_path": "/kDl5EzMvW1Lr1OiQk0qspBrNZAk.jpg",
+    "genres": [
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 99,
+        "name": "Dokumentarfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.042,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1010818,
+    "title": "Groots erste Schritte",
+    "description": "Nach den Ereignissen in \"Guardians of the Galaxy Vol. 1\" ist Baby Groot endlich bereit, seine ersten Schritte aus dem Blumentopf zu wagen. Er lernt, dabei, dass man zuerst laufen muss, bevor man rennen kann.",
+    "release_date": "2022-08-10",
+    "poster_path": "/sqRyur545Brn7lwNSEV8CynfGL1.jpg",
+    "genres": [
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.0,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 762509,
+    "title": "Mufasa: Der König der Löwen",
+    "description": "Der verwaiste Mufasa ist verloren und allein, bis er auf Taka, den Erben einer königlichen Blutlinie, trifft. Dies ist der Beginn einer sagenhaften Reise, welche die Verbundenheit der beiden auf die Probe stellt, als sie sich einem tödlichen Feind gegenübersehen.",
+    "release_date": "2024-12-18",
+    "poster_path": "/leZ2uN8nQPMKktG5isHCAPnPGxC.jpg",
+    "genres": [
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.4,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 320288,
+    "title": "X-Men: Dark Phoenix",
+    "description": "Etwa zehn Jahre nachdem sie es mit dem mächtigen Mutanten Apocalypse aufgenommen haben, sind die X-Men rund um Charles Xavier zu Helden geworden. Doch der damit einhergehende Ruhm steigt dem an den Rollstuhl gefesselten Telepathen zu Kopf, so dass er seine Schützlinge auf immer gefährlichere Missionen schickt. Für ihren jüngsten Auftrag schickt er die X-Men ins Weltall, wo sie verunglückte Astronauten retten sollen. Doch dabei wird ihr Raumschiff von einer Sonneneruption getroffen, die Jean Grey zwar absorbieren und umlenken kann, doch durch die enorme Energie erwacht eine mysteriöse Macht in ihr: die Phoenix Force. Jeans neue Kräfte lassen sich nur schwer kontrollieren und rufen schließlich auch eine außerirdische Gestaltwandlerin auf den Plan, die Jagd auf sie macht…",
+    "release_date": "2019-06-05",
+    "poster_path": "/6NbUEHvqnYljIR8dicOubDMJrEs.jpg",
+    "genres": [
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.0,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 515001,
+    "title": "Jojo Rabbit",
+    "description": "Jojo Rabbit handelt von einem kleinen Jungen, der während des Zweiten Weltkriegs lebt. Er kann der rauen Wirklichkeit nur durch seinen imaginären Freund entkommen, eine ethnisch ungenaue Version von Adolf Hitler, der die naiven patriotischen Überzeugungen des kleinen Jungen vorantreibt. Das ändert sich jedoch alles, als ein junges Mädchen diese Ansichten hinterfragt und Jojo dazu bringt, sich seinen eigenen Problemen zu stellen.",
+    "release_date": "2019-10-18",
+    "poster_path": "/tfds9VytrR47blP6XicUXLrpwUI.jpg",
+    "genres": [
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 10752,
+        "name": "Kriegsfilm"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.0,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1087192,
+    "title": "Drachenzähmen leicht gemacht",
+    "description": "Auf der schroffen Insel Berk, wo seit Generationen eine erbitterte Feindschaft zwischen Wikingern und Drachen wütet, erweist sich Hicks als Außenseiter. Der einfallsreiche, jedoch unterschätzte Sohn von Häuptling Haudrauf widersetzt sich jahrhundertealten Traditionen, als er sich mit dem gefürchteten Nachtschatten-Drachen Ohnezahn anfreundet. Ihre außergewöhnliche Verbindung enthüllt nicht nur die wahre Natur der Drachen – sie stellt die Werteordnung aller Wikinger in Frage. Mit der ehrgeizigen und kämpferischen Astrid und dem schrulligen Waffenschmied Grobian an seiner Seite stellt sich Hicks einer Welt, die von Angst und Missverständnissen zerfressen ist. Als eine alte Bedrohung sowohl Wikinger als auch Drachen in Gefahr bringt, wird seine Freundschaft zu Ohnezahn zum Schlüssel für eine bessere Zukunft.",
+    "release_date": "2025-06-06",
+    "poster_path": "/g9gnBug89CCoSLiw2ZlP6yhQEpe.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.3,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 7451,
+    "title": "xXx - Triple X",
+    "description": "Vin Diesel ist Xander “xXx” Cage, Extremsportler und Adrenalinjunkie. Der tätowierte Draufgänger führt seine berüchtigten, lebensgefährlichen Stunts am liebsten in gestohlenen Luxusschlitten durch und besitzt nicht den geringsten Respekt vor jeglicher Autorität, ganz besonders nicht vor staatlicher – was xXx zum idealen Kandidaten für die Geheimmission des NSA-Agenten Gibbons macht. Dieser droht xXx mit einer Gefängnisstrafe, sollte er sich nicht bereit erklären, die äußerst gefährliche Untergrund-Organisation “Anarchie 99” zu infiltrieren. Unter der Führung des ehemaligen Soldaten Yorgi plant diese die Weltmächte USA und Russland mithilfe einer biologischen Waffe gegeneinander auszuspielen. Ein Himmelfahrtskommando wie es im Buche steht – genau das Richtige für xXx.",
+    "release_date": "2002-08-09",
+    "poster_path": "/o6QwWAedNuMoQ5yEqLaR1c81NoA.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.942,
+    "streaming_availability": [
+      "Magenta TV+"
+    ]
+  },
+  {
+    "movie_id": 1040159,
+    "title": "My Massive Cock",
+    "description": "",
+    "release_date": "2022-10-24",
+    "poster_path": "/9JQHViS8uugeWKfFsnEj3xTB2dZ.jpg",
+    "genres": [
+      {
+        "genre_id": 99,
+        "name": "Dokumentarfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.8,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 20760,
+    "title": "Lilo & Stitch 2 - Stitch völlig abgedreht",
+    "description": "Die stupsnasige Außenseiterin Lilo will einen Tanzwettbewerb gewinnen. Für die Choreographie holt sie sich Inspiration beim King of Rock'n'Roll: Elvis. Der chaotische, aber gutmütige Alien Stitch unterstützt seine beste Freundin wie immer nach Kräften - doch wird er immer häufiger von unkontrollierbaren Bösartigkeitsanfällen heimgesucht. Das ruft die beiden anderen außerirdischen Gäste in Lilos Haus auf den Plan. Sie versuchen Stitchs Verwandlung aufzuhalten.",
+    "release_date": "2005-08-22",
+    "poster_path": "/xPz66oGHdilsx3giUGM9PvnB5Xd.jpg",
+    "genres": [
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.67,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1010581,
+    "title": "Culpa Mia - Meine Schuld",
+    "description": "Noah muss ihre Stadt, ihren Freund und ihre Freunde hinter sich lassen und in die Villa des neuen reichen Ehemanns ihrer Mutter ziehen. Dort lernt sie Nick, ihren neuen Stiefbruder, kennen. Sie verlieben sich heimlich unsterblich ineinander.",
+    "release_date": "2023-06-08",
+    "poster_path": "/slzaPwGjl1eejJQYDVykq3UWK9M.jpg",
+    "genres": [
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.804,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 715287,
+    "title": "새엄마의 욕망",
+    "description": "",
+    "release_date": "2020-05-29",
+    "poster_path": "/rYC6UyML4CU4zYiZVbDMrwnGyWW.jpg",
+    "genres": [
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.15,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1225915,
+    "title": "Jewel Thief - The Heist Begins",
+    "description": "In einem spannenden Kampf der Intelligenz und des Willens plant der Betrüger Rehan einen Diamantraub, während er versucht, seinen sadistischen Gegner Rajan zu überlisten.",
+    "release_date": "2025-04-24",
+    "poster_path": "/eujLbO0kf1eqWC8XpHUJdtAVW2J.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.759,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 1448938,
+    "title": "Abduct",
+    "description": "",
+    "release_date": "2025-04-02",
+    "poster_path": "/ls2JG1vDzmeHmiDHUt1eKwRVKTL.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.2,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1195506,
+    "title": "Mr. No Pain",
+    "description": "Als seine große Liebe entführt wird, sieht der unscheinbare Nate keine andere Wahl, als sich auf eine gefährliche Rettungsmission zu begeben. Was zunächst nach einer hoffnungslosen Aufgabe aussieht, wird zu seinem Vorteil, als er eine ungewöhnliche Fähigkeit entdeckt: Er kann keinen Schmerz empfinden. Diese besondere Stärke gibt Nate den Mut, sich über alle Hindernisse hinwegzusetzen, um das Leben der Frau, die ihm alles bedeutet, zu retten.",
+    "release_date": "2025-03-12",
+    "poster_path": "/2TKoc2YRRiWPXbbyJIQiOPO8m6u.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.892,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 429,
+    "title": "Zwei glorreiche Halunken",
+    "description": "Ein mysteriöser Fremder, der mexikanische Revolverschütze Tuco und Sentenza, ein sadistischer Krimineller, sind auf der Jagd nach einer Geldkassette. Inhalt: 200.000 Dollar. Die drei Desperados haben untereinander nichts gemeinsam - werden aber zu Komplizen, wenn es die Situation erfordert. Doch jeder verfolgt nur ein Ziel: die Geldkassette. Und keiner von ihnen ist bereit, zu teilen...",
+    "release_date": "1966-12-22",
+    "poster_path": "/Avf6g0qgAqHiVVd53eQzR0cLlWB.jpg",
+    "genres": [
+      {
+        "genre_id": 37,
+        "name": "Western"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.5,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Joyn Plus",
+      "Amazon Prime Video with Ads",
+      "Kabel Eins Classics Amazon Channel",
+      "Seven Entertainment Amazon Channel",
+      "Magenta TV+"
+    ]
+  },
+  {
+    "movie_id": 575264,
+    "title": "Mission: Impossible - Dead Reckoning Teil Eins",
+    "description": "Ethan Hunt begibt sich auf seine siebte und bislang unmöglichste Mission: Gemeinsam mit seinem IMF-Team soll er eine neuartige Waffe ausfindig machen, die dazu in der Lage ist, die Menschheit an den Rand des Dritten Weltkriegs zu führen – und sieht sich gleich mit mehreren mächtigen Gegnern konfrontiert. Denn zahlreiche Schurken wollen ebenfalls in den Besitz des Schlüssels gelangen, der ihnen die Kontrolle über die mysteriöse Waffe geben würde. Doch der gefährlichste Feind hat weder einen Namen noch ein Gesicht: eine künstliche Intelligenz, die den Agenten immer einen Schritt voraus ist, aber selbst vollkommen unberechenbar agiert. Ein globaler Wettlauf um das Schicksal des Planeten beginnt – der Ethan Hunt gleichzeitig vor einige folgenschwere persönliche Entscheidungen stellt …",
+    "release_date": "2023-07-08",
+    "poster_path": "/nrQiVtkneYx9doR1ARG6HDrImpv.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.532,
+    "streaming_availability": [
+      "Joyn Plus",
+      "ProSieben Fun Amazon Channel",
+      "Seven Entertainment Amazon Channel"
+    ]
+  },
+  {
+    "movie_id": 793387,
+    "title": "거룩한 밤: 데몬 헌터스",
+    "description": "",
+    "release_date": "2025-04-30",
+    "poster_path": "/7MGnHpfhF8savUsrUJoI8Q7dTk9.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      },
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.0,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 19971,
+    "title": "Das Mädchen am Ende der Straße",
+    "description": "Die dreizehnjährige Rynn wohnt von ihrem verschwundenen Vater alleingelassen in einem abgeschiedenen Haus in einer amerikanischen Kleinstadt. Die Vermieterin und deren pädophiler Sohn bedrohen Rynn, nachdem sie durch die dauernde Abwesenheit von Rynns Vater misstrauisch geworden sind. Eines Tages taucht der Amateurzauberer Mario auf, der allmählich hinter ihr grausiges Geheimnis kommt.",
+    "release_date": "1976-12-25",
+    "poster_path": "/JDpKUi3lY9NqfMhOd1yHQplU8p.jpg",
+    "genres": [
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.015,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 968171,
+    "title": "性教育ママ",
+    "description": "",
+    "release_date": "1973-11-20",
+    "poster_path": "/xghWMg0pkBOdLHCTESyeyHU68wl.jpg",
+    "genres": [
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.9,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 667216,
+    "title": "Infinity Pool",
+    "description": "James und Em genießen in dem abgelegenen Inselresort La Tolqa einen perfekten Urlaub. Mit den unberührten Stränden, dem außergewöhnlichen Personal und dem feinsten Essen könnte der Urlaub nicht schöner sein. Doch unter der Führung der verführerischen und geheimnisvollen Gabi wagen sie sich aus dem Resortgelände heraus und finden sich in einer Kultur voller Gewalt, Hedonismus und unsagbarem Horror wieder. Nach einem tragischen Autounfall steht die Welt am nächsten Tag auf dem Kopf. Erst jetzt wird James und Em klar, dass auf La Tolqa andere Gesetze gelten. Sie werden daraufhin mit der Null-Toleranz-Politik für Verbrechen konfrontiert: Entweder wird man hingerichtet, oder, wenn man reich genug ist, um es sich leisten zu können, kann man sich stattdessen selbst beim Sterben zusehen.",
+    "release_date": "2023-01-27",
+    "poster_path": "/oekYImmdwq4aqy48VA0obEqksZw.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.054,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1092073,
+    "title": "The Haunting at Saint Joseph's",
+    "description": "",
+    "release_date": "2023-02-26",
+    "poster_path": "/eDzQFxs0KTzHUPkIR0c44TSGJUR.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 4.5,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 912649,
+    "title": "Venom: The Last Dance",
+    "description": "Als ihm nach dem Triumph über Carnage der Mord am Polizisten Patrick Mulliganin in die Schuhe geschoben wird, ist Reporter Eddie Brock mitsamt seinem Alien-Symbionten Venom endgültig auf der Flucht vor dem Gesetz. Auch eine geheime Spezialeinheit des US-Militärs unter Führung des skrupellosen General Rex Strickland hat es auf Eddie oder vielmehr auf Venom abgesehen. Doch das ist längst nicht die größte Gefahr für das ungleiche Duo. Verbannt in ein fernes kosmisches Gefängnis, entsendet der Symbionten-Schöpfer Knull mehrere blutrünstige Kreaturen in die Weiten des Universums, um die beiden ausfindig zu machen, da sie den Schlüssel in sich tragen, der den finsteren außerirdischen Herrscher von seinen Fesseln befreien würde. Bald steht nicht nur das Leben von Eddie und Venom, sondern das Schicksal der gesamten Welt auf dem Spiel...",
+    "release_date": "2024-10-22",
+    "poster_path": "/9g8Kv3gngfTtetwrpPcIsnDj3T1.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 12,
+        "name": "Abenteuer"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.7,
+    "streaming_availability": [
+      "Netflix"
+    ]
+  },
+  {
+    "movie_id": 950396,
+    "title": "The Gorge",
+    "description": "Zwei Elite-Agenten positionieren sich an abgelegenen Wachtürmen auf gegenüberliegenden Seiten einer gewaltigen und streng geheimen Schlucht. Ihre Mission ist es, die Welt vor einem mysteriösen und unbekannten Übel zu bewahren, das tief im Inneren lauert. Während sie über den unendlichen Abgrund hinweg eine Verbindung zueinander aufbauen, sehen sie sich einer unsichtbaren Bedrohung aus der Tiefe gegenüber. Als eine katastrophale Gefahr naht, müssen sie ihre Kräfte vereinen und sowohl körperliche als auch geistige Stärke beweisen, um das dunkle Geheimnis in der Schlucht zu bewältigen, bevor es die Welt erreicht.",
+    "release_date": "2025-02-13",
+    "poster_path": "/2HmsMhRXM7dNIUgDvmRlshfPldJ.jpg",
+    "genres": [
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.706,
+    "streaming_availability": [
+      "Apple TV+",
+      "Apple TV Plus Amazon Channel"
+    ]
+  },
+  {
+    "movie_id": 1359977,
+    "title": "Conjuring the Cult",
+    "description": "",
+    "release_date": "2024-10-01",
+    "poster_path": "/t4MiAeYpjL7saYvqvcn9xtOfA4K.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.483,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 519182,
+    "title": "Ich - Einfach unverbesserlich 4",
+    "description": "Ein ehemaliger Erzschurke verwandelt sich in einen Vorstadtvater – eine Veränderung, die Gru widerfährt, nachdem er bei einem Klassentreffen auf seinen größten Widersacher stößt, ein Konflikt ausbricht und er sich gezwungen sieht, unterzutauchen. Doch die ungestörte Idylle findet ein jähes Ende, als Baby Gru Junior entführt wird. Zusammen mit seiner Familie begibt sich Gru auf eine abenteuerliche und verrückte Rettungsmission. Im Team sind auch die Minions, die durch ein Superserum in fünf Mega Minions mit einzigartigen Kräften verwandelt wurden und für noch mehr Chaos sorgen!",
+    "release_date": "2024-06-20",
+    "poster_path": "/t8fh33Rx3YithmYJ2xqAjdVsBUh.jpg",
+    "genres": [
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.039,
+    "streaming_availability": [
+      "Sky Go",
+      "WOW"
+    ]
+  },
+  {
+    "movie_id": 1153714,
+    "title": "Death of a Unicorn",
+    "description": "Ridley begleitet ihren Vater Elliot und dessen Chef Dell Leopold zu einem Geschäftstermin, als sie bei einer Fahrt durch die Natur versehentlich ein Einhorn überfahren. Leopold beschließt, das magische Wesen in sein Labor zu bringen, um dort Experimente durchzuführen. Schnell entdeckt er die heilenden Kräfte der Einhorn-Körperteile, die das Potenzial haben, die Medizin grundlegend zu verändern. Doch getrieben von grenzenloser Profitgier beginnt Leopold, immer riskantere Entscheidungen zu treffen. Währenddessen häufen sich mysteriöse Ereignisse, die eine dunkle Wendung andeuten und die Beteiligten mit den Konsequenzen ihres Handelns konfrontieren.",
+    "release_date": "2025-03-27",
+    "poster_path": "/lXR32JepFwD1UHkplWqtBP1K79z.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.447,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 9532,
+    "title": "Final Destination",
+    "description": "Auf dem Weg zum Schüleraustausch nach Europa hat Alex Browning im wartenden Flugzeug plötzlich eine Vision, dass der Flieger abstürzen wird. Er bekommt einen hysterischen Anfall, woraufhin er des Flugzeugs verwiesen wird. Einige seiner Freunde und eine Lehrerin folgen. Tatsächlich explodiert die Maschine nach dem Start und macht Alex plötzlich zum Hauptverdächtigen. Viel schlimmer ist allerdings der Nebeneffekt, dass sein schicksalswidriges Verhalten den Tod offensichtlich nötigt, nachzuarbeiten, so dass die Überlebenden einer nach dem anderen eines plötzlichen Todes sterben. Alex ahnt den Plan, der dahinter steckt und macht sich so noch verdächtiger, entwickelt aber schnell einen Plan, den Tod auch bei der nächsten Runde auszutricksen ...",
+    "release_date": "2000-03-17",
+    "poster_path": "/3jejXaUkfM9yeWSMEHtiSKVn5wx.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.619,
+    "streaming_availability": [
+      "Netflix",
+      "RTL+",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 533535,
+    "title": "Deadpool & Wolverine",
+    "description": "Seit Jahren träumt Deadpool davon, ein Avenger zu werden – und nun bietet ihm der zwielichtige TVA-Agent Mr. Paradox an, in die heilige Zeitlinie zu wechseln, um dort Teil des MCU zu sein. Doch dafür muss der vorlaute Söldner ein großes Opfer bringen: Seine Welt wird ausgelöscht. Weil Deadpool dies nicht zulassen will, schickt Mr. Paradox ihn und eine von Deadpool rekrutierte, abgehalfterte Variante von Wolverine in die Leere – die große Müllhalde aller Universen. Dort hat die finstere Cassandra Nova ein Schreckens-Regime errichtet. Deadpool ist klar: Will er seine Welt, all seine Freunde und seine große Liebe Vanessa retten, muss er an ihr vorbei und auch Mr. Paradox aufhalten. Doch dazu muss er erst einmal den verbitterten Wolverine überzeugen, ihm zu helfen …",
+    "release_date": "2024-07-24",
+    "poster_path": "/h34b8gn6m1fzNpEhSpMZAgknwjX.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.6,
+    "streaming_availability": [
+      "Disney Plus"
+    ]
+  },
+  {
+    "movie_id": 1124620,
+    "title": "The Monkey",
+    "description": "Wann immer ihr Spielzeugaffe seine Trommelstäbe schwingt, kommt es im Umfeld der Zwillingsbrüder Hal und Bill zu den absurdesten Todesfällen. Um eine Katastrophe zu verhindern, schmeißen die beiden ihn kurzerhand weg. Als es Jahre später erneut zu rätselhaften Toden kommt, müssen sich die seither zerstrittenen Brüder zusammenraufen, um den verfluchten Affen aufzuspüren und endgültig zur Strecke zu bringen.",
+    "release_date": "2025-02-14",
+    "poster_path": "/8K9bzirdoVZuD5z8leUCx8QkYW3.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.9,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1126166,
+    "title": "Flight Risk",
+    "description": "US-Marshall Madolyn Harris muss den flüchtigen Buchhalter Winston in einer kleinen Chartermaschine aus Alaska zurück nach New York bringen, damit er vor Gericht als Kronzeuge gegen den Mafiaboss Moretti aussagt. Doch hoch über den Wolken sitzt Madolyn plötzlich in der Falle, als sie entdeckt, dass der Pilot nicht der ist, für den er sich ausgibt. Es beginnt ein erbitterter Kampf um Leben und Tod.",
+    "release_date": "2025-01-22",
+    "poster_path": "/nL3k67tKNoag8iU62xIgohCBM8G.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.101,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1184918,
+    "title": "Der wilde Roboter",
+    "description": "Rozzum 7134 – kurz „Roz“ – ist kein gewöhnlicher Roboter. Sie wurde eigentlich als Unterstützung für eine futuristische urbane Welt entwickelt, doch nun hat sie Schiffbruch erlitten und ist auf einer einsamen Insel gestrandet. Mit Mühe baut sie Beziehungen zu den zunächst argwöhnischen Tieren auf und lernt, sich an die ungewohnte, raue Umgebung anzupassen. Das große Abenteuer beginnt, als sie durch einen Zufall zur Beschützerin eines hilflosen, verwaisten Gänsekükens wird und die wahre Bedeutung des Lebens entdeckt.",
+    "release_date": "2024-09-12",
+    "poster_path": "/95tpQ278o8X4aORHEKxPcQd4SK8.jpg",
+    "genres": [
+      {
+        "genre_id": 16,
+        "name": "Animation"
+      },
+      {
+        "genre_id": 878,
+        "name": "Science Fiction"
+      },
+      {
+        "genre_id": 10751,
+        "name": "Familie"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 8.313,
+    "streaming_availability": [
+      "Sky Go",
+      "WOW"
+    ]
+  },
+  {
+    "movie_id": 1156593,
+    "title": "Culpa Tuya - Deine Schuld",
+    "description": "Die Liebe zwischen Noah und Nick scheint unerschütterlich – trotz der Versuche ihrer Eltern, sie zu trennen. Aber sein Job und ihr Studienbeginn eröffnen neue Beziehungen, die ihre Liebe und die Familie Leister auf eine harte Probe stellen. Wenn so viele Menschen bereit sind, eine Beziehung zu zerstören, kann sie dann wirklich gut enden?",
+    "release_date": "2024-12-26",
+    "poster_path": "/flHznpbYENhUct1uFW0Ht8TynZH.jpg",
+    "genres": [
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.133,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 55779,
+    "title": "Final Destination 5",
+    "description": "Der Tod ist allgegenwärtig - und wird entfesselt, nachdem die Vorahnung eines Mannes eine Gruppe Arbeiter vor dem katastrophalen Einsturz einer Hängebrücke rettet. Doch deren ahnungslosen Seelen war es nicht vorbestimmt zu überleben, und in einem unbarmherzigen Wettlauf gegen die Zeit versuchen die Todgeweihten nun verzweifelt, einen Weg aus der finsteren Agenda des Todes zu finden.",
+    "release_date": "2011-08-12",
+    "poster_path": "/bvKTSoIrhpXKdNP0YdSXqkAn5aV.jpg",
+    "genres": [
+      {
+        "genre_id": 27,
+        "name": "Horror"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.133,
+    "streaming_availability": [
+      "Netflix",
+      "Netflix Standard with Ads"
+    ]
+  },
+  {
+    "movie_id": 1045938,
+    "title": "G20",
+    "description": "Nach einer Attacke auf den G20-Gipfel wird die Präsidentin der Vereinigten Staaten, Danielle Sutton, zur Zielscheibe der Angreifer. Sie kann entkommen und muss in diesem actiongeladenen Thriller den Feind überlisten, um ihre Familie zu schützen, ihr Land zu verteidigen und die Sicherheit der anwesenden Staatsoberhäupter wiederherzustellen.",
+    "release_date": "2025-04-10",
+    "poster_path": "/wv6oWAleCJZUk5htrGg413t3GCy.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.569,
+    "streaming_availability": [
+      "Amazon Prime Video",
+      "Amazon Prime Video with Ads"
+    ]
+  },
+  {
+    "movie_id": 1180906,
+    "title": "Desert Dawn",
+    "description": "",
+    "release_date": "2025-05-15",
+    "poster_path": "/S21BfLrJSD9njucBfY3CKqp8rD.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 80,
+        "name": "Krimi"
+      },
+      {
+        "genre_id": 9648,
+        "name": "Mystery"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 7.5,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1318856,
+    "title": "Eine unendliche Hochzeit",
+    "description": "Während einer Hochzeit am Rande der marokkanischen Wüste trifft Paul auf Louna, die Schwester der Braut und Trauzeugin. Nach einem paranormalen Ereignis sind beide in derselben Raumzeit gefangen und müssen denselben Tag immer und immer wieder neu durchleben. So beginnt eine Liebesgeschichte über eine Zeitschleife vor dem Hintergrund einer nie endenden Hochzeit…",
+    "release_date": "2025-05-30",
+    "poster_path": "/uvygZlicNXBIpklnLuAbgwkMMSL.jpg",
+    "genres": [
+      {
+        "genre_id": 35,
+        "name": "Komödie"
+      },
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      },
+      {
+        "genre_id": 14,
+        "name": "Fantasy"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 4.5,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1103857,
+    "title": "Juliet & Romeo",
+    "description": "",
+    "release_date": "2025-05-09",
+    "poster_path": "/4spOdjLgRAbIYO7mu22DQ2iInz7.jpg",
+    "genres": [
+      {
+        "genre_id": 10749,
+        "name": "Liebesfilm"
+      },
+      {
+        "genre_id": 18,
+        "name": "Drama"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 6.0,
+    "streaming_availability": []
+  },
+  {
+    "movie_id": 1092899,
+    "title": "The Siege - Die Belagerung",
+    "description": "Walker ist erfolgreicher Auftragskiller. Nach einem Zwischenfall wird er in ein geheimes Untergrund-Lager geschickt, um eine neue Identität zu erhalten. Doch der Komplex wird angegriffen. Elite-Söldner wollen eine junge Frau herausholen, die ein berüchtigter Gangster als seinen Besitz ansieht. Walker tut sich mit ihrem Bodyguard Eva zusammen, um die Frau zu retten – und die Nacht zu überleben.",
+    "release_date": "2023-03-10",
+    "poster_path": "/4MX6BePYvVz5OkB0okCzXoCcLAV.jpg",
+    "genres": [
+      {
+        "genre_id": 28,
+        "name": "Action"
+      },
+      {
+        "genre_id": 53,
+        "name": "Thriller"
+      }
+    ],
+    "runtime": 0,
+    "vote_average": 5.4,
+    "streaming_availability": [
+      "Film Total Amazon Channel"
+    ]
+  }
+]
