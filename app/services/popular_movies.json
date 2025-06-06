@@ -94,8 +94,18 @@
     "runtime": 0,
     "vote_average": 5.2,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -121,8 +131,18 @@
     "runtime": 0,
     "vote_average": 7.139,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -172,8 +192,18 @@
     "runtime": 0,
     "vote_average": 6.7,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -263,7 +293,12 @@
     "runtime": 0,
     "vote_average": 8.2,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -341,7 +376,12 @@
     "runtime": 0,
     "vote_average": 7.4,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -387,7 +427,12 @@
     "runtime": 0,
     "vote_average": 6.072,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -417,11 +462,36 @@
     "runtime": 0,
     "vote_average": 7.3,
     "streaming_availability": [
-      "Netflix",
-      "Amazon Prime Video",
-      "RTL+",
-      "Netflix Standard with Ads",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 298,
+        "provider_name": "RTL+",
+        "logo_path": "/jmR0t1kjzHcyV7raynzMbF87J9d.jpg",
+        "display_priority": 5
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -487,7 +557,12 @@
     "runtime": 0,
     "vote_average": 6.972,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -505,12 +580,42 @@
     "runtime": 0,
     "vote_average": 7.4,
     "streaming_availability": [
-      "MUBI",
-      "MUBI Amazon Channel",
-      "Joyn Plus",
-      "Kabel Eins Classics Amazon Channel",
-      "Seven Entertainment Amazon Channel",
-      "Magenta TV+"
+      {
+        "provider_id": 11,
+        "provider_name": "MUBI",
+        "logo_path": "/fj9Y8iIMFUC6952HwxbGixTQPb7.jpg",
+        "display_priority": 27
+      },
+      {
+        "provider_id": 201,
+        "provider_name": "MUBI Amazon Channel",
+        "logo_path": "/a4IDLKjvP5gvq7tNlg2Xw5YyEkI.jpg",
+        "display_priority": 35
+      },
+      {
+        "provider_id": 421,
+        "provider_name": "Joyn Plus",
+        "logo_path": "/5aHLriu21FRDGlxY5zbzyEuoSvA.jpg",
+        "display_priority": 41
+      },
+      {
+        "provider_id": 2258,
+        "provider_name": "Kabel Eins Classics Amazon Channel",
+        "logo_path": "/4H9Cr9iKiKwJkjBqJn4TgHu3ufL.jpg",
+        "display_priority": 191
+      },
+      {
+        "provider_id": 2293,
+        "provider_name": "Seven Entertainment Amazon Channel",
+        "logo_path": "/91mdl623RUIlQGr3ZlbB6uxKM9W.jpg",
+        "display_priority": 228
+      },
+      {
+        "provider_id": 2412,
+        "provider_name": "Magenta TV+",
+        "logo_path": "/qqTyjCCJuuARytrY7rNRAKka1VF.jpg",
+        "display_priority": 243
+      }
     ]
   },
   {
@@ -536,7 +641,12 @@
     "runtime": 0,
     "vote_average": 7.6,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -562,8 +672,18 @@
     "runtime": 0,
     "vote_average": 7.2,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -641,8 +761,18 @@
     "runtime": 0,
     "vote_average": 6.474,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -688,10 +818,30 @@
     "runtime": 0,
     "vote_average": 6.545,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Sky Go",
-      "WOW",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 29,
+        "provider_name": "Sky Go",
+        "logo_path": "/kAZkQcIxMxTmlwdgSB05fqtymp0.jpg",
+        "display_priority": 7
+      },
+      {
+        "provider_id": 30,
+        "provider_name": "WOW",
+        "logo_path": "/9r5zFWuYnwjzO1JrNjSbLQwUc3P.jpg",
+        "display_priority": 11
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -761,7 +911,12 @@
     "runtime": 0,
     "vote_average": 6.776,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -815,8 +970,18 @@
     "runtime": 0,
     "vote_average": 6.4,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -842,7 +1007,12 @@
     "runtime": 0,
     "vote_average": 7.2,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -888,7 +1058,12 @@
     "runtime": 0,
     "vote_average": 8.2,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -934,9 +1109,24 @@
     "runtime": 0,
     "vote_average": 7.0,
     "streaming_availability": [
-      "Netflix",
-      "Disney Plus",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -958,12 +1148,42 @@
     "runtime": 0,
     "vote_average": 8.489,
     "streaming_availability": [
-      "Paramount Plus",
-      "Paramount+ Amazon Channel",
-      "Paramount Plus Apple TV Channel ",
-      "Kabel Eins Classics Amazon Channel",
-      "Seven Entertainment Amazon Channel",
-      "Magenta TV+"
+      {
+        "provider_id": 531,
+        "provider_name": "Paramount Plus",
+        "logo_path": "/h5DcR0J2EESLitnhR8xLG1QymTE.jpg",
+        "display_priority": 12
+      },
+      {
+        "provider_id": 582,
+        "provider_name": "Paramount+ Amazon Channel",
+        "logo_path": "/hExO4PtimLIYn3kBOrzsejNv7cT.jpg",
+        "display_priority": 107
+      },
+      {
+        "provider_id": 1853,
+        "provider_name": "Paramount Plus Apple TV Channel ",
+        "logo_path": "/tJqmTmQ8jp9WfyaZfApHK8lSywA.jpg",
+        "display_priority": 115
+      },
+      {
+        "provider_id": 2258,
+        "provider_name": "Kabel Eins Classics Amazon Channel",
+        "logo_path": "/4H9Cr9iKiKwJkjBqJn4TgHu3ufL.jpg",
+        "display_priority": 191
+      },
+      {
+        "provider_id": 2293,
+        "provider_name": "Seven Entertainment Amazon Channel",
+        "logo_path": "/91mdl623RUIlQGr3ZlbB6uxKM9W.jpg",
+        "display_priority": 228
+      },
+      {
+        "provider_id": 2412,
+        "provider_name": "Magenta TV+",
+        "logo_path": "/qqTyjCCJuuARytrY7rNRAKka1VF.jpg",
+        "display_priority": 243
+      }
     ]
   },
   {
@@ -989,7 +1209,12 @@
     "runtime": 0,
     "vote_average": 6.776,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -1015,10 +1240,30 @@
     "runtime": 0,
     "vote_average": 7.1,
     "streaming_availability": [
-      "Netflix",
-      "Amazon Prime Video",
-      "Netflix Standard with Ads",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -1044,7 +1289,12 @@
     "runtime": 0,
     "vote_average": 8.2,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -1066,8 +1316,18 @@
     "runtime": 0,
     "vote_average": 5.366,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -1161,7 +1421,12 @@
     "runtime": 0,
     "vote_average": 6.8,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -1191,8 +1456,18 @@
     "runtime": 0,
     "vote_average": 6.648,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -1214,12 +1489,42 @@
     "runtime": 0,
     "vote_average": 8.489,
     "streaming_availability": [
-      "Paramount Plus",
-      "Paramount+ Amazon Channel",
-      "Paramount Plus Apple TV Channel ",
-      "Kabel Eins Classics Amazon Channel",
-      "Seven Entertainment Amazon Channel",
-      "Magenta TV+"
+      {
+        "provider_id": 531,
+        "provider_name": "Paramount Plus",
+        "logo_path": "/h5DcR0J2EESLitnhR8xLG1QymTE.jpg",
+        "display_priority": 12
+      },
+      {
+        "provider_id": 582,
+        "provider_name": "Paramount+ Amazon Channel",
+        "logo_path": "/hExO4PtimLIYn3kBOrzsejNv7cT.jpg",
+        "display_priority": 107
+      },
+      {
+        "provider_id": 1853,
+        "provider_name": "Paramount Plus Apple TV Channel ",
+        "logo_path": "/tJqmTmQ8jp9WfyaZfApHK8lSywA.jpg",
+        "display_priority": 115
+      },
+      {
+        "provider_id": 2258,
+        "provider_name": "Kabel Eins Classics Amazon Channel",
+        "logo_path": "/4H9Cr9iKiKwJkjBqJn4TgHu3ufL.jpg",
+        "display_priority": 191
+      },
+      {
+        "provider_id": 2293,
+        "provider_name": "Seven Entertainment Amazon Channel",
+        "logo_path": "/91mdl623RUIlQGr3ZlbB6uxKM9W.jpg",
+        "display_priority": 228
+      },
+      {
+        "provider_id": 2412,
+        "provider_name": "Magenta TV+",
+        "logo_path": "/qqTyjCCJuuARytrY7rNRAKka1VF.jpg",
+        "display_priority": 243
+      }
     ]
   },
   {
@@ -1237,8 +1542,18 @@
     "runtime": 0,
     "vote_average": 5.396,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -1280,8 +1595,18 @@
     "runtime": 0,
     "vote_average": 6.511,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -1307,8 +1632,18 @@
     "runtime": 0,
     "vote_average": 6.1,
     "streaming_availability": [
-      "Sky Go",
-      "WOW"
+      {
+        "provider_id": 29,
+        "provider_name": "Sky Go",
+        "logo_path": "/kAZkQcIxMxTmlwdgSB05fqtymp0.jpg",
+        "display_priority": 7
+      },
+      {
+        "provider_id": 30,
+        "provider_name": "WOW",
+        "logo_path": "/9r5zFWuYnwjzO1JrNjSbLQwUc3P.jpg",
+        "display_priority": 11
+      }
     ]
   },
   {
@@ -1358,8 +1693,18 @@
     "runtime": 0,
     "vote_average": 7.635,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -1577,7 +1922,12 @@
     "runtime": 0,
     "vote_average": 7.4,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -1603,7 +1953,12 @@
     "runtime": 0,
     "vote_average": 6.0,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -1629,7 +1984,12 @@
     "runtime": 0,
     "vote_average": 8.0,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -1683,7 +2043,12 @@
     "runtime": 0,
     "vote_average": 5.942,
     "streaming_availability": [
-      "Magenta TV+"
+      {
+        "provider_id": 2412,
+        "provider_name": "Magenta TV+",
+        "logo_path": "/qqTyjCCJuuARytrY7rNRAKka1VF.jpg",
+        "display_priority": 243
+      }
     ]
   },
   {
@@ -1729,7 +2094,12 @@
     "runtime": 0,
     "vote_average": 6.67,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -1751,8 +2121,18 @@
     "runtime": 0,
     "vote_average": 7.804,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -1794,8 +2174,18 @@
     "runtime": 0,
     "vote_average": 6.759,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -1853,12 +2243,42 @@
     "runtime": 0,
     "vote_average": 8.5,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Joyn Plus",
-      "Amazon Prime Video with Ads",
-      "Kabel Eins Classics Amazon Channel",
-      "Seven Entertainment Amazon Channel",
-      "Magenta TV+"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 421,
+        "provider_name": "Joyn Plus",
+        "logo_path": "/5aHLriu21FRDGlxY5zbzyEuoSvA.jpg",
+        "display_priority": 41
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      },
+      {
+        "provider_id": 2258,
+        "provider_name": "Kabel Eins Classics Amazon Channel",
+        "logo_path": "/4H9Cr9iKiKwJkjBqJn4TgHu3ufL.jpg",
+        "display_priority": 191
+      },
+      {
+        "provider_id": 2293,
+        "provider_name": "Seven Entertainment Amazon Channel",
+        "logo_path": "/91mdl623RUIlQGr3ZlbB6uxKM9W.jpg",
+        "display_priority": 228
+      },
+      {
+        "provider_id": 2412,
+        "provider_name": "Magenta TV+",
+        "logo_path": "/qqTyjCCJuuARytrY7rNRAKka1VF.jpg",
+        "display_priority": 243
+      }
     ]
   },
   {
@@ -1884,9 +2304,24 @@
     "runtime": 0,
     "vote_average": 7.532,
     "streaming_availability": [
-      "Joyn Plus",
-      "ProSieben Fun Amazon Channel",
-      "Seven Entertainment Amazon Channel"
+      {
+        "provider_id": 421,
+        "provider_name": "Joyn Plus",
+        "logo_path": "/5aHLriu21FRDGlxY5zbzyEuoSvA.jpg",
+        "display_priority": 41
+      },
+      {
+        "provider_id": 2265,
+        "provider_name": "ProSieben Fun Amazon Channel",
+        "logo_path": "/uP1H33OCslvhtlFzYTicmHivq9O.jpg",
+        "display_priority": 199
+      },
+      {
+        "provider_id": 2293,
+        "provider_name": "Seven Entertainment Amazon Channel",
+        "logo_path": "/91mdl623RUIlQGr3ZlbB6uxKM9W.jpg",
+        "display_priority": 228
+      }
     ]
   },
   {
@@ -2016,7 +2451,12 @@
     "runtime": 0,
     "vote_average": 6.7,
     "streaming_availability": [
-      "Netflix"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      }
     ]
   },
   {
@@ -2042,8 +2482,18 @@
     "runtime": 0,
     "vote_average": 7.706,
     "streaming_availability": [
-      "Apple TV+",
-      "Apple TV Plus Amazon Channel"
+      {
+        "provider_id": 350,
+        "provider_name": "Apple TV+",
+        "logo_path": "/2E03IAZsX4ZaUqM7tXlctEPMGWS.jpg",
+        "display_priority": 3
+      },
+      {
+        "provider_id": 2243,
+        "provider_name": "Apple TV Plus Amazon Channel",
+        "logo_path": "/yFrZVSC4UnDpeIzX2svcRPgV5P5.jpg",
+        "display_priority": 240
+      }
     ]
   },
   {
@@ -2093,8 +2543,18 @@
     "runtime": 0,
     "vote_average": 7.039,
     "streaming_availability": [
-      "Sky Go",
-      "WOW"
+      {
+        "provider_id": 29,
+        "provider_name": "Sky Go",
+        "logo_path": "/kAZkQcIxMxTmlwdgSB05fqtymp0.jpg",
+        "display_priority": 7
+      },
+      {
+        "provider_id": 30,
+        "provider_name": "WOW",
+        "logo_path": "/9r5zFWuYnwjzO1JrNjSbLQwUc3P.jpg",
+        "display_priority": 11
+      }
     ]
   },
   {
@@ -2136,9 +2596,24 @@
     "runtime": 0,
     "vote_average": 6.619,
     "streaming_availability": [
-      "Netflix",
-      "RTL+",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 298,
+        "provider_name": "RTL+",
+        "logo_path": "/jmR0t1kjzHcyV7raynzMbF87J9d.jpg",
+        "display_priority": 5
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -2164,7 +2639,12 @@
     "runtime": 0,
     "vote_average": 7.6,
     "streaming_availability": [
-      "Disney Plus"
+      {
+        "provider_id": 337,
+        "provider_name": "Disney Plus",
+        "logo_path": "/97yvRBw1GzX7fXprcF80er19ot.jpg",
+        "display_priority": 2
+      }
     ]
   },
   {
@@ -2230,8 +2710,18 @@
     "runtime": 0,
     "vote_average": 8.313,
     "streaming_availability": [
-      "Sky Go",
-      "WOW"
+      {
+        "provider_id": 29,
+        "provider_name": "Sky Go",
+        "logo_path": "/kAZkQcIxMxTmlwdgSB05fqtymp0.jpg",
+        "display_priority": 7
+      },
+      {
+        "provider_id": 30,
+        "provider_name": "WOW",
+        "logo_path": "/9r5zFWuYnwjzO1JrNjSbLQwUc3P.jpg",
+        "display_priority": 11
+      }
     ]
   },
   {
@@ -2253,8 +2743,18 @@
     "runtime": 0,
     "vote_average": 7.133,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -2276,8 +2776,18 @@
     "runtime": 0,
     "vote_average": 6.133,
     "streaming_availability": [
-      "Netflix",
-      "Netflix Standard with Ads"
+      {
+        "provider_id": 8,
+        "provider_name": "Netflix",
+        "logo_path": "/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+        "display_priority": 0
+      },
+      {
+        "provider_id": 1796,
+        "provider_name": "Netflix Standard with Ads",
+        "logo_path": "/dpR8r13zWDeUR0QkzWidrdMxa56.jpg",
+        "display_priority": 101
+      }
     ]
   },
   {
@@ -2303,8 +2813,18 @@
     "runtime": 0,
     "vote_average": 6.569,
     "streaming_availability": [
-      "Amazon Prime Video",
-      "Amazon Prime Video with Ads"
+      {
+        "provider_id": 9,
+        "provider_name": "Amazon Prime Video",
+        "logo_path": "/pvske1MyAoymrs5bguRfVqYiM9a.jpg",
+        "display_priority": 1
+      },
+      {
+        "provider_id": 2100,
+        "provider_name": "Amazon Prime Video with Ads",
+        "logo_path": "/8aBqoNeGGr0oSA85iopgNZUOTOc.jpg",
+        "display_priority": 154
+      }
     ]
   },
   {
@@ -2398,7 +2918,12 @@
     "runtime": 0,
     "vote_average": 5.4,
     "streaming_availability": [
-      "Film Total Amazon Channel"
+      {
+        "provider_id": 681,
+        "provider_name": "Film Total Amazon Channel",
+        "logo_path": "/3fhcb4cThixkfNpOudnpLcosTCA.jpg",
+        "display_priority": 71
+      }
     ]
   }
 ]

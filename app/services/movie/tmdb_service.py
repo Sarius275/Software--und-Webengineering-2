@@ -4,6 +4,9 @@ from loguru import logger
 
 from app.models.genre.requests import GenreRequestModel
 from app.models.movie.requests import MovieCreateRequestModel
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 from app.utils.enums import SearchType
 from app.config import settings
 
@@ -266,7 +269,9 @@ class TMDBInterface:
         logger.info(f"Fetching popular movies over {total_pages} pages")
         return self._fetch_movies("movie/popular", {}, total_pages)
 
-    def streaming_availability(self, movie_id: int) -> List[dict]:
+    def streaming_availability(
+        self, movie_id: int
+    ) -> List[StreamingProviderRequestModel]:
         """
         Retrieves flatrate streaming providers for a movie within the configured region.
         Returns a deduplicated list of provider dictionaries containing:
@@ -290,14 +295,17 @@ class TMDBInterface:
             return []
 
         region_providers = provider_data["results"][REGION].get("flatrate", [])
-        unique_providers: List[dict] = []
-        observed_ids = set()
+        unique_providers: List[StreamingProviderRequestModel] = []
 
         for provider_entry in region_providers:
-            provider_id = provider_entry.get("provider_id")
-            if provider_id and provider_id not in observed_ids:
-                observed_ids.add(provider_id)
-                unique_providers.append(provider_entry.get("provider_name", ""))
+            unique_providers.append(
+                StreamingProviderRequestModel(
+                    provider_id=provider_entry.get("provider_id"),
+                    provider_name=provider_entry.get("provider_name"),
+                    logo_path=provider_entry.get("logo_path"),
+                    display_priority=provider_entry.get("display_priority"),
+                )
+            )
         logger.info(
             f"Identified {len(unique_providers)} unique providers for movie {movie_id} in {REGION}"
         )

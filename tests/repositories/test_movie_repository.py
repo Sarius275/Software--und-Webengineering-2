@@ -12,6 +12,9 @@ from app.models.movie.requests import (
     MovieDeleteRequestModel,
 )
 from app.models.movie.responses import MovieResponseModel
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 from app.repositories import DatabaseConnector
 from app.repositories.movie_repository import (
     MovieRepository,
@@ -526,7 +529,11 @@ class TestMovieRepository:
             runtime=130,
             vote_average=9.0,
             genres=[GenreRequestModel(1, "Action")],
-            streaming_availability=["Netflix"],
+            streaming_availability=[
+                StreamingProviderRequestModel(
+                    1, "Netflix", "hnuioearighjdtfrh84.png", 1
+                )
+            ],
         )
 
         mock_updated_response = MagicMock(spec=MovieResponseModel)

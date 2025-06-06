@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session, joinedload
 
-from app.models import Genre, StreamingServices, PopularMovie
+from app.models import Genre, StreamingProvider, PopularMovie
 from app.models.genre.requests import GenreRequestModel
 from app.models.movie.movie import Movie, build_movie_hash
 from app.models.movie.requests import (
@@ -16,6 +16,9 @@ from app.models.movie.requests.movie_create_request_model import (
     random_movie_from_mock_data,
 )
 from app.models.movie.responses import MovieResponseModel
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 from app.repositories import DatabaseConnector, Repository
 
 from loguru import logger
@@ -336,7 +339,15 @@ class MovieRepository(Repository):
                     description=movie_from_api.description,
                     poster_path=movie_from_api.poster_path,
                     vote_average=movie_from_api.vote_average,
-                    streaming_availability=movie_from_api.streaming_availability,
+                    streaming_availability=[
+                        StreamingProvider(
+                            provider_id=provider.provider_id,
+                            provider_name=provider.provider_name,
+                            logo_path=provider.logo_path,
+                            display_priority=provider.display_priority,
+                        )
+                        for provider in movie_from_api.streaming_availability
+                    ],
                     genres=[
                         Genre(id=genre.genre_id, name=genre.name)
                         for genre in movie_from_api.genres
@@ -547,14 +558,19 @@ class MovieRepository(Repository):
             movie.genres.append(genre)
 
         for streaming_service in request_model.streaming_availability:
-            service = (
-                session.query(StreamingServices)
-                .filter_by(name=streaming_service)
+            provider = (
+                session.query(StreamingProvider)
+                .filter_by(provider_id=streaming_service.provider_id)
                 .first()
             )
-            if not service:
-                service = StreamingServices(name=streaming_service)
-            movie.streaming_availability.append(service)
+            if not provider:
+                provider = StreamingProvider(
+                    provider_id=streaming_service.provider_id,
+                    provider_name=streaming_service.provider_name,
+                    logo_path=streaming_service.logo_path,
+                    display_priority=streaming_service.display_priority,
+                )
+            movie.streaming_availability.append(provider)
 
         session.flush()
 
@@ -569,11 +585,22 @@ def request_model_from_random_json() -> MovieCreateRequestModel | None:
 
     try:
         genres = []
+        streaming_provider = []
+
         for genre_dict in movie_data.get("genres", []):
             genre = GenreRequestModel(
                 genre_id=genre_dict.get("genre_id"), name=genre_dict.get("name")
             )
             genres.append(genre)
+
+        for provider_dict in movie_data.get("streaming_availability", []):
+            provider = StreamingProviderRequestModel(
+                provider_id=provider_dict.get("provider_id"),
+                provider_name=provider_dict.get("provider_name"),
+                logo_path=provider_dict.get("logo_path"),
+                display_priority=provider_dict.get("display_priority"),
+            )
+            streaming_provider.append(provider)
 
         movie_request = MovieCreateRequestModel(
             movie_id=movie_data.get("movie_id"),
@@ -584,7 +611,7 @@ def request_model_from_random_json() -> MovieCreateRequestModel | None:
             genres=genres,
             runtime=movie_data.get("runtime"),
             vote_average=movie_data.get("vote_average"),
-            streaming_availability=movie_data.get("streaming_availability", []),
+            streaming_availability=streaming_provider,
         )
 
         return movie_request

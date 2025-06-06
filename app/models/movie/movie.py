@@ -27,16 +27,18 @@ movie_genre = Table(
     UniqueConstraint("movie_id", "genre_id", name="unique_genre_movie"),
 )
 
-streaming_services = Table(
+streaming_providers = Table(
     "movie_streaming",
     Base.metadata,
     Column("movie_id", Integer, ForeignKey("movies.id", ondelete="CASCADE")),
     Column(
-        "streaming_service_id",
+        "streaming_provider_id",
         Integer,
-        ForeignKey("streaming_services.id", ondelete="CASCADE"),
+        ForeignKey("streaming_providers.provider_id", ondelete="CASCADE"),
     ),
-    UniqueConstraint("movie_id", "streaming_service_id", name="unique_movie_streaming"),
+    UniqueConstraint(
+        "movie_id", "streaming_provider_id", name="unique_movie_streaming"
+    ),
 )
 
 
@@ -88,8 +90,8 @@ class Movie(Base):
     runtime = Column(Integer, nullable=False, default=0)
     vote_average = Column(Float, nullable=False, default=0.0)
     streaming_availability = relationship(
-        "StreamingServices",
-        secondary=streaming_services,
+        "StreamingProvider",
+        secondary=streaming_providers,
         back_populates="movies",
         cascade="all, delete",
         passive_deletes=True,

@@ -4,6 +4,9 @@ from random import randrange
 from loguru import logger
 
 from app.models.genre.requests import GenreRequestModel
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 
 
 class MovieCreateRequestModel:
@@ -20,7 +23,7 @@ class MovieCreateRequestModel:
         genres: list[GenreRequestModel],
         runtime: int,
         vote_average: float,
-        streaming_availability: list,
+        streaming_availability: list[StreamingProviderRequestModel],
     ):
         self.streaming_availability = streaming_availability
         self.vote_average = vote_average
