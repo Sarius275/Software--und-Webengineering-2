@@ -44,6 +44,13 @@ class MovieRepository(Repository):
         error_message="An error occurred when initializing the genre"
     )
     def init_genres(self, session: Session):
+        """
+        Initialize all genres to the database
+
+        Args:
+            session (Session): Database session injected by the decorator (not relevant)
+        """
+
         logger.info(
             "An attempt is made to initialize the genre from the tmdb api into the database"
         )
@@ -90,6 +97,10 @@ class MovieRepository(Repository):
             MovieResponseModel: The movie as MovieResponseModel, or None when an error occurs
         """
 
+        logger.info(
+            f"Try to create the movie {request_model.title} ({request_model.movie_id})"
+        )
+
         try:
             release_date = (
                 datetime.strptime(request_model.release_date, "%Y-%m-%d").date()
@@ -112,6 +123,10 @@ class MovieRepository(Repository):
         session.add(movie)
         self._populate_movie_relations(movie, request_model, session)
         session.commit()
+
+        logger.info(
+            f"Movie {request_model.title} ({request_model.movie_id}) was successfully created"
+        )
 
         return MovieResponseModel.convert(movie)
 
@@ -147,13 +162,26 @@ class MovieRepository(Repository):
         Returns:
             MovieResponseModel:
         """
+        logger.info(f"Try to search for movie with the id {request_model.movie_id}")
+
         if self.is_movie_in_database(request_model.movie_id):
-            # Check last update time
+            logger.info(
+                f"Search for the movie id {request_model.movie_id} was successful"
+            )
+
             db_movie = self._movie(request_model.movie_id)
             check_and_update = self.check_and_update(movie_id=db_movie.id)
             if check_and_update is not None:
                 return check_and_update
+
+            logger.info(
+                f"Search process completed the movie {db_movie.title} ({request_model.movie_id}) is now returned"
+            )
             return MovieResponseModel.convert(db_movie)
+
+        logger.warning(
+            f"The searching failed, the movie {request_model.movie_id} was not found"
+        )
         return None
 
     @Repository.with_session(
@@ -172,6 +200,9 @@ class MovieRepository(Repository):
         Returns:
             list[MovieResponseModel]:
         """
+        logger.info(
+            f"The search with the type {request_model.search_type} and the value {request_model.value} is now started"
+        )
 
         search_pattern = f"%{request_model.value}%"
 
@@ -205,6 +236,9 @@ class MovieRepository(Repository):
                 search_type=request_model.search_type, query_value=request_model.value
             )
             if not movies_from_api:
+                logger.info(
+                    f"No further films were found by the api {len(movies_as_response_models)} films are returned"
+                )
                 return movies_as_response_models
 
             movie_ids = {movie.id for movie in movies}
@@ -231,6 +265,9 @@ class MovieRepository(Repository):
         for movie in movies_as_response_models:
             self.check_and_update(movie.movie_id)
 
+        logger.info(
+            f"The search was successfully completed including the API search, {len(movies_as_response_models)} films were found"
+        )
         return movies_as_response_models
 
     @Repository.with_session(
@@ -250,6 +287,7 @@ class MovieRepository(Repository):
         Returns:
             bool
         """
+        logger.info(f"An attempt is made to delete the movie {request_model.movie_id}")
 
         movie = self._movie(request_model.movie_id)
 
@@ -276,10 +314,14 @@ class MovieRepository(Repository):
         Returns:
             MovieResponseModel:
         """
+        logger.info(
+            f"The system checks whether the movie {movie_id} needs to be updated in the database"
+        )
 
         if self.is_movie_in_database(movie_id):
             db_movie = self._movie(movie_id)
             if (datetime.now() - db_movie.last_update) > timedelta(hours=6):
+                logger.info(f"The movie {movie_id} in the database needs an update")
                 movie_from_api = self.movie_api.movie_details(movie_id=movie_id)
 
                 if movie_from_api is None:
@@ -302,6 +344,9 @@ class MovieRepository(Repository):
                 )
 
                 if movie_from_api_hash != db_movie.hash:
+                    logger.info(
+                        f"Differences were found in the hash value, the movie {movie_id} will be updated"
+                    )
                     self._update_movie(request_model=movie_from_api)
                 try:
                     release = datetime.strptime(
@@ -418,10 +463,13 @@ class MovieRepository(Repository):
         """
         pass
 
-    @Repository.with_session(error_message="")
+    @Repository.with_session(
+        error_message="Error when trying to get the popular movies"
+    )
     def _fetch_or_update_popular_movies(
         self, session: Session
     ) -> list[MovieResponseModel] | None:
+        logger.info("Check api for popular movies")
         popular_movies_from_api = self.movie_api.popular_movies()
 
         if not popular_movies_from_api:
@@ -430,6 +478,9 @@ class MovieRepository(Repository):
 
         response_models = []
         for movie in popular_movies_from_api:
+            logger.info(
+                f"Popular Movie {movie.title} ({movie.movie_id} found that is not in the database"
+            )
             if not self.is_movie_in_database(movie_id=movie.movie_id):
                 movie_response = self.create_movie(request_model=movie)
             else:
@@ -478,6 +529,9 @@ class MovieRepository(Repository):
             request_model: The request model with the data (must have genres and streaming_availability attributes)
             session (Session): The database session
         """
+        logger.info(
+            f"An attempt is made to create the movie relations for {movie.title} ({movie.id})"
+        )
 
         if movie not in session:
             session.add(movie)
