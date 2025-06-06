@@ -511,7 +511,7 @@ def request_model_from_random_json() -> MovieCreateRequestModel | None:
 
     try:
         movie_request = MovieCreateRequestModel(
-            movie_id=movie_data.get("id"),
+            movie_id=movie_data.get("movie_id"),
             title=movie_data.get("title"),
             description=movie_data.get("description"),
             release_date=movie_data.get("release_date"),
