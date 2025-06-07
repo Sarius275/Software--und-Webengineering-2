@@ -1,6 +1,6 @@
 {% extends "base.html" %} {% set active_page = '' %} {% block title %}{{ movie.title }} - Movie
-Details{% endblock %} {% block description %}{{ movie.description|truncate(160) }}{%
-endblock %} {% block content %}
+Details{% endblock %} {% block description %}{{ movie.description|truncate(160) }}{% endblock %} {%
+block content %}
 <main class="movie-detail-page">
     <div
         class="movie-detail-hero"
@@ -31,8 +31,8 @@ endblock %} {% block content %}
                             alt="Runtime"
                             class="icon"
                         />
-                        {% if movie.runtime and movie.runtime|int > 0 %} {{ (movie.runtime|int // 60)
-                        }}h {{ (movie.runtime|int % 60) }}min {% else %} N/A {% endif %}
+                        {% if movie.runtime and movie.runtime|int > 0 %} {{ (movie.runtime|int //
+                        60) }}h {{ (movie.runtime|int % 60) }}min {% else %} N/A {% endif %}
                     </span>
                     <span class="meta-item">
                         <img
@@ -95,44 +95,49 @@ endblock %} {% block content %}
             <div class="movie-detail-section">
                 <h2 class="movie-detail-section__title">Overview</h2>
                 <p class="movie-detail-section__text">{{ movie.description }}</p>
+                <a
+                    href="https://www.themoviedb.org/movie/{{ movie_id }}"
+                    target="_blank"
+                    rel="noopener"
+                    class="movie-detail__more-info-link"
+                >
+                    Show more details on TMDB &rarr;
+                </a>
             </div>
 
             <div class="movie-detail-section">
                 <h2 class="movie-detail-section__title">Watch Now</h2>
-                <div class="streaming-services">
-                    {% if movie.streaming_availability and movie.streaming_availability|length > 0 %}
-                    {% for service in movie.streaming_availability %} {% set service_name_lower =
-                    service.name|lower %} {% if 'netflix' in service_name_lower %}
-                    <a
-                        href="https://www.netflix.com"
-                        target="_blank"
-                        class="streaming-service-logo"
-                    >
-                        <img
-                            src="{{ url_for('static', filename='images/logo-netflix.png') }}"
-                            alt="Netflix"
-                        />
+                <div class="streaming-services-list">
+                    {% if movie.streaming_availability and movie.streaming_availability|length > 0
+                    %} {% for service in movie.streaming_availability %} {% set service_name_lower =
+                    service.name|lower %}
+                    <a href="#" class="streaming-service-item" target="_blank" rel="noopener">
+                        <div class="streaming-service-item__logo">
+                            {% if 'netflix' in service_name_lower %}
+                            <img
+                                src="{{ url_for('static', filename='images/logo-netflix.png') }}"
+                                alt="Netflix"
+                            />
+                            {% elif 'amazon prime video' in service_name_lower or 'prime video' in
+                            service_name_lower %}
+                            <img
+                                src="{{ url_for('static', filename='images/logo-prime.png') }}"
+                                alt="Amazon Prime Video"
+                            />
+                            {% else %}
+                            <div class="streaming-logo-placeholder-sm"></div>
+                            {% endif %}
+                        </div>
+                        <span class="streaming-service-item__name">{{ service.name }}</span>
                     </a>
-                    {% elif 'amazon prime video' in service_name_lower or 'prime video' in
-                    service_name_lower %}
-                    <a
-                        href="https://www.amazon.com/pv"
-                        target="_blank"
-                        class="streaming-service-logo"
-                    >
-                        <img
-                            src="{{ url_for('static', filename='images/logo-prime.png') }}"
-                            alt="Amazon Prime Video"
-                        />
-                    </a>
-                    {% else %}
-                    <div class="streaming-service-text">{{ service.name }}</div>
-                    {% endif %} {% endfor %} {% else %}
-                    <p>Not available on any streaming services.</p>
+                    {% endfor %} {% else %}
+                    <p class="movie-detail-section__text">
+                        Not available on any streaming services at the moment.
+                    </p>
                     {% endif %}
                 </div>
             </div>
         </div>
     </div>
 </main>
-{% endblock %} 
+{% endblock %}

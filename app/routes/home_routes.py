@@ -147,7 +147,7 @@ def movie_detail(movie_id):
     if not movie:
         return abort(404, "Movie not found")
 
-    return render_template("movie_detail.html", movie=movie)
+    return render_template("movie_detail.html", movie=movie, movie_id=movie_id)
 
 
 @bp.route("/groups")

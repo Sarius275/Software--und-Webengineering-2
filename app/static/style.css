@@ -12,6 +12,7 @@
     --color-text-muted: #909090;
     /* Adjusted from opacity */
     --color-text-placeholder: rgba(255, 255, 255, 0.6);
+    --color-text-body: rgba(255, 255, 255, 0.75);
     /* Original opacity value */
     --color-border: #252525;
     --color-success: #16a34a;
@@ -749,7 +750,6 @@ main {
     flex-wrap: wrap;
     gap: var(--spacing-sm);
     margin-top: var(--spacing-xs);
-    /* Small space above genres */
 }
 
 .genre-tag {
@@ -778,7 +778,6 @@ main {
 .group-match__label {
     font-weight: 400;
     color: var(--color-text-placeholder);
-    /* Muted label */
 }
 
 .group-match__percentage {
@@ -787,7 +786,6 @@ main {
 
 .group-match__progress-bar {
     height: 4px;
-    /* Thin progress bar */
     background-color: var(--color-border);
     border-radius: 2px;
     overflow: hidden;
@@ -809,36 +807,25 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* Space between button group and streaming */
     gap: 10px;
-    /* Consistent spacing between all elements */
     margin-top: var(--spacing-lg);
-    /* Space above actions */
     flex-wrap: nowrap;
-    /* Prevent wrapping to keep all buttons in one line */
     overflow-x: auto;
-    /* Allow horizontal scrolling if needed */
     padding-bottom: 5px;
-    /* Space for potential scrollbar */
 }
 
-/* New class for the group of buttons */
 .action-buttons-group {
     display: flex;
     align-items: center;
     gap: 10px;
-    /* Space between buttons */
     flex-shrink: 0;
-    /* Prevent shrinking */
 }
 
 .movie-card__streaming {
     display: flex;
     align-items: center;
     gap: 0;
-    /* Remove gap to better control positioning */
     margin-left: auto;
-    /* Push streaming logos to the right */
 }
 
 .streaming-logo,
@@ -848,36 +835,10 @@ main {
     border-radius: 50%;
     border: var(--border-width) solid var(--color-icon-border);
     object-fit: cover;
-    /* Ensure logos fit nicely */
     margin-left: -10px;
-    /* Create overlapping effect - increased */
     position: relative;
-    /* For z-index */
 }
 
-.streaming-logo:first-child,
-.streaming-logo--placeholder:first-child {
-    margin-left: 0;
-    /* First logo doesn't need negative margin */
-}
-
-/* Create proper stacking order */
-.streaming-logo:nth-child(1),
-.streaming-logo--placeholder:nth-child(1) {
-    z-index: 3;
-}
-
-.streaming-logo:nth-child(2),
-.streaming-logo--placeholder:nth-child(2) {
-    z-index: 2;
-}
-
-.streaming-logo:nth-child(3),
-.streaming-logo--placeholder:nth-child(3) {
-    z-index: 1;
-}
-
-/* Hover effects for streaming logos */
 .streaming-logo:hover {
     border-color: var(--color-primary);
     z-index: 10;
@@ -894,25 +855,14 @@ main {
 
 /* Tooltip for non-streamable movies */
 .streaming-logo--placeholder::after {
-    content: "Currently not streamable!";
+    content: attr(title); /* Use the title attribute for content */
     position: fixed;
     /* Fixed position to escape overflow constraints */
     background-color: var(--color-surface);
     color: var(--color-text-primary);
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--border-radius-md);
-    border: var(--border-width) solid var(--color-border);
     font-size: var(--font-size-sm);
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
-    z-index: 9999;
-    /* Very high z-index */
-    pointer-events: none;
-    /* Position set by JavaScript */
-    top: var(--tooltip-top, 0);
-    left: var(--tooltip-left, 0);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     /* Add subtle shadow */
 }
@@ -927,20 +877,7 @@ main {
 .streaming-logo--placeholder::before {
     content: "";
     position: fixed;
-    /* Fixed position to escape constraints */
-    border-width: 5px;
-    border-style: solid;
-    /* Default arrow pointing down (set by JS) */
-    border-color: var(--color-border) transparent transparent transparent;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
-    z-index: 10000;
-    /* Higher than tooltip */
-    pointer-events: none;
-    /* Position set by JavaScript */
-    top: var(--tooltip-arrow-top, 0);
-    left: var(--tooltip-arrow-left, 0);
+    border-color: transparent transparent var(--color-border) transparent;
     transform: translateX(-50%);
     /* Center the arrow */
 }
@@ -2252,15 +2189,6 @@ label {
     object-fit: contain;
 }
 
-.group-card__icon {
-    display: inline-block;
-    margin: var(--spacing-sm) 0;
-    width: var(--font-size-sm);
-    height: var(--font-size-sm);
-    color: var(--color-icon-muted);
-    vertical-align: middle;
-}
-
 .group-card__votes-info {
     margin-top: var(--spacing-sm);
     font-size: var(--font-size-sm);
@@ -2373,7 +2301,7 @@ label {
     align-items: center;
     gap: var(--spacing-md);
     font-size: var(--font-size-lg);
-    color: var(--color-text-secondary);
+    color: var(--color-text-placeholder);
 }
 
 .movie-detail-hero__meta .meta-item {
@@ -2384,7 +2312,9 @@ label {
 
 .movie-detail-hero__meta .icon {
     display: inline;
-    opacity: 0.8;
+    opacity: 0.6;
+    width: var(--font-size-lg);
+    height: var(--font-size-lg);
 }
 
 .movie-detail-hero__genres {
@@ -2392,6 +2322,8 @@ label {
     flex-wrap: wrap;
     gap: var(--spacing-sm);
     margin-top: var(--spacing-sm);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
 }
 
 .movie-detail-hero__actions {
@@ -2429,7 +2361,7 @@ label {
 
 .movie-detail-section__text {
     line-height: 1.6;
-    color: var(--color-text-secondary);
+    color: var(--color-text-body);
 }
 
 .streaming-services {
@@ -2487,4 +2419,79 @@ label {
     .movie-detail-main__sidebar {
         width: 100%;
     }
+}
+
+.movie-detail__more-info-link {
+    display: inline-block;
+    margin-top: var(--spacing-md);
+    color: var(--color-text-placeholder);
+    text-decoration: none;
+    font-size: var(--font-size-md);
+    transition: color 0.2s ease;
+}
+
+.movie-detail__more-info-link:hover {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+}
+
+.streaming-services-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.streaming-service-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius-md);
+    transition: background-color 0.2s ease;
+}
+
+.streaming-service-item:hover {
+    background-color: var(--color-surface);
+}
+
+.streaming-service-item__logo {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.streaming-service-item__logo img {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--border-radius-sm);
+}
+
+.streaming-logo-placeholder-sm {
+    width: 32px;
+    height: 32px;
+    background-color: var(--color-border);
+    border-radius: var(--border-radius-sm);
+}
+
+.streaming-service-item__name {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-primary);
+    font-weight: 500;
+}
+
+.tooltip-temp {
+    position: absolute;
+    visibility: hidden;
+    height: auto;
+    width: auto;
+    white-space: nowrap;
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    font-size: var(--font-size-sm);
+    z-index: -1;
 }
