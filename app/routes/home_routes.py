@@ -1,10 +1,10 @@
 import os
-from flask import Blueprint, render_template, abort
+from flask import Blueprint, render_template
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
 from app.repositories import movie_repo
-from app.models.movie.requests import MovieRequestModel
+
 from loguru import logger
 
 bp = Blueprint("home_routes", __name__)
@@ -109,45 +109,6 @@ def recommendations():
         active_page="recommendations",
         recommendation_type=recommendation_type,
     )
-
-
-@bp.route("/movie/<int:movie_id>")
-@swag_from(
-    {
-        "tags": ["Home"],
-        "summary": "Render movie details page",
-        "parameters": [
-            {
-                "name": "movie_id",
-                "in": "path",
-                "required": True,
-                "type": "integer",
-                "description": "ID of the movie to display",
-            },
-        ],
-        "responses": {
-            200: {"description": "Movie details page content"},
-            404: {"description": "Movie not found"},
-        },
-    }
-)
-def movie_detail(movie_id):
-    """
-    Handles GET requests for a single movie's detail page.
-    """
-    movie = None
-    if _movie_repository:
-        try:
-            movie = _movie_repository.search_movie_by_id(
-                MovieRequestModel(movie_id=movie_id)
-            )
-        except Exception as e:
-            logger.error(f"Error fetching movie {movie_id}: {e}")
-
-    if not movie:
-        return abort(404, "Movie not found")
-
-    return render_template("movie_detail.html", movie=movie, movie_id=movie_id)
 
 
 @bp.route("/groups")
