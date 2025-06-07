@@ -111,14 +111,17 @@ def create_app():
     app.register_blueprint(pwa_routes.bp)
 
     # Context processor for injecting settings into templates
+    # This is only used to add DEV_MODE to context so that
+    # base.html doesnt load the PWA part
     @app.context_processor
     def inject_settings() -> Dict[str, object]:
         """
-        Inject settings into template context.
+        Inject settings into template context. (DEV_MODE only)
+
         Returns:
             Dict[str, object]: Dictionary containing settings
         """
-        return {"settings": settings}
+        return {"settings": {"DEV_MODE": settings.DEV_MODE}}
 
     # Context processor for checking authentication in templates
     @app.context_processor
