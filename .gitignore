@@ -2,6 +2,7 @@
 describe-commit
 patches/
 *.db
+# test
 
 # Logs
 logs/
