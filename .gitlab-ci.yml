@@ -164,6 +164,19 @@ movie-repository-integration-tests:
         - services-tests
         - config-tests
 
+movie-rating-repository-integration-tests:
+  extends: .integration-test-base
+  script:
+    - python -m pytest tests/integration/test_movie_rating_repo_integration.py -v
+  needs:
+    - job: setup-environment
+      artifacts: true
+    - user-repository-tests
+    - movie-repository-tests
+    - group-repository-tests
+    - services-tests
+    - config-tests
+
 tmdb-integration-tests:
   extends: .integration-test-base
   script:
