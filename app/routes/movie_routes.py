@@ -76,7 +76,7 @@ def rate_movie(movie_id):
             return jsonify({"error": "Unauthorized"}), 401
 
         # Check if movie exists
-        movie = _movie_repository.movie(movie_id)
+        movie = _movie_repository._movie(movie_id)
         if not movie:
             logger.warning(f"Attempt to rate non-existent movie ID: {movie_id}")
             return jsonify({"error": "Movie not found"}), 404
