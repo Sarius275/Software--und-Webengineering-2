@@ -79,7 +79,7 @@ class UserRepository(Repository):
             user_id (uuid): uuid from the user
             session (Session): Database session injected by the decorator (not relevant)
         Returns:
-            UserResponseModel: The created user as a response model, or None if an error occurs.
+            User: The user model, or None if an error occurs.
         """
         return (
             session.query(User)
@@ -89,7 +89,7 @@ class UserRepository(Repository):
                 selectinload(User.member_of_groups).selectinload(Group.members),
                 selectinload(User.creator_of_groups).selectinload(Group.members),
             )
-            .filter(User.user_id == user_id)
+            .filter(User.user_id == str(user_id))
             .first()
         )
 
