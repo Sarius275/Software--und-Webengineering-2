@@ -4,8 +4,8 @@
 
 ### TMDB
 
-To get the `TMDB_API_KEY` token, you need to follow the steps listed
-[here](https://developer.themoviedb.org/docs/getting-started).
+To get the `TMDB_API_KEY` token, you need to follow the steps in the
+[TMDB getting started guide](https://developer.themoviedb.org/docs/getting-started).
 
 ## Packages
 
