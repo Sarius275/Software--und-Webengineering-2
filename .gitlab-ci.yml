@@ -90,6 +90,12 @@ config-tests:
     - python -m pytest tests/test_config.py -v --cov=app/config
   allow_failure: false
 
+movie-rating-repository-tests:
+  extends: .test-base
+  script:
+    - python -m pytest tests/repositories/test_movie_rating_repository.py -v --cov=app/repositories/movie_rating_repository.py
+  allow_failure: false
+
 
 .integration-test-base:
   image: python:3.13-alpine
