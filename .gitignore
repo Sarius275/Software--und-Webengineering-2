@@ -2,6 +2,7 @@
 describe-commit
 patches/
 *.db
+# test for gcai
 
 # Logs
 logs/
