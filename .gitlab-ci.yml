@@ -118,7 +118,6 @@ movie-rating-repository-tests:
     MARIADB_DATABASE: "${DB_DATABASE}"
     MARIADB_USER: "${DB_USER}"
     MARIADB_PASSWORD: "${DB_PASSWORD}"
-    TMDB_API_KEY: "${TMDB_API_KEY}"
     JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
   before_script:
     - export UV_CACHE_DIR=".uv_cache"
@@ -175,6 +174,19 @@ movie-rating-repository-integration-tests:
   extends: .integration-test-base
   script:
     - python -m pytest tests/integration/test_movie_rating_repo_integration.py -v
+  needs:
+    - job: setup-environment
+      artifacts: true
+    - user-repository-tests
+    - movie-repository-tests
+    - group-repository-tests
+    - services-tests
+    - config-tests
+
+tmdb-integration-tests:
+  extends: .integration-test-base
+  script:
+    - python -m pytest tests/integration/test_tmdb_interface_integration.py -v
   needs:
     - job: setup-environment
       artifacts: true
