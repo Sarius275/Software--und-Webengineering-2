@@ -117,14 +117,12 @@
                 {% if service and service.name is defined and service.name %}
                 {% set service_name_lower = service.name|lower %}
                 {% if 'netflix' in service_name_lower %}
-                <a href="https://www.netflix.com" target="_blank" rel="noopener" aria-label="Watch on Netflix">
-                    <img src="{{ url_for('static', filename='images/logo-netflix.png') }}" alt="Available on Netflix"
-                        class="streaming-logo" />
+                <a href="https://www.netflix.com" target="_blank" rel="noopener" aria-label="Watch on Netflix" class="streaming-logo">
+                    <img src="{{ url_for('static', filename='images/logo-netflix.png') }}" alt="Available on Netflix" />
                 </a>
                 {% elif 'amazon prime video' in service_name_lower or 'prime video' in service_name_lower %}
-                <a href="https://www.amazon.com/pv" target="_blank" rel="noopener" aria-label="Watch on Prime Video">
-                    <img src="{{ url_for('static', filename='images/logo-prime.png') }}" alt="Available on Prime Video"
-                        class="streaming-logo" />
+                <a href="https://www.amazon.com/pv" target="_blank" rel="noopener" aria-label="Watch on Prime Video" class="streaming-logo">
+                    <img src="{{ url_for('static', filename='images/logo-prime.png') }}" alt="Available on Prime Video" />
                 </a>
                 {% else %}
                 <span class="streaming-logo streaming-logo--placeholder" title="{{ service.name }} available"
