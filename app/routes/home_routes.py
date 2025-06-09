@@ -3,18 +3,22 @@ from flask import Blueprint, render_template
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
-from app.repositories import movie_repo
+from app.repositories import movie_repo, user_repo
+from app.services.movie import movie_recommendation_service
+from app.models.movie.requests import MovieRequestModel
 
 from loguru import logger
 
 bp = Blueprint("home_routes", __name__)
 
-_movie_repository = None
-if os.environ.get("GENERATING_DOCS") != "true":
-    try:
-        _movie_repository = movie_repo()
-    except Exception as e:
-        logger.error(f"Error initializing MovieRepository in home_routes: {e}")
+# Check if we are in documentation generation mode
+is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
+
+# Initialize repositories and services only if not generating docs
+_movie_repository = None if is_generating_docs else movie_repo()
+_movie_recommendation_service_instance = (
+    None if is_generating_docs else movie_recommendation_service()
+)
 
 
 @bp.route("/")
@@ -60,55 +64,112 @@ def index():
 
 
 @bp.route("/explore")
+@jwt_required(optional=True)
 @swag_from(
     {
         "tags": ["Home"],
-        "summary": "Render explore page",
-        "responses": {200: {"description": "Explore page content"}},
+        "summary": "Render explore page with personalized movie recommendations",
+        "responses": {
+            200: {
+                "description": "Explore page with personalized movie recommendations"
+            },
+            500: {"description": "Server error"},
+        },
     }
 )
 def explore():
     """
     Handles GET requests to the explore page.
-
-    Returns:
-        Response: Render HTML template for explore page
-    """
-    return render_template("explore.html", active_page="explore")
-
-
-@bp.route("/recommendations")
-@jwt_required(optional=True)
-@swag_from(
-    {
-        "tags": ["Movies"],
-        "summary": "Render recommendations page",
-        "responses": {
-            200: {
-                "description": "Recommendation list",
-                "schema": {"$ref": "#/components/schemas/MovieSearchResponse"},
-            }
-        },
-    }
-)
-def recommendations():
-    """
-    Handles GET requests to the recommendations page.
+    Shows personalized movie recommendations based on user profile and preferences.
     JWT is optional, so it will work for both authenticated and unauthenticated users.
 
     Returns:
-        Response: Render HTML template for recommendations page
+        Response: Render HTML template for explore page with recommendations
     """
-    current_user = get_jwt_identity()
+    try:
+        # Get current user from JWT token (if any)
+        current_user_id = get_jwt_identity()
+        user = None
+        recommendation_type = "popular"
+        user_is_authenticated = current_user_id is not None
 
-    # Example of conditional content based on authentication
-    recommendation_type = "personalized" if current_user else "general"
+        if current_user_id:
+            user_repository = user_repo()
+            try:
+                user = user_repository.user(current_user_id)
+                logger.info(
+                    f"Fetching recommendations for authenticated user: {current_user_id}"
+                )
+                recommendation_type = "personalized"
+            except Exception as exception:
+                logger.error(f"Error retrieving user {current_user_id}: {exception}")
+        else:
+            logger.info("Fetching recommendations for unauthenticated user")
 
-    return render_template(
-        "recommendations.html",
-        active_page="recommendations",
-        recommendation_type=recommendation_type,
-    )
+        # Get recommendations from service
+        try:
+            recommendations = _movie_recommendation_service_instance.recommendations(
+                user
+            )
+
+            if recommendations is None or len(recommendations) == 0:
+                logger.warning(
+                    "Failed to retrieve recommendations or empty list returned"
+                )
+                # Return the template with empty recommendations
+                return render_template(
+                    "explore.html",
+                    active_page="explore",
+                    movies=[],
+                    recommendation_type=recommendation_type,
+                    user_is_authenticated=user_is_authenticated,
+                )
+
+            logger.info(
+                f"Successfully retrieved {len(recommendations)} recommendations"
+            )
+
+            # Convert recommendation models to full movie response models
+            full_movie_data = []
+            for recommendation in recommendations:
+                # Load complete movie data for each recommendation
+                movie_data = _movie_repository.search_movie_by_id(
+                    MovieRequestModel(movie_id=recommendation.movie_id)
+                )
+                if movie_data:
+                    full_movie_data.append(movie_data)
+
+            # Count of actually found complete movies
+            found_count = len(full_movie_data)
+            logger.info(f"Converted {found_count} recommendations to full movie data")
+
+            # Return the template with recommendations
+            return render_template(
+                "explore.html",
+                active_page="explore",
+                movies=full_movie_data,
+                recommendation_type=recommendation_type,
+                user_is_authenticated=user_is_authenticated,
+            )
+
+        except Exception as exception:
+            logger.error(f"Error while getting recommendations: {exception}")
+            return render_template(
+                "explore.html",
+                active_page="explore",
+                movies=[],
+                error="An error occurred while processing your request",
+                user_is_authenticated=user_is_authenticated,
+            )
+    except Exception as exception:
+        logger.error(f"Error while getting recommendations: {exception}")
+        return render_template(
+            "explore.html",
+            active_page="explore",
+            movies=[],
+            error="An error occurred while processing your request",
+            user_is_authenticated=False,
+        )
 
 
 @bp.route("/groups")

@@ -368,17 +368,101 @@ class MovieRepository(Repository):
                 ]
         return None
 
-    def movies_by_genres(self, genre_ids: list[int]):
+    @Repository.with_session(
+        error_message="An error occurred while searching for movies by genres"
+    )
+    def movies_by_genres(self, genre_ids: list[int], session: Session) -> list:
         """
         Search for movies by genre_preferences from a user
         Args:
             genre_ids (list[int]): List of genre IDs to search for movies
+            session (Session): Database session injected by the decorator (not relevant)
 
         Returns:
             list[MovieRecommendationResponseModel]: A list of movies matching the genre preferences
-
         """
-        pass
+        try:
+            logger.info(f"Searching for movies with genre IDs: {genre_ids}")
+            from app.models.movie.responses import MovieRecommendationResponseModel
+
+            # Query movies that have at least one of the requested genres
+            movies = (
+                session.query(Movie)
+                .join(Movie.genres)
+                .filter(Genre.id.in_(genre_ids))
+                .options(joinedload(Movie.genres))
+                .distinct()
+                .limit(20)
+                .all()
+            )
+
+            logger.info(f"Found {len(movies)} movies matching requested genres")
+
+            # Convert database movies to recommendation models
+            recommendations = []
+            if movies:
+                for movie in movies:
+                    genre_names = [genre.name for genre in movie.genres]
+                    recommendations.append(
+                        MovieRecommendationResponseModel(
+                            movie_id=movie.id,
+                            title=movie.title,
+                            vote_average=movie.vote_average,
+                            genres=genre_names,
+                        )
+                    )
+                return recommendations
+
+            # If no or not enough movies found, fetch from TMDB API using search by genre
+            logger.info("No movies found in database, fetching from TMDB API")
+
+            # Use the search_movies method with genre search
+            movies_from_api = []
+            for genre_id in genre_ids:
+                # Convert genre_id to the corresponding name
+                genre = session.query(Genre).get(genre_id)
+                if genre and genre.name:
+                    # Search for each genre and collect the results
+                    api_results = self.movie_api.search_movies(
+                        search_type=SearchType.GENRE, query_value=genre.name
+                    )
+                    if api_results:
+                        movies_from_api.extend(api_results)
+
+            if movies_from_api:
+                logger.info(f"Found {len(movies_from_api)} movies from TMDB API")
+                unique_movie_ids = set()  # To avoid duplicates
+
+                # Insert movies from TMDB API into the database and convert to recommendation models
+                for movie_request in movies_from_api:
+                    # Skip if we already processed this movie
+                    if movie_request.movie_id in unique_movie_ids:
+                        continue
+
+                    unique_movie_ids.add(movie_request.movie_id)
+
+                    # Add movie to database if it's not there yet
+                    if not self.is_movie_in_database(movie_id=movie_request.movie_id):
+                        self.create_movie(request_model=movie_request)
+
+                    # Add to recommendations
+                    recommendations.append(
+                        MovieRecommendationResponseModel(
+                            movie_id=movie_request.movie_id,
+                            title=movie_request.title,
+                            vote_average=movie_request.vote_average,
+                            genres=movie_request.genres,
+                        )
+                    )
+
+                    # Limit number of recommendations
+                    if len(recommendations) >= 20:
+                        break
+
+            return recommendations
+        except Exception as e:
+            logger.error(f"Error searching for movies by genres: {e}")
+            return []
 
     @Repository.with_session(error_message="")
     def _fetch_or_update_popular_movies(
