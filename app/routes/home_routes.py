@@ -4,6 +4,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
 from app.repositories import movie_repo
+
 from loguru import logger
 
 bp = Blueprint("home_routes", __name__)

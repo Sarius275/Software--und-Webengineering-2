@@ -4,8 +4,8 @@
 
 ### TMDB
 
-To get the `TMDB_API_KEY` token, you need to follow the steps listed
-[here](https://developer.themoviedb.org/docs/getting-started).
+To get the `TMDB_API_KEY` token, you need to follow the steps in the
+[TMDB getting started guide](https://developer.themoviedb.org/docs/getting-started).
 
 ## Packages
 
@@ -249,3 +249,15 @@ If you not have the npm package installed, run:
 ```bash
 npm install
 ```
+
+## DEV MODE
+
+Dev Mode is an environment variable set in .env file and is set to False by default. This simple setting disables the PWA functionality of the app by blocking the PWA requests and removes the PWA settings in the base header. This feature also changes the db connection from an MariaDB to a SQLite database. This allows the devs to just run the python app with eg. `flask run`or `python -m app.main` withouth having to run a mariadb container or just to run `docker compose up --build`, the app should now start instantly and implementing changes should be much faster.
+
+To enable Dev Mode, set the `DEV_MODE` environment variable to `True` in the .env file.
+
+```bash
+DEV_MODE=True
+```
+
+And if not set, it defaults to False.

@@ -1,6 +1,6 @@
 from typing import List
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 import os
@@ -10,7 +10,7 @@ from app.services.movie import (
     tmdb_interface,
     movie_recommendation_service,
 )
-from app.models.movie.requests import MovieRatingRequestModel
+from app.models.movie.requests import MovieRatingRequestModel, MovieRequestModel
 from app.models.movie.responses import MovieRatingResponseModel
 from loguru import logger
 
@@ -76,7 +76,7 @@ def rate_movie(movie_id):
             return jsonify({"error": "Unauthorized"}), 401
 
         # Check if movie exists
-        movie = _movie_repository.movie(movie_id)
+        movie = _movie_repository._movie(movie_id)
         if not movie:
             logger.warning(f"Attempt to rate non-existent movie ID: {movie_id}")
             return jsonify({"error": "Movie not found"}), 404
@@ -232,3 +232,42 @@ def user_ratings():
         return jsonify(
             {"error": "An error occurred while processing your request"}
         ), 500
+
+
+@bp.route("/movie/<int:movie_id>")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render movie details page",
+        "parameters": [
+            {
+                "name": "movie_id",
+                "in": "path",
+                "required": True,
+                "type": "integer",
+                "description": "ID of the movie to display",
+            },
+        ],
+        "responses": {
+            200: {"description": "Movie details page content"},
+            404: {"description": "Movie not found"},
+        },
+    }
+)
+def movie_detail(movie_id):
+    """
+    Handles GET requests for a single movie's detail page.
+    """
+    movie = None
+    if _movie_repository:
+        try:
+            movie = _movie_repository.search_movie_by_id(
+                MovieRequestModel(movie_id=movie_id)
+            )
+        except Exception as e:
+            logger.error(f"Error fetching movie {movie_id}: {e}")
+
+    if not movie:
+        return abort(404, "Movie not found")
+
+    return render_template("movie_detail.html", movie=movie, movie_id=movie_id)
