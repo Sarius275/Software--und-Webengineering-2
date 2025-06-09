@@ -22,54 +22,24 @@ from app.repositories import Base
 movie_genre = Table(
     "movie_genre",
     Base.metadata,
-    Column("movie_id", Integer, ForeignKey("movies.id")),
-    Column("genre_id", Integer, ForeignKey("genres.id")),
+    Column("movie_id", Integer, ForeignKey("movies.id", ondelete="CASCADE")),
+    Column("genre_id", Integer, ForeignKey("genres.id", ondelete="CASCADE")),
     UniqueConstraint("movie_id", "genre_id", name="unique_genre_movie"),
 )
 
-streaming_services = Table(
+streaming_providers = Table(
     "movie_streaming",
     Base.metadata,
     Column("movie_id", Integer, ForeignKey("movies.id", ondelete="CASCADE")),
     Column(
-        "streaming_service_id",
+        "streaming_provider_id",
         Integer,
-        ForeignKey("streaming_services.id", ondelete="CASCADE"),
+        ForeignKey("streaming_providers.provider_id", ondelete="CASCADE"),
     ),
-    UniqueConstraint("movie_id", "streaming_service_id", name="unique_movie_streaming"),
+    UniqueConstraint(
+        "movie_id", "streaming_provider_id", name="unique_movie_streaming"
+    ),
 )
-
-
-class PopularMovie(Base):
-    __tablename__ = "popular_movies"
-
-    id = Column(Integer, primary_key=True, index=True)
-    movie_id = Column(Integer, ForeignKey("movies.id"), nullable=False)
-    last_updated = Column(DateTime, default=func.now())
-
-    movie = relationship("Movie")
-
-
-class Genre(Base):
-    """ORM Genre Model Class"""
-
-    __tablename__ = "genres"
-    id = Column(Integer, primary_key=True)
-    name = Column(String(150), nullable=False, unique=True)
-
-    movies = relationship("Movie", secondary=movie_genre, back_populates="genres")
-
-
-class StreamingServices(Base):
-    """ORM Streaming services Class"""
-
-    __tablename__ = "streaming_services"
-    id = Column(Integer, primary_key=True)
-    name = Column(String(150), nullable=False, unique=True)
-
-    movies = relationship(
-        "Movie", secondary=streaming_services, back_populates="streaming_availability"
-    )
 
 
 def build_movie_hash(
@@ -120,8 +90,8 @@ class Movie(Base):
     runtime = Column(Integer, nullable=False, default=0)
     vote_average = Column(Float, nullable=False, default=0.0)
     streaming_availability = relationship(
-        "StreamingServices",
-        secondary=streaming_services,
+        "StreamingProvider",
+        secondary=streaming_providers,
         back_populates="movies",
         cascade="all, delete",
         passive_deletes=True,

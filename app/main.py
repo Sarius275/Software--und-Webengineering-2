@@ -7,7 +7,7 @@ from app.models.user.requests import (
     UserChangeProfilePictureRequestModel,
     UserRequestModel,
 )
-from app.repositories import db_connector, user_repo, group_repo
+from app.repositories import db_connector, user_repo, group_repo, movie_repo
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import ProfilePicture
@@ -23,7 +23,10 @@ if __name__ == "__main__":
     connector.create_tables()
 
     tmdb_interface = tmdb_interface()
+
     user_repository = user_repo()
+    movie_repository = movie_repo()
+    movie_repository.init_genres()
 
     user_repository.create_user(
         request_model=UserCreateRequestModel(
@@ -57,22 +60,26 @@ if __name__ == "__main__":
     # logger.info(random_movie_from_mock_data())
     # request_model = request_model_from_random_json()
 
-    # movie_repository = movie_repo()
+    movie_repository = movie_repo()
+    # response = movie_repository.search_movie_by_id(request_model=MovieRequestModel(movie_id=315635))
+    # if response:
+    #    logger.info(f"The movie {response.title} has the following streaming provider")
+    #    for provider in response.streaming_availability:
+    #        logger.info(f"- {provider.provider_name} ({provider.provider_id})")
+
+    # movie_repository.popular_movies()
+
     # movie_repository.create_movie(request_model=request_model)
 
     # search_results = movie_repository.search_movies(
     #    request_model=MovieSearchRequestModel(
-    #        search_type=SearchType.TITLE, value="Fuck ju"
+    #        search_type=SearchType.GENRE, value="Animation", offset=27, limit=36
     #    )
     # )
 
     # if search_results:
     #    for movie in search_results:
     #        logger.info(movie.title)
-    # else:
-    #    logger.warning("No movies found or an error occurred during search")
-    # logger.info(request_model.title)
-    # logger.info(request_model.streaming_availability)
 
     group_repository = group_repo()
     # group_repository.remove_movie_suggestion(request_model=GroupRemoveMovieSuggestionRequestModel(

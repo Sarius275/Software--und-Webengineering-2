@@ -4,11 +4,15 @@ from unittest.mock import patch
 import pytest
 
 from app.models import Movie
+from app.models.genre.requests import GenreRequestModel
 from app.models.movie.requests import (
     MovieRequestModel,
     MovieSearchRequestModel,
     MovieDeleteRequestModel,
     MovieUpdateRequestModel,
+)
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
 )
 from app.repositories.movie_repository import request_model_from_random_json
 from app.utils import SearchType
@@ -106,17 +110,19 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
         old_hash = movie_in_db.hash
         db_session.commit()
 
-        genre_names = (
-            [genre.name for genre in created_movie.genres]
-            if created_movie.genres and hasattr(created_movie.genres[0], "name")
-            else created_movie.genres
-        )
-        streaming_names = (
-            [service.name for service in created_movie.streaming_availability]
-            if created_movie.streaming_availability
-            and hasattr(created_movie.streaming_availability[0], "name")
-            else created_movie.streaming_availability
-        )
+        genres = [
+            GenreRequestModel(genre_id=genre.id, name=genre.name)
+            for genre in created_movie.genres
+        ]
+        streaming_providers = [
+            StreamingProviderRequestModel(
+                provider_id=service.provider_id,
+                provider_name=service.provider_name,
+                logo_path=service.logo_path,
+                display_priority=service.display_priority,
+            )
+            for service in created_movie.streaming_availability
+        ]
 
         updated_title = "New title"
         updated_movie = MovieUpdateRequestModel(
@@ -127,10 +133,10 @@ class TestMovieRepoIntegration(BaseDatabaseIntegration):
             if hasattr(created_movie.release_date, "strftime")
             else created_movie.release_date,
             poster_path=created_movie.poster_path,
-            genres=genre_names,
+            genres=genres,
             runtime=created_movie.runtime,
             vote_average=created_movie.vote_average,
-            streaming_availability=streaming_names,
+            streaming_availability=streaming_providers,
         )
 
         with patch.object(

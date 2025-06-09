@@ -2,7 +2,11 @@ import requests
 from typing import Optional, Dict, List, Any
 from loguru import logger
 
+from app.models.genre.requests import GenreRequestModel
 from app.models.movie.requests import MovieCreateRequestModel
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 from app.utils.enums import SearchType
 from app.config import settings
 
@@ -164,12 +168,6 @@ class TMDBInterface:
 
         for item in raw_movie_items:
             try:
-                genre_identifiers = item.get("genre_ids", [])
-                genre_labels = [
-                    self.genre_id_to_name.get(identifier, "Unknown")
-                    for identifier in genre_identifiers
-                ]
-
                 movie_model = MovieCreateRequestModel(
                     movie_id=item.get("id"),
                     title=item.get("title", ""),
@@ -177,7 +175,13 @@ class TMDBInterface:
                     release_date=item.get("release_date", "0000-00-00"),
                     runtime=item.get("runtime", 0),
                     poster_path=item.get("poster_path", ""),
-                    genres=genre_labels,
+                    genres=[
+                        GenreRequestModel(
+                            genre_id=genre_id,
+                            name=self.genre_id_to_name.get(genre_id, "Unknown"),
+                        )
+                        for genre_id in item.get("genre_ids", [])
+                    ],
                     vote_average=item.get("vote_average", 0.0),
                     streaming_availability=self.streaming_availability(item.get("id")),
                 )
@@ -203,11 +207,6 @@ class TMDBInterface:
             return None
 
         try:
-            raw_genre_ids = detail_data.get("genre_ids", [])
-            genre_names = [
-                self.genre_id_to_name.get(genre_id, "Unknown")
-                for genre_id in raw_genre_ids
-            ]
             return MovieCreateRequestModel(
                 movie_id=detail_data.get("id"),
                 title=detail_data.get("title", ""),
@@ -215,7 +214,10 @@ class TMDBInterface:
                 release_date=detail_data.get("release_date", "0000-00-00"),
                 runtime=detail_data.get("runtime", 0),
                 poster_path=detail_data.get("poster_path", ""),
-                genres=genre_names,
+                genres=[
+                    GenreRequestModel(genre_id=genre.get("id"), name=genre.get("name"))
+                    for genre in detail_data.get("genres", [])
+                ],
                 vote_average=detail_data.get("vote_average", 0.0),
                 streaming_availability=self.streaming_availability(movie_id),
             )
@@ -228,7 +230,7 @@ class TMDBInterface:
     def search_movies(
         self,
         search_type: SearchType,
-        query_value: str,
+        query_value: str | int,
         total_pages: int = 1,
     ) -> List[MovieCreateRequestModel]:
         """
@@ -267,7 +269,9 @@ class TMDBInterface:
         logger.info(f"Fetching popular movies over {total_pages} pages")
         return self._fetch_movies("movie/popular", {}, total_pages)
 
-    def streaming_availability(self, movie_id: int) -> List[dict]:
+    def streaming_availability(
+        self, movie_id: int
+    ) -> List[StreamingProviderRequestModel]:
         """
         Retrieves flatrate streaming providers for a movie within the configured region.
         Returns a deduplicated list of provider dictionaries containing:
@@ -291,14 +295,17 @@ class TMDBInterface:
             return []
 
         region_providers = provider_data["results"][REGION].get("flatrate", [])
-        unique_providers: List[dict] = []
-        observed_ids = set()
+        unique_providers: List[StreamingProviderRequestModel] = []
 
         for provider_entry in region_providers:
-            provider_id = provider_entry.get("provider_id")
-            if provider_id and provider_id not in observed_ids:
-                observed_ids.add(provider_id)
-                unique_providers.append(provider_entry.get("provider_name", ""))
+            unique_providers.append(
+                StreamingProviderRequestModel(
+                    provider_id=provider_entry.get("provider_id"),
+                    provider_name=provider_entry.get("provider_name"),
+                    logo_path=provider_entry.get("logo_path"),
+                    display_priority=provider_entry.get("display_priority"),
+                )
+            )
         logger.info(
             f"Identified {len(unique_providers)} unique providers for movie {movie_id} in {REGION}"
         )
