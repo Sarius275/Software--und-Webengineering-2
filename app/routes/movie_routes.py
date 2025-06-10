@@ -146,7 +146,9 @@ def movie_rating(movie_id):
     """
     try:
         # Check if movie exists
-        movie = _movie_repository.movie(movie_id)
+        movie = _movie_repository.search_movie_by_id(
+            MovieRequestModel(movie_id=movie_id)
+        )
         if not movie:
             logger.warning(
                 f"Attempt to get rating for non-existent movie ID: {movie_id}"

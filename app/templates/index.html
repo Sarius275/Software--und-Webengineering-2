@@ -8,7 +8,7 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
 <script src="{{ url_for('static', filename='scripts/vote_button.js') }}"></script>
 <script src="{{ url_for('static', filename='scripts/tooltip.js') }}"></script>
 {% endblock %} {% block content %}
-<section class="hero">
+<section class="hero hero--home">
     <div class="container hero__container">
         <h2 class="hero__subtitle">Less Arguing, More Enjoying</h2>
         <h1 class="hero__title">Movies Everyone Can Agree On, Instantly</h1>
@@ -16,42 +16,27 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
             Personalized movie picks, seamless group voting, and stress-free streaming decisions —
             MovieMatcher turns choosing what to watch into a breeze.
         </p>
-        <button type="button" class="button button--primary hero__cta">Start Matching</button>
+        <div class="hero__cta-group">
+            <a href="{{ url_for('auth_routes.signup') }}" class="button button--primary hero__cta">Get Started</a>
+            <a href="#" class="button button--secondary hero__cta">How It Works</a>
+        </div>
     </div>
 </section>
 
 <section class="movie-section">
     <div class="container">
-        {% if popular_movies and popular_movies|length > 0 %}
         <div class="movie-grid">
-            {% for movie in popular_movies %} {{ movie_card_display(movie, user_is_authenticated) }}
-            {% endfor %}
+            {% if popular_movies and popular_movies|length > 0 %}
+                {% for movie in popular_movies %} 
+                    {{ movie_card_display(movie, user_is_authenticated) }}
+                {% endfor %}
+            {% else %}
+                {% from "components/movie_card_skeleton.html" import movie_card_skeleton with context %}
+                {% for i in range(12) %}
+                    {{ movie_card_skeleton() }}
+                {% endfor %}
+            {% endif %}
         </div>
-        {% else %}
-        <div
-            class="no-movies-message"
-            style="
-                text-align: center;
-                padding: 50px 20px;
-                border: 1px dashed #ddd;
-                border-radius: 8px;
-                background-color: #f9f9f9;
-            "
-        >
-            <img
-                src="{{ url_for('static', filename='icons/icon-film.svg') }}"
-                alt="No movies available"
-                style="width: 60px; height: 60px; margin-bottom: 15px; opacity: 0.7"
-            />
-            <h3 style="font-size: 1.5em; color: #555; margin-bottom: 10px">
-                No Popular Movies to Show
-            </h3>
-            <p style="color: #777; font-size: 1em">
-                It seems there are no popular movies available at the moment. <br />
-                Please check back later or explore other sections of our site!
-            </p>
-        </div>
-        {% endif %}
         <div class="footer-gradient"></div>
     </div>
 </section>

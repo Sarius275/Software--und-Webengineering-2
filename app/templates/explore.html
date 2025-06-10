@@ -14,9 +14,12 @@ endblock %}
 {% block content %}
 <section class="hero">
     <div class="container hero__container">
-        <h2 class="hero__subtitle">Explore</h2>
-        <form class="search-bar">
-            <input type="text" placeholder="Search for movies..." class="search-bar__input" />
+        <h1 class="hero__title">Explore Movies</h1>
+        <p class="hero__description" style="max-width: 500px;">
+            Find your next favorite film.
+        </p>
+        <form class="search-bar" style="margin-top: var(--spacing-lg);">
+            <input type="text" placeholder="Search for movies by title..." class="search-bar__input" />
             <button type="submit" class="search-bar__button" aria-label="Search">
                 <img src="{{ url_for('static', filename='icons/icon-search.svg') }}" alt="Search Icon" />
             </button>
