@@ -112,29 +112,33 @@
             </button>
             <div class="movie-card__streaming">
                 {% if movie.streaming_availability and movie.streaming_availability|length > 0 %}
-                {# Display first service logo #}
                 {% set service = movie.streaming_availability[0] %}
-                {% if service and service.name is defined and service.name %}
-                {% set service_name_lower = service.name|lower %}
-                {% if 'netflix' in service_name_lower %}
-                <a href="https://www.netflix.com" target="_blank" rel="noopener" aria-label="Watch on Netflix" class="streaming-logo">
-                    <img src="{{ url_for('static', filename='images/logo-netflix.png') }}" alt="Available on Netflix" />
-                </a>
-                {% elif 'amazon prime video' in service_name_lower or 'prime video' in service_name_lower %}
-                <a href="https://www.amazon.com/pv" target="_blank" rel="noopener" aria-label="Watch on Prime Video" class="streaming-logo">
-                    <img src="{{ url_for('static', filename='images/logo-prime.png') }}" alt="Available on Prime Video" />
-                </a>
+                {% if service and service.provider_name and service.logo_path %}
+                    {% set service_name_lower = service.provider_name|lower %}
+                    {% set search_term = movie.title | urlencode %}
+                    {% set search_url = '#' %}
+                    {% if 'netflix' in service_name_lower %}
+                        {% set search_url = 'https://www.netflix.com/search?q=' ~ search_term %}
+                    {% elif 'amazon prime video' in service_name_lower or 'prime video' in service_name_lower %}
+                        {% set search_url = 'https://www.amazon.de/s?k=' ~ search_term ~ '&i=instant-video' %}
+                    {% elif 'disney+' in service_name_lower or 'disney plus' in service_name_lower %}
+                        {% set search_url = 'https://www.disneyplus.com/search?q=' ~ search_term %}
+                    {% elif 'hulu' in service_name_lower %}
+                        {% set search_url = 'https://www.hulu.com/search?q=' ~ search_term %}
+                    {% elif 'peacock' in service_name_lower %}
+                        {% set search_url = 'https://www.peacocktv.com/watch/search?q=' ~ search_term %}
+                    {% elif 'paramount+' in service_name_lower or 'paramount plus' in service_name_lower %}
+                        {% set search_url = 'https://www.paramountplus.com/search/?q=' ~ search_term %}
+                    {% endif %}
+
+                    <a href="{{ search_url }}" target="_blank" rel="noopener" aria-label="Watch on {{ service.provider_name }}" class="streaming-logo">
+                        <img src="https://image.tmdb.org/t/p/w92{{ service.logo_path }}" alt="Available on {{ service.provider_name }}" title="Available on {{ service.provider_name }}" />
+                    </a>
                 {% else %}
-                <span class="streaming-logo streaming-logo--placeholder" title="{{ service.name }} available"
-                    aria-label="{{ service.name }} available but no specific logo"></span>
+                    <span class="streaming-logo streaming-logo--placeholder" aria-label="Streaming availability unknown"></span>
                 {% endif %}
                 {% else %}
-                <span class="streaming-logo streaming-logo--placeholder" title="Streaming availability unknown"
-                    aria-label="Streaming availability unknown"></span>
-                {% endif %}
-                {% else %}
-                <span class="streaming-logo streaming-logo--placeholder" title="Currently not streamable"
-                    aria-label="Streaming availability unknown"></span>
+                    <span class="streaming-logo streaming-logo--placeholder" aria-label="Streaming availability unknown"></span>
                 {% endif %}
             </div>
         </div>

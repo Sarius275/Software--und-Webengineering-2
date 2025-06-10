@@ -6,7 +6,6 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
     window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
 </script>
 <script src="{{ url_for('static', filename='scripts/vote_button.js') }}"></script>
-<script src="{{ url_for('static', filename='scripts/tooltip.js') }}"></script>
 {% endblock %} {% block content %}
 <section class="hero hero--home">
     <div class="container hero__container">

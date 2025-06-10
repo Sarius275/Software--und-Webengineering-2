@@ -10,9 +10,14 @@ from app.services.movie import (
     tmdb_interface,
     movie_recommendation_service,
 )
-from app.models.movie.requests import MovieRatingRequestModel, MovieRequestModel
+from app.models.movie.requests import (
+    MovieRatingRequestModel,
+    MovieRequestModel,
+    MovieSearchRequestModel,
+)
 from app.models.movie.responses import MovieRatingResponseModel
 from loguru import logger
+from app.utils.enums import SearchType
 
 bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 
@@ -272,4 +277,39 @@ def movie_detail(movie_id):
     if not movie:
         return abort(404, "Movie not found")
 
-    return render_template("movie_detail.html", movie=movie, movie_id=movie_id)
+    # Fetch similar movies
+    similar_movies = []
+    if _movie_repository:
+        try:
+            original_title = movie.title
+            search_query = ""
+
+            # Use part before colon if it exists and is meaningful
+            if ":" in original_title:
+                search_query = original_title.split(":", 1)[0].strip()
+
+            # Fallback to first 3 words if no colon or part is too short
+            if not search_query or len(search_query) < 4:
+                search_query = " ".join(original_title.split()[:3])
+
+            if len(search_query) >= 4:
+                # Search for movies with a similar title
+                search_request = MovieSearchRequestModel(
+                    value=search_query, search_type=SearchType.TITLE, limit=6
+                )
+                search_results = _movie_repository.search_movies(search_request)
+
+                # Filter out the original movie and limit to 5
+                if search_results:
+                    similar_movies = [
+                        m for m in search_results if m.movie_id != movie_id
+                    ][:5]
+        except Exception as e:
+            logger.error(f"Error fetching similar movies for movie ID {movie_id}: {e}")
+
+    return render_template(
+        "movie_detail.html",
+        movie=movie,
+        movie_id=movie_id,
+        similar_movies=similar_movies,
+    )
