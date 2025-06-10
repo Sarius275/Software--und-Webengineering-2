@@ -172,6 +172,18 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
 
         second_movie_id = 43
 
+        genres = [
+            GenreRequestModel(genre_id=5, name="Comedy"),
+            GenreRequestModel(genre_id=6, name="Adventure"),
+        ]
+        streaming_availability = [
+            StreamingProviderRequestModel(
+                provider_id=2,
+                provider_name="Amazon Prime",
+                logo_path="",
+                display_priority=0,
+            )
+        ]
         second_movie_request = MovieCreateRequestModel(
             movie_id=second_movie_id,
             title="Another Test Movie",
@@ -179,9 +191,9 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
             release_date="02.01.2023",
             runtime=110,
             vote_average=8.0,
-            genres=["Comedy", "Adventure"],
+            genres=genres,
             poster_path="http://example.com/another_poster.jpg",
-            streaming_availability=["Amazon Prime"],
+            streaming_availability=streaming_availability,
         )
         movie_repository.create_movie(second_movie_request)
         db_session.commit()
