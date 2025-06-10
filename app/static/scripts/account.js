@@ -81,6 +81,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     function updateProfilePicture(profilePicture) {
+        // Check if offline
+        if (!navigator.onLine) {
+            if (typeof window.showNotification === 'function') {
+                window.showNotification("You're offline. Please try again when connected.", 'warning');
+            } else {
+                alert("You're offline. Please try again when connected.");
+            }
+            return;
+        }
+
         fetch("/profile/update-profile-picture", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -98,10 +108,18 @@ document.addEventListener("DOMContentLoaded", function () {
             if(headerAvatar) {
                 headerAvatar.src = `/static/images/${profilePicture}`;
             }
+            if (typeof window.showNotification === 'function') {
+                window.showNotification("Profile picture updated successfully!", 'success');
+            }
         })
         .catch(error => {
             console.error("Failed to update profile picture:", error.message);
-            alert("Failed to update profile picture: " + error.message);
+            const errorMessage = "Failed to update profile picture: " + error.message;
+            if (typeof window.showNotification === 'function') {
+                window.showNotification(errorMessage, 'error');
+            } else {
+                alert(errorMessage);
+            }
         });
     }
 
@@ -116,8 +134,14 @@ document.addEventListener("DOMContentLoaded", function () {
         passwordError.style.display = "none";
         passwordSuccess.textContent = message;
         passwordSuccess.style.display = "block";
+        
+        // Auto-logout after password change for security
         setTimeout(() => {
-            passwordSuccess.style.display = "none";
+            passwordSuccess.textContent = message + " Redirecting to login...";
+        }, 1500);
+        
+        setTimeout(() => {
+            window.location.href = "/login?message=Password updated successfully. Please sign in with your new password.";
         }, 3000);
     }
 

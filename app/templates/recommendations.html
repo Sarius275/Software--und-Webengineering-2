@@ -7,8 +7,8 @@
     MovieMatcher.{% endblock %}
 
 {% block additional_scripts %}
-    <script src="{{ url_for('static', filename='scripts/vote_button.js') }}"></script>
-    <script src="{{ url_for('static', filename='scripts/tooltip.js') }}"></script>
+    <script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='scripts/tooltip.js') }}" defer></script>
 {% endblock %}
 
 

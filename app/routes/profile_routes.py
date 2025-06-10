@@ -12,6 +12,7 @@ from flask import (
 from flask_jwt_extended import (
     get_jwt_identity,
     jwt_required,
+    unset_jwt_cookies,
 )
 from flasgger import swag_from
 
@@ -153,7 +154,10 @@ def update_password() -> tuple[Response, int]:
 
         if success:
             logger.info(f"Password updated successfully for user: {user_id}")
-            return jsonify({"message": "Password updated successfully"}), 200
+            # Create response and unset JWT cookies to log out user
+            response = jsonify({"message": "Password updated successfully"})
+            unset_jwt_cookies(response)
+            return response, 200
         else:
             logger.warning(f"Password update failed for user: {user_id}")
             return jsonify(

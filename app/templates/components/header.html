@@ -2,7 +2,7 @@
     <div class="container header__container">
         <a href="{{ url_for('home_routes.index') }}" class="header__logo">
             <img src="{{ url_for('static', filename='icons/logo-moviematcher.svg') }}" alt="MovieMatcher Logo"
-                class="header__logo-img" />
+                class="header__logo-img" width="22" height="22" />
             <span class="header__logo-text">MovieMatcher</span>
         </a>
 
@@ -42,17 +42,17 @@
 
         <div class="header__auth">
             {% if user_is_authenticated %}
-            <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
+            <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary button--header account-link">
                 {% if current_user %}
                 <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" alt="Profile"
                     class="header-profile-img">
                 {% endif %}
                 Account
             </a>
-            <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary">Log Out</a>
+            <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary button--header">Log Out</a>
             {% else %}
-            <a href="{{ url_for('auth_routes.login') }}" class="button button--secondary">Login</a>
-            <a href="{{ url_for('auth_routes.signup') }}" class="button button--primary">Sign Up</a>
+            <a href="{{ url_for('auth_routes.login') }}" class="button button--secondary button--header">Login</a>
+            <a href="{{ url_for('auth_routes.signup') }}" class="button button--primary button--header">Sign Up</a>
             {% endif %}
         </div>
 

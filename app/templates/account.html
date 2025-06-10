@@ -6,7 +6,7 @@
 {% block description %}Manage your MovieMatcher account and preferences.{% endblock %}
 
 {% block additional_scripts %}
-<script src="{{ url_for('static', filename='scripts/account.js') }}?v=3"></script>
+<script src="{{ url_for('static', filename='scripts/account.js') }}?v=3" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -102,7 +102,7 @@
                     <div class="settings-card__content">
                         <p class="settings-card__subtitle">These actions are permanent and cannot be undone.
                         </p>
-                        <a href="{{ url_for('auth_routes.logout') }}" class="button button--danger" style="align-self: flex-start;">Log Out</a>
+                        <a href="{{ url_for('auth_routes.logout') }}" class="button button--danger button--header" style="align-self: flex-start;">Log Out</a>
                     </div>
                 </div>
             </main>

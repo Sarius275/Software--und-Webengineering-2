@@ -5,25 +5,26 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
 <script>
     window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
 </script>
-<script src="{{ url_for('static', filename='scripts/vote_button.js') }}"></script>
+<script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
 {% endblock %} {% block content %}
 <section class="hero hero--home">
     <div class="container hero__container">
-        <h2 class="hero__subtitle">Less Arguing, More Enjoying</h2>
         <h1 class="hero__title">Movies Everyone Can Agree On, Instantly</h1>
+        <h2 class="hero__subtitle">Less Arguing, More Enjoying</h2>
         <p class="hero__description">
             Personalized movie picks, seamless group voting, and stress-free streaming decisions —
             MovieMatcher turns choosing what to watch into a breeze.
         </p>
         <div class="hero__cta-group">
-            <a href="{{ url_for('auth_routes.signup') }}" class="button button--primary hero__cta">Get Started</a>
-            <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0&autoplay=1" target="_blank" rel="noopener noreferrer" class="button button--secondary hero__cta">How It Works</a>
+            <a href="{{ url_for('auth_routes.signup') }}" class="button button--primary button--hero hero__cta">Get Started</a>
+            <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0&autoplay=1" target="_blank" rel="noopener noreferrer" class="button button--secondary button--hero hero__cta">How It Works</a>
         </div>
     </div>
 </section>
 
 <section class="movie-section">
     <div class="container">
+        <h2 class="visually-hidden">Popular Movies</h2>
         <div class="movie-grid">
             {% if popular_movies and popular_movies|length > 0 %}
                 {% for movie in popular_movies %} 

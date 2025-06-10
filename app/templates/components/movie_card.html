@@ -6,7 +6,7 @@
         class="movie-card__link">
         <div class="movie-card__poster-wrapper">
             <img src="{{ tmdb_image_base_url ~ movie.poster_path if movie.poster_path and movie.poster_path != 'N/A' else url_for('static', filename='images/poster_placeholder.svg') }}"
-                alt="{{ movie.title | default('Movie Poster') }} Poster" class="movie-card__poster" loading="lazy" />
+                alt="{{ movie.title | default('Movie Poster') }} Poster" class="movie-card__poster" loading="lazy" decoding="async" />
             {#
             {% if movie.is_watched %}
             <div class="movie-card__watched-tag">
@@ -132,13 +132,13 @@
                     {% endif %}
 
                     <a href="{{ search_url }}" target="_blank" rel="noopener" aria-label="Watch on {{ service.provider_name }}" class="streaming-logo">
-                        <img src="https://image.tmdb.org/t/p/w92{{ service.logo_path }}" alt="Available on {{ service.provider_name }}" title="Available on {{ service.provider_name }}" />
+                        <img src="https://image.tmdb.org/t/p/w92{{ service.logo_path }}" alt="Available on {{ service.provider_name }}" title="Available on {{ service.provider_name }}" loading="lazy" decoding="async" />
                     </a>
                 {% else %}
-                    <span class="streaming-logo streaming-logo--placeholder" aria-label="Streaming availability unknown"></span>
+                    <span class="streaming-logo streaming-logo--placeholder" title="Streaming availability unknown"></span>
                 {% endif %}
                 {% else %}
-                    <span class="streaming-logo streaming-logo--placeholder" aria-label="Streaming availability unknown"></span>
+                    <span class="streaming-logo streaming-logo--placeholder" title="Streaming availability unknown"></span>
                 {% endif %}
             </div>
         </div>
