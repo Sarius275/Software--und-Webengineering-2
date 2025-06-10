@@ -3,74 +3,80 @@ Details{% endblock %} {% block description %}{{ movie.description|truncate(160) 
 block content %}
 <main class="movie-detail-page">
     <div class="movie-detail-header">
-        <h1 class="movie-detail-header__title">{{ movie.title }}</h1>
-        {% for genre in movie.genres %}
-        <span class="genre-tag">{{ genre.name }}</span>
-        {% endfor %}
+        <!-- Title and genres now moved to be next to poster -->
     </div>
 
     <div class="movie-detail-body">
         <div class="movie-detail-grid">
             <div class="movie-detail-left-col">
-                <div class="movie-detail-poster-actions">
+
+                <!-- Poster and Title/Actions Section -->
+                <div class="movie-detail-hero">
                     <div class="movie-detail-poster">
                         <img
                             src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}"
                             alt="{{ movie.title }} Poster"
                         />
                     </div>
-                    <div class="movie-detail-actions">
-                        <button
-                            class="button button--icon button--vote"
-                            data-action="like"
-                            title="Like movie"
-                        >
-                            <img
-                                src="{{ url_for('static', filename='icons/icon-thumb-up.svg') }}"
-                                alt="Like"
-                                class="icon icon--md"
-                            />
-                        </button>
-                        <button
-                            class="button button--icon button--vote"
-                            data-action="dislike"
-                            title="Dislike movie"
-                        >
-                            <img
-                                src="{{ url_for('static', filename='icons/icon-thumb-down.svg') }}"
-                                alt="Dislike"
-                                class="icon icon--md"
-                            />
-                        </button>
-                        <button class="button button--icon" title="Add to group">
-                            <img
-                                src="{{ url_for('static', filename='icons/icon-plus.svg') }}"
-                                alt="Add to group"
-                                class="icon icon--md"
-                            />
-                        </button>
-                        <button class="button button--icon" title="Mark as watched">
-                            <img
-                                src="{{ url_for('static', filename='icons/icon-eye.svg') }}"
-                                alt="Mark as watched"
-                                class="icon icon--md"
-                            />
-                        </button>
-                    </div>
-                </div>
-
-                <div class="movie-detail-overview-wrapper">
-                    <div class="movie-detail-section">
-                        <h2 class="movie-detail-section__title">Overview</h2>
-                        <p class="movie-detail-section__text">{{ movie.description }}</p>
-                        <a
-                            href="https://www.themoviedb.org/movie/{{ movie_id }}"
-                            target="_blank"
-                            rel="noopener"
-                            class="movie-detail__more-info-link"
-                        >
-                            Show more details on TMDB &rarr;
-                        </a>
+                    <div class="movie-detail-info">
+                        <h1 class="movie-detail-info__title">{{ movie.title }}</h1>
+                        <div class="movie-detail-info__genres">
+                            {% for genre in movie.genres %}
+                            <span class="genre-tag">{{ genre.name }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="movie-detail-actions">
+                            <button
+                                class="button button--icon button--vote"
+                                data-action="like"
+                                title="Like movie"
+                            >
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-thumb-up.svg') }}"
+                                    alt="Like"
+                                    class="icon icon--md"
+                                />
+                            </button>
+                            <button
+                                class="button button--icon button--vote"
+                                data-action="dislike"
+                                title="Dislike movie"
+                            >
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-thumb-down.svg') }}"
+                                    alt="Dislike"
+                                    class="icon icon--md"
+                                />
+                            </button>
+                            <button class="button button--icon" title="Add to group">
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-plus.svg') }}"
+                                    alt="Add to group"
+                                    class="icon icon--md"
+                                />
+                            </button>
+                            <button class="button button--icon" title="Mark as watched">
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-eye.svg') }}"
+                                    alt="Mark as watched"
+                                    class="icon icon--md"
+                                />
+                            </button>
+                        </div>
+                        
+                        <!-- Overview moved here to utilize horizontal space -->
+                        <div class="movie-detail-section">
+                            <h2 class="movie-detail-section__title">Overview</h2>
+                            <p class="movie-detail-section__text">{{ movie.description }}</p>
+                            <a
+                                href="https://www.themoviedb.org/movie/{{ movie_id }}"
+                                target="_blank"
+                                rel="noopener"
+                                class="movie-detail__more-info-link"
+                            >
+                                Show more details on TMDB &rarr;
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

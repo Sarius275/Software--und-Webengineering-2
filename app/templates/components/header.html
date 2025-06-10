@@ -13,16 +13,8 @@
                         class="nav__link {% if active_page == 'home' %}nav__link--active{% endif %}">Home</a>
                 </li>
                 <li class="nav__item">
-                    <a href="#" class="nav__link {% if active_page == 'how_it_works' %}nav__link--active{% endif %}">How
-                        it Works</a>
-                </li>
-                <li class="nav__item">
                     <a href="{{ url_for('home_routes.groups') }}"
                         class="nav__link {% if active_page == 'groups' %}nav__link--active{% endif %}">Groups</a>
-                </li>
-                <li class="nav__item">
-                    <a href="{{ url_for('home_routes.recommendations') }}"
-                        class="nav__link {% if active_page == 'recommendations' %}nav__link--active{% endif %}">Recommendations</a>
                 </li>
                 <li class="nav__item">
                     <a href="{{ url_for('home_routes.explore') }}"
