@@ -125,7 +125,7 @@ def explore():
                 f"Successfully retrieved {len(recommendations)} recommendations"
             )
 
-            movie_ids = [rec.movie_id for rec in recommendations]
+            movie_ids = [recommendation.movie_id for recommendation in recommendations]
             full_movie_data = _movie_repository.search_movies_by_ids(movie_ids)
 
             found_count = len(full_movie_data)
