@@ -110,7 +110,7 @@ class TestMovieRecommendationService:
                 movie.genres = [MagicMock(id=11), MagicMock(id=12)]
             return movie
 
-        mock_movie_repository.movie = MagicMock(side_effect=mock_get_movie)
+        mock_movie_repository._movie = MagicMock(side_effect=mock_get_movie)
 
         recommendation_service._by_genres = MagicMock()
         expected_genre_ids = [10, 11, 12]

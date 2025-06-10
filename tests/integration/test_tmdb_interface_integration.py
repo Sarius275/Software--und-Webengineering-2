@@ -2,6 +2,9 @@ import pytest
 from app.models.movie.requests import MovieCreateRequestModel
 from app.services.movie.tmdb_service import TMDBInterface
 from app.utils.enums import SearchType
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 
 
 @pytest.mark.integration
@@ -99,4 +102,4 @@ class TestTMDBInterfaceIntegration:
         assert isinstance(providers, list)
         if providers:
             for provider in providers:
-                assert isinstance(provider, str)
+                assert isinstance(provider, StreamingProviderRequestModel)

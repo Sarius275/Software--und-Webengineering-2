@@ -140,7 +140,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .then(data => {
                 if (data.user_rating !== null) {
                     // User has rated this movie
-                    const buttonType = data.user_rating ? "like" : "dislike";
+                    const buttonType = data.user_rating.rating ? "like" : "dislike";
                     const button = card.querySelector(`.button--vote[data-action="${buttonType}"]`);
                     if (button) {
                         button.classList.add("button--active");
@@ -153,4 +153,3 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
-
