@@ -6,6 +6,10 @@ from app.models.movie.movie_rating import MovieRating
 from app.models.movie.requests import MovieCreateRequestModel
 from app.models.movie.requests.movie_rating_request_model import MovieRatingRequestModel
 from tests.integration.base_database_integration import BaseDatabaseIntegration
+from app.models.genre.requests import GenreRequestModel
+from app.models.streaming_services.requests.streaming_provider_request_model import (
+    StreamingProviderRequestModel,
+)
 
 
 @pytest.mark.integration
@@ -40,6 +44,15 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         request.cls.test_user_id = user.user_id
         db_session.commit()
 
+        genres = [
+            GenreRequestModel(genre_id=11, name="Drama"),
+            GenreRequestModel(genre_id=3, name="Action"),
+        ]
+        streaming_availability = [
+            StreamingProviderRequestModel(
+                provider_id=4, provider_name="Netflix", logo_path="", display_priority=0
+            )
+        ]
         movie_request = MovieCreateRequestModel(
             movie_id=self.test_movie_id,
             title="Test Movie",
@@ -47,9 +60,9 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
             release_date="01.01.2023",
             runtime=120,
             vote_average=7.5,
-            genres=["Drama", "Action"],
+            genres=genres,
             poster_path="http://example.com/poster.jpg",
-            streaming_availability=["Netflix"],
+            streaming_availability=streaming_availability,
         )
         movie = movie_repository.create_movie(movie_request)
         db_session.commit()
