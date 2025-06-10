@@ -3,13 +3,9 @@ import pytest
 from app.models.user.requests import UserCreateRequestModel
 from app.repositories import movie_repo, user_repo
 from app.models.movie.movie_rating import MovieRating
-from app.models.movie.requests import MovieCreateRequestModel
 from app.models.movie.requests.movie_rating_request_model import MovieRatingRequestModel
 from tests.integration.base_database_integration import BaseDatabaseIntegration
-from app.models.genre.requests import GenreRequestModel
-from app.models.streaming_services.requests.streaming_provider_request_model import (
-    StreamingProviderRequestModel,
-)
+from app.repositories.movie_repository import request_model_from_random_json
 
 
 @pytest.mark.integration
@@ -44,26 +40,9 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         request.cls.test_user_id = user.user_id
         db_session.commit()
 
-        genres = [
-            GenreRequestModel(genre_id=11, name="Drama"),
-            GenreRequestModel(genre_id=3, name="Action"),
-        ]
-        streaming_availability = [
-            StreamingProviderRequestModel(
-                provider_id=4, provider_name="Netflix", logo_path="", display_priority=0
-            )
-        ]
-        movie_request = MovieCreateRequestModel(
-            movie_id=self.test_movie_id,
-            title="Test Movie",
-            description="A movie for testing",
-            release_date="01.01.2023",
-            runtime=120,
-            vote_average=7.5,
-            genres=genres,
-            poster_path="http://example.com/poster.jpg",
-            streaming_availability=streaming_availability,
-        )
+        movie_request = request_model_from_random_json()
+        self.__class__.test_movie_id = movie_request.movie_id
+
         movie = movie_repository.create_movie(movie_request)
         db_session.commit()
         return {"user": user, "movie": movie}
@@ -170,32 +149,9 @@ class TestMovieRatingRepoIntegration(BaseDatabaseIntegration):
         """Test adding multiple ratings for different movies"""
         movie_repository = movie_repo()
 
-        second_movie_id = 43
-
-        genres = [
-            GenreRequestModel(genre_id=5, name="Comedy"),
-            GenreRequestModel(genre_id=6, name="Adventure"),
-        ]
-        streaming_availability = [
-            StreamingProviderRequestModel(
-                provider_id=2,
-                provider_name="Amazon Prime",
-                logo_path="",
-                display_priority=0,
-            )
-        ]
-        second_movie_request = MovieCreateRequestModel(
-            movie_id=second_movie_id,
-            title="Another Test Movie",
-            description="A second movie for testing",
-            release_date="02.01.2023",
-            runtime=110,
-            vote_average=8.0,
-            genres=genres,
-            poster_path="http://example.com/another_poster.jpg",
-            streaming_availability=streaming_availability,
-        )
+        second_movie_request = request_model_from_random_json()
         movie_repository.create_movie(second_movie_request)
+        second_movie_id = second_movie_request.movie_id
         db_session.commit()
         request_model = MovieRatingRequestModel(
             user_id=self.test_user_id, movie_id=second_movie_id, rating=False
