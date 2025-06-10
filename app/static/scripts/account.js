@@ -37,9 +37,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (closeSelectorBtn) {
         closeSelectorBtn.addEventListener("click", hideModal);
     }
-     // Close modal if clicking outside of the content
+    // Close modal if clicking outside of the content
     if (profileSelector) {
-        profileSelector.addEventListener('click', function(event) {
+        profileSelector.addEventListener('click', function (event) {
             if (event.target === profileSelector) {
                 hideModal();
             }
@@ -96,31 +96,29 @@ document.addEventListener("DOMContentLoaded", function () {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ profile_picture: profilePicture }),
         })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(data => { throw new Error(data.error || "Update failed"); });
-            }
-            return response.json();
-        })
-        .then(data => {
-            console.log("Profile picture updated successfully");
-            const headerAvatar = document.querySelector('.header__auth .header-profile-img');
-            if(headerAvatar) {
-                headerAvatar.src = `/static/images/${profilePicture}`;
-            }
-            if (typeof window.showNotification === 'function') {
-                window.showNotification("Profile picture updated successfully!", 'success');
-            }
-        })
-        .catch(error => {
-            console.error("Failed to update profile picture:", error.message);
-            const errorMessage = "Failed to update profile picture: " + error.message;
-            if (typeof window.showNotification === 'function') {
-                window.showNotification(errorMessage, 'error');
-            } else {
-                alert(errorMessage);
-            }
-        });
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => { throw new Error(data.error || "Update failed"); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Profile picture updated successfully");
+                const headerAvatar = document.querySelector('.header__auth .header-profile-img');
+                if (headerAvatar) {
+                    headerAvatar.src = `/static/images/${profilePicture}`;
+                }
+                // Visual feedback is already provided by the image change itself
+            })
+            .catch(error => {
+                console.error("Failed to update profile picture:", error.message);
+                const errorMessage = "Failed to update profile picture: " + error.message;
+                if (typeof window.showNotification === 'function') {
+                    window.showNotification(errorMessage, 'error');
+                } else {
+                    alert(errorMessage);
+                }
+            });
     }
 
     // --- Password Update Logic ---
@@ -134,12 +132,12 @@ document.addEventListener("DOMContentLoaded", function () {
         passwordError.style.display = "none";
         passwordSuccess.textContent = message;
         passwordSuccess.style.display = "block";
-        
+
         // Auto-logout after password change for security
         setTimeout(() => {
             passwordSuccess.textContent = message + " Redirecting to login...";
         }, 1500);
-        
+
         setTimeout(() => {
             window.location.href = "/login?message=Password updated successfully. Please sign in with your new password.";
         }, 3000);
@@ -185,36 +183,36 @@ document.addEventListener("DOMContentLoaded", function () {
                 new_password: newPassword,
             }),
         })
-        .then(response => {
-            if (!response.ok) {
-                return response.json().then(data => { throw new Error(data.error || 'Update failed'); });
-            }
-            return response.json();
-        })
-        .then(data => {
-            clearPasswordFields();
-            showPasswordSuccess("Password updated successfully!");
-        })
-        .catch(error => {
-            showPasswordError(error.message);
-        });
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => { throw new Error(data.error || 'Update failed'); });
+                }
+                return response.json();
+            })
+            .then(data => {
+                clearPasswordFields();
+                showPasswordSuccess("Password updated successfully!");
+            })
+            .catch(error => {
+                showPasswordError(error.message);
+            });
     }
 
     // --- Sidebar Navigation ---
     const sidebarLinks = document.querySelectorAll('.account-sidebar__link');
-    
+
     sidebarLinks.forEach(link => {
         link.addEventListener('click', function (e) {
             e.preventDefault();
-            
+
             sidebarLinks.forEach(l => l.classList.remove('account-sidebar__link--active'));
             this.classList.add('account-sidebar__link--active');
-            
+
             const targetId = this.getAttribute('href').substring(1);
             const targetElement = document.getElementById(targetId);
 
             if (targetElement) {
-                 window.scrollTo({
+                window.scrollTo({
                     top: targetElement.offsetTop - 80, // Adjust for sticky header
                     behavior: 'smooth'
                 });
