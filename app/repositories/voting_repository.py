@@ -55,12 +55,12 @@ class VotingRepository(Repository):
         session.commit()
 
         logger.info(
-            f"Voting with Enddate: {request_model.end_date} successfully created!"
+            f"Voting with Enddate {request_model.end_date} successfully created!"
         )
         return VotingResponseModel.convert(voting)
 
     @Repository.with_session(error_message="An error occurred when getting the voting!")
-    def voting(self, voting_id: uuid.UUID, session: Session) -> Voting | None:
+    def _voting(self, voting_id: uuid.UUID, session: Session) -> Voting | None:
         """
         Retrieve a voting record by its ID.
 
@@ -86,7 +86,7 @@ class VotingRepository(Repository):
         Returns:
             Voting | None: The voting record or None if not found.
         """
-        return self.voting(requestmodel.voting_id)
+        return self._voting(requestmodel.voting_id)
 
     @Repository.with_session(
         error_message="An error occurred when deleting the voting!",
@@ -105,8 +105,8 @@ class VotingRepository(Repository):
         Returns:
             bool: True if the voting record was successfully deleted, False otherwise.
         """
-        logger.info(f"Delete voting request for ID:{requestmodel.voting_id}")
-        voting = self.voting(requestmodel.voting_id)
+        logger.info(f"Delete voting request for ID {requestmodel.voting_id}")
+        voting = self._voting(requestmodel.voting_id)
 
         if voting is None:
             logger.error(f"Voting with ID {requestmodel.voting_id} not found.")

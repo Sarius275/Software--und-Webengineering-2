@@ -126,7 +126,7 @@ class TestVotingRepository:
             mock_session = MagicMock()
             mock_session_class.return_value.__enter__.return_value = mock_session
             mock_session.get.return_value = mock_voting
-            result = voting_repository.voting(test_voting_id)
+            result = voting_repository._voting(test_voting_id)
             mock_session.get.assert_called_once_with(Voting, test_voting_id)
             assert result == mock_voting
 
@@ -137,7 +137,7 @@ class TestVotingRepository:
             mock_session = MagicMock()
             mock_session_class.return_value.__enter__.return_value = mock_session
             mock_session.get.return_value = None
-            result = voting_repository.voting(test_voting_id)
+            result = voting_repository._voting(test_voting_id)
             mock_session.get.assert_called_once_with(Voting, test_voting_id)
             assert result is None
 
@@ -150,12 +150,12 @@ class TestVotingRepository:
         delete_request = VotingDeleteRequestModel(voting_id=test_voting_id)
         mock_voting = MagicMock()
         mock_voting.voting_id = test_voting_id
-        with patch.object(voting_repository, "voting", return_value=mock_voting):
+        with patch.object(voting_repository, "_voting", return_value=mock_voting):
             with patch("app.repositories.repository.Session") as mock_session_class:
                 mock_session = MagicMock()
                 mock_session_class.return_value.__enter__.return_value = mock_session
                 result = voting_repository.delete_voting(delete_request)
-                voting_repository.voting.assert_called_once_with(test_voting_id)
+                voting_repository._voting.assert_called_once_with(test_voting_id)
                 mock_session.delete.assert_called_once_with(mock_voting)
                 mock_session.commit.assert_called_once()
                 assert result is True
@@ -167,12 +167,12 @@ class TestVotingRepository:
         """Test deletion of a voting that is not found"""
         test_voting_id = str(uuid.uuid4())
         delete_request = VotingDeleteRequestModel(voting_id=test_voting_id)
-        with patch.object(voting_repository, "voting", return_value=None):
+        with patch.object(voting_repository, "_voting", return_value=None):
             with patch("app.repositories.repository.Session") as mock_session_class:
                 mock_session = MagicMock()
                 mock_session_class.return_value.__enter__.return_value = mock_session
                 result = voting_repository.delete_voting(delete_request)
-                voting_repository.voting.assert_called_once_with(test_voting_id)
+                voting_repository._voting.assert_called_once_with(test_voting_id)
                 mock_session.delete.assert_not_called()
                 mock_session.commit.assert_not_called()
                 assert result is False
@@ -186,7 +186,7 @@ class TestVotingRepository:
         delete_request = VotingDeleteRequestModel(voting_id=test_voting_id)
         mock_voting = MagicMock()
         mock_voting.voting_id = test_voting_id
-        with patch.object(voting_repository, "voting", return_value=mock_voting):
+        with patch.object(voting_repository, "_voting", return_value=mock_voting):
             with patch("app.repositories.repository.Session") as mock_session_class:
                 mock_session = MagicMock()
                 mock_session_class.return_value.__enter__.return_value = mock_session
@@ -195,7 +195,7 @@ class TestVotingRepository:
                     "app.repositories.repository.__default_error_message__"
                 ) as mock_error_logger:
                     result = voting_repository.delete_voting(delete_request)
-                    voting_repository.voting.assert_called_once_with(test_voting_id)
+                    voting_repository._voting.assert_called_once_with(test_voting_id)
                     mock_session.delete.assert_called_once_with(mock_voting)
                     mock_error_logger.assert_called_once()
                     assert result is False
