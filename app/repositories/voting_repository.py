@@ -1,4 +1,6 @@
 import uuid
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 from loguru import logger
 
@@ -10,7 +12,7 @@ from app.models.voting.requests import (
     VotingsByUserRequestModel,
 )
 from app.models.voting.responses import VotingResponseModel
-from app.models.voting.voting import Voting, voting_movie_nomination, users_voting
+from app.models.voting.voting import Voting, users_voting
 from app.repositories import DatabaseConnector, Repository, GroupRepository
 
 
@@ -132,6 +134,30 @@ class VotingRepository(Repository):
 
         return [VotingResponseModel.convert(voting) for voting in all_votings]
 
+    def active_votings_by_group(
+        self, request_model: VotingsByGroupRequestModel
+    ) -> list[VotingResponseModel] | None:
+        """
+        Retrieve all active votings associated with a specific group.
+
+        Active votings are defined as votings whose end date is greater than or equal to the current date.
+
+        Args:
+            request_model (VotingsByGroupRequestModel): The request model containing the group ID.
+
+        Returns:
+            list[VotingResponseModel] | None: A list of voting response models for active votings or None if no votings are found.
+        """
+        logger.info(f"Try to get all active votings by group {request_model.group_id}")
+
+        votings_by_group = self.votings_by_group(request_model)
+
+        active_votings = [
+            voting for voting in votings_by_group if voting.end_date >= datetime.now()
+        ]
+        logger.info("active votings found: " + str(len(active_votings)))
+        return active_votings
+
     @Repository.with_session(
         error_message="An error occurred when getting the votings!"
     )
@@ -157,7 +183,7 @@ class VotingRepository(Repository):
         try:
             votings_query = (
                 session.query(Voting)
-                .join(voting_movie_nomination)
+                .join(users_voting)
                 .filter(users_voting.c.user_id == requestmodel.user_id)
             )
 
@@ -176,3 +202,26 @@ class VotingRepository(Repository):
                 f"An error occurred while fetching votings for user ID {requestmodel.user_id}: {e}"
             )
             return None
+
+    def active_votings_by_user(
+        self, requestmodel: VotingsByUserRequestModel
+    ) -> list[VotingResponseModel] | None:
+        """
+        Retrieve all active votings associated with a specific user.
+
+        Active votings are defined as votings whose end date is greater than or equal to the current date.
+
+        Args:
+            requestmodel (VotingsByUserRequestModel): The request model containing the user ID.
+
+        Returns:
+            list[VotingResponseModel] | None: A list of voting response models for active votings or None if no votings are found.
+        """
+        votings_by_user = self.votings_by_user(requestmodel)
+
+        active_votings = [
+            voting for voting in votings_by_user if voting.end_date >= datetime.now()
+        ]
+
+        logger.info("active votings found: " + str(len(active_votings)))
+        return active_votings
