@@ -371,12 +371,15 @@ class MovieRepository(Repository):
     @Repository.with_session(
         error_message="An error occurred while searching for movies by genres"
     )
-    def movies_by_genres(self, genre_ids: list[int], session: Session) -> list:
+    def movies_by_genres(
+        self, genre_ids: list[int], session: Session, limit: int = 20
+    ) -> list:
         """
         Search for movies by genre_preferences from a user
         Args:
             genre_ids (list[int]): List of genre IDs to search for movies
             session (Session): Database session injected by the decorator (not relevant)
+            limit (int): Maximum number of movies to return
 
         Returns:
             list[MovieRecommendationResponseModel]: A list of movies matching the genre preferences
@@ -385,20 +388,18 @@ class MovieRepository(Repository):
             logger.info(f"Searching for movies with genre IDs: {genre_ids}")
             from app.models.movie.responses import MovieRecommendationResponseModel
 
-            # Query movies that have at least one of the requested genres
             movies = (
                 session.query(Movie)
                 .join(Movie.genres)
                 .filter(Genre.id.in_(genre_ids))
                 .options(joinedload(Movie.genres))
                 .distinct()
-                .limit(20)
+                .limit(limit)
                 .all()
             )
 
             logger.info(f"Found {len(movies)} movies matching requested genres")
 
-            # Convert database movies to recommendation models
             recommendations = []
             if movies:
                 for movie in movies:
@@ -413,16 +414,12 @@ class MovieRepository(Repository):
                     )
                 return recommendations
 
-            # If no or not enough movies found, fetch from TMDB API using search by genre
             logger.info("No movies found in database, fetching from TMDB API")
 
-            # Use the search_movies method with genre search
             movies_from_api = []
             for genre_id in genre_ids:
-                # Convert genre_id to the corresponding name
                 genre = session.query(Genre).get(genre_id)
                 if genre and genre.name:
-                    # Search for each genre and collect the results
                     api_results = self.movie_api.search_movies(
                         search_type=SearchType.GENRE, query_value=genre.name
                     )
@@ -431,21 +428,17 @@ class MovieRepository(Repository):
 
             if movies_from_api:
                 logger.info(f"Found {len(movies_from_api)} movies from TMDB API")
-                unique_movie_ids = set()  # To avoid duplicates
+                unique_movie_ids = set()
 
-                # Insert movies from TMDB API into the database and convert to recommendation models
                 for movie_request in movies_from_api:
-                    # Skip if we already processed this movie
                     if movie_request.movie_id in unique_movie_ids:
                         continue
 
                     unique_movie_ids.add(movie_request.movie_id)
 
-                    # Add movie to database if it's not there yet
                     if not self.is_movie_in_database(movie_id=movie_request.movie_id):
                         self.create_movie(request_model=movie_request)
 
-                    # Add to recommendations
                     recommendations.append(
                         MovieRecommendationResponseModel(
                             movie_id=movie_request.movie_id,
@@ -455,8 +448,7 @@ class MovieRepository(Repository):
                         )
                     )
 
-                    # Limit number of recommendations
-                    if len(recommendations) >= 20:
+                    if len(recommendations) >= limit:
                         break
 
             return recommendations
@@ -551,6 +543,30 @@ class MovieRepository(Repository):
             movie.streaming_availability.append(service)
 
         session.flush()
+
+    @Repository.with_session(
+        error_message="An error occurred while searching for movies by ids!"
+    )
+    def search_movies_by_ids(
+        self, movie_ids: list[int], session: Session
+    ) -> list[MovieResponseModel]:
+        """
+        Search for multiple movies by their ids in a single query.
+        Args:
+            movie_ids (list[int]): List of movie ids
+            session (Session): Database session injected by the decorator
+        Returns:
+            list[MovieResponseModel]: List of found movies as response models
+        """
+        if not movie_ids:
+            return []
+        movies = (
+            session.query(Movie)
+            .options(joinedload(Movie.streaming_availability), joinedload(Movie.genres))
+            .filter(Movie.id.in_(movie_ids))
+            .all()
+        )
+        return [MovieResponseModel.convert(movie) for movie in movies]
 
 
 def request_model_from_random_json() -> MovieCreateRequestModel | None:

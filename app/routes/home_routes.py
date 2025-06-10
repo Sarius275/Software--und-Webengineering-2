@@ -5,7 +5,6 @@ from flasgger import swag_from
 
 from app.repositories import movie_repo, user_repo
 from app.services.movie import movie_recommendation_service
-from app.models.movie.requests import MovieRequestModel
 
 from loguru import logger
 
@@ -87,7 +86,6 @@ def explore():
         Response: Render HTML template for explore page with recommendations
     """
     try:
-        # Get current user from JWT token (if any)
         current_user_id = get_jwt_identity()
         user = None
         recommendation_type = "popular"
@@ -106,7 +104,6 @@ def explore():
         else:
             logger.info("Fetching recommendations for unauthenticated user")
 
-        # Get recommendations from service
         try:
             recommendations = _movie_recommendation_service_instance.recommendations(
                 user
@@ -116,7 +113,6 @@ def explore():
                 logger.warning(
                     "Failed to retrieve recommendations or empty list returned"
                 )
-                # Return the template with empty recommendations
                 return render_template(
                     "explore.html",
                     active_page="explore",
@@ -129,21 +125,12 @@ def explore():
                 f"Successfully retrieved {len(recommendations)} recommendations"
             )
 
-            # Convert recommendation models to full movie response models
-            full_movie_data = []
-            for recommendation in recommendations:
-                # Load complete movie data for each recommendation
-                movie_data = _movie_repository.search_movie_by_id(
-                    MovieRequestModel(movie_id=recommendation.movie_id)
-                )
-                if movie_data:
-                    full_movie_data.append(movie_data)
+            movie_ids = [rec.movie_id for rec in recommendations]
+            full_movie_data = _movie_repository.search_movies_by_ids(movie_ids)
 
-            # Count of actually found complete movies
             found_count = len(full_movie_data)
             logger.info(f"Converted {found_count} recommendations to full movie data")
 
-            # Return the template with recommendations
             return render_template(
                 "explore.html",
                 active_page="explore",
