@@ -6,9 +6,11 @@ from app.models.voting.requests import (
     VotingCreateRequestModel,
     VotingRequestModel,
     VotingDeleteRequestModel,
+    VotingsByGroupRequestModel,
+    VotingsByUserRequestModel,
 )
 from app.models.voting.responses import VotingResponseModel
-from app.models.voting.voting import Voting
+from app.models.voting.voting import Voting, voting_movie_nomination, users_voting
 from app.repositories import DatabaseConnector, Repository, GroupRepository
 
 
@@ -116,3 +118,61 @@ class VotingRepository(Repository):
         session.commit()
         logger.info(f"Voting with ID {requestmodel.voting_id} deleted successfully.")
         return True
+
+    def votings_by_group(
+        self, request_model: VotingsByGroupRequestModel
+    ) -> list[VotingResponseModel] | None:
+        logger.info(f"Try to get all votings by group {request_model.group_id}")
+
+        group = self.group_repository._group(request_model.group_id)
+        all_votings = set(group.votings)
+        logger.info(
+            f"Group found and votings loaded, group has {len(all_votings)} votings"
+        )
+
+        return [VotingResponseModel.convert(voting) for voting in all_votings]
+
+    @Repository.with_session(
+        error_message="An error occurred when getting the votings!"
+    )
+    def votings_by_user(
+        self, requestmodel: VotingsByUserRequestModel, session: Session
+    ) -> list[VotingResponseModel] | None:
+        """
+        Retrieve all votings associated with a specific user.
+
+        Args:
+            requestmodel (VotingsByUserRequestModel): The request model containing the user ID.
+            session (Session): The database session.
+
+        Returns:
+            list[VotingResponseModel] | None: A list of voting response models or None if no votings are found.
+        """
+        if not requestmodel.user_id:
+            logger.error("User ID is missing in the request model.")
+            return None
+
+        logger.info(f"Fetching votings for user ID: {requestmodel.user_id}")
+
+        try:
+            votings_query = (
+                session.query(Voting)
+                .join(voting_movie_nomination)
+                .filter(users_voting.c.user_id == requestmodel.user_id)
+            )
+
+            if not session.query(votings_query.exists()).scalar():
+                logger.info(f"No votings found for user ID: {requestmodel.user_id}")
+                return []
+
+            votings = votings_query.all()
+            logger.info(
+                f"Found {len(votings)} votings for user ID: {requestmodel.user_id}"
+            )
+
+            return [VotingResponseModel.convert(voting) for voting in votings]
+        except Exception as e:
+            logger.error(
+                f"An error occurred while fetching votings for user ID {requestmodel.user_id}: {e}"
+            )
+            return None
