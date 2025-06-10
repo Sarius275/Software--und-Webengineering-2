@@ -6,8 +6,8 @@
     --color-background: #000000;
     --color-surface: #161616;
     --color-hover-over-highlighted: #252525;
-    --color-primary: #FF6C02;
-    --color-primary-hover: #FF8B35;
+    --color-primary: #6d10ef;
+    --color-primary-hover: #8b35ff;
     --color-text-primary: #FFFFFF;
     --color-text-secondary: #E5E5E5;
     --color-text-muted: #B3B3B3;
@@ -547,7 +547,7 @@ main {
     padding-top: var(--spacing-xxxl);
     padding-bottom: var(--spacing-xxxl);
     text-align: center;
-    background: radial-gradient(ellipse 80% 50% at 50% -20%,rgba(255,108,2,0.15),rgba(255,255,255,0));
+    background: radial-gradient(ellipse 80% 50% at 50% -20%,rgba(109,16,239,0.15),rgba(255,255,255,0));
 }
 
 .hero__container {

@@ -6,7 +6,7 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
-  "theme_color": "#FF6C02",
+  "theme_color": "#6d10ef",
   "orientation": "portrait-primary",
   "scope": "/",
   "categories": ["entertainment", "social", "lifestyle", "Rainer Winkler"],
