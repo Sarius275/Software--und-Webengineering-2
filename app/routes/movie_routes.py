@@ -107,8 +107,14 @@ def rate_movie(movie_id):
             request_model
         )
 
-        # Return the response model as JSON
-        return jsonify({"rating": rating_response}), 200
+        rating_dict = {
+            "user_id": rating_response.user_id,
+            "movie_id": rating_response.movie_id,
+            "rating": rating_response.rating,
+            "timestamp": rating_response.timestamp,
+        }
+
+        return jsonify({"rating": rating_dict}), 200
 
     except Exception as e:
         logger.error(f"Error while rating movie {movie_id}: {e}")
@@ -151,9 +157,7 @@ def movie_rating(movie_id):
     """
     try:
         # Check if movie exists
-        movie = _movie_repository.search_movie_by_id(
-            MovieRequestModel(movie_id=movie_id)
-        )
+        movie = _movie_repository._movie(movie_id)
         if not movie:
             logger.warning(
                 f"Attempt to get rating for non-existent movie ID: {movie_id}"
@@ -177,15 +181,24 @@ def movie_rating(movie_id):
                 if rating_response
                 else f"No rating found for user {current_user_id} on movie {movie_id}"
             )
+
+            user_rating = None
+            if rating_response:
+                user_rating = {
+                    "user_id": rating_response.user_id,
+                    "movie_id": rating_response.movie_id,
+                    "rating": rating_response.rating,
+                    "timestamp": rating_response.timestamp,
+                }
         else:
             # No authenticated user
-            rating_response = None
+            user_rating = None
             logger.info("No user authenticated, returning null rating")
 
         return jsonify(
             {
                 "movie_id": movie_id,
-                "user_rating": rating_response,
+                "user_rating": user_rating,
             }
         )
 
@@ -230,9 +243,17 @@ def user_ratings():
             _movie_rating_repository.user_ratings(current_user_id)
         )
 
-        return jsonify(
-            {"ratings": ratings_response, "total_count": len(ratings_response)}
-        ), 200
+        ratings_dict = [
+            {
+                "user_id": rating.user_id,
+                "movie_id": rating.movie_id,
+                "rating": rating.rating,
+                "timestamp": rating.timestamp,
+            }
+            for rating in ratings_response
+        ]
+
+        return jsonify({"ratings": ratings_dict, "total_count": len(ratings_dict)}), 200
 
     except Exception as e:
         logger.error(f"Error while getting user ratings: {e}")
@@ -277,29 +298,29 @@ def movie_detail(movie_id):
     if not movie:
         return abort(404, "Movie not found")
 
-    # Fetch similar movies
     similar_movies = []
+    # Similar movies algo
+    # If title contains ":", use the part before the colon, eg "The Matrix: Reloaded" -> "The Matrix"
+    # If not, use the first 3 words of the title
+    # Search for movies with a similar title
+    # Filter out the original movie and limit to 5
     if _movie_repository:
         try:
             original_title = movie.title
             search_query = ""
 
-            # Use part before colon if it exists and is meaningful
             if ":" in original_title:
                 search_query = original_title.split(":", 1)[0].strip()
 
-            # Fallback to first 3 words if no colon or part is too short
             if not search_query or len(search_query) < 4:
                 search_query = " ".join(original_title.split()[:3])
 
             if len(search_query) >= 4:
-                # Search for movies with a similar title
                 search_request = MovieSearchRequestModel(
                     value=search_query, search_type=SearchType.TITLE, limit=6
                 )
                 search_results = _movie_repository.search_movies(search_request)
 
-                # Filter out the original movie and limit to 5
                 if search_results:
                     similar_movies = [
                         m for m in search_results if m.movie_id != movie_id
