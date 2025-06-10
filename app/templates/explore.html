@@ -1,107 +1,56 @@
 {% extends "base.html" %}
+{% from "components/movie_card.html" import movie_card_display with context %}
 
 {% set active_page = 'explore' %}
 
 {% block title %}Explore Movies - MovieMatcher{% endblock %}
-{% block description %}Discover new movies, explore genres, and find your next favorite film with MovieMatcher.{%
-endblock %}
+{% block description %}Discover new movies and find your next favorite film with
+    MovieMatcher.{% endblock %}
 
 {% block additional_scripts %}
-<script src="{{ url_for('static', filename='scripts/vote_button.js') }}"></script>
-<script src="{{ url_for('static', filename='scripts/tooltip.js') }}"></script>
+    <script src="{{ url_for('static', filename='scripts/vote_button.js') }}"></script>
+    <script src="{{ url_for('static', filename='scripts/tooltip.js') }}"></script>
 {% endblock %}
 
 {% block content %}
-<section class="hero">
-    <div class="container hero__container">
-        <h2 class="hero__subtitle">Explore</h2>
-        <form class="search-bar">
-            <input type="text" placeholder="Search for movies..." class="search-bar__input" />
-            <button type="submit" class="search-bar__button" aria-label="Search">
-                <img src="{{ url_for('static', filename='icons/icon-search.svg') }}" alt="Search Icon" />
-            </button>
-        </form>
-    </div>
-</section>
-
-<section class="movie-section">
-    <div class="container">
-        <div class="movie-grid">
-            <!-- A Minecraft Movie -->
-            <article class="movie-card">
-                <div class="movie-card__poster-wrapper">
-                    <img src="https://image.tmdb.org/t/p/w500/iPPTGh2OXuIv6d7cwuoPkw8govp.jpg"
-                        alt="A Minecraft Movie Poster" class="movie-card__poster" loading="lazy" />
-                </div>
-                <div class="movie-card__content">
-                    <h3 class="movie-card__title">A Minecraft Movie</h3>
-                    <div class="movie-card__meta">
-                        <span class="movie-card__meta-item">
-                            <img src="{{ url_for('static', filename='icons/icon-calendar.svg') }}" alt=""
-                                class="icon" />
-                            2025
-                        </span>
-                        <span class="movie-card__meta-item">
-                            <img src="{{ url_for('static', filename='icons/icon-clock.svg') }}" alt="" class="icon" />
-                            1h 41min
-                        </span>
-                        <span class="movie-card__meta-item">
-                            <img src="{{ url_for('static', filename='icons/icon-star.svg') }}" alt="" class="icon" />
-                            6.1
-                        </span>
-                    </div>
-                    <p class="movie-card__description">
-                        Four misfits find themselves struggling with ordinary problems
-                        when they are suddenly pulled through a mysterious portal into
-                        the Overworld: a bizarre, cubic wonderland that thrives on
-                        imagination.
-                        <a href="#" class="movie-card__show-more">Show More</a>
-                    </p>
-                    <div class="movie-card__genres">
-                        <span class="genre-tag">Family</span>
-                        <span class="genre-tag">Comedy</span>
-                        <span class="genre-tag">Fantasy</span>
-                    </div>
-                    <div class="movie-card__group-match">
-                        <div class="group-match__info">
-                            <span class="group-match__label">Group Match</span>
-                            <span class="group-match__percentage">60%</span>
-                        </div>
-                        <div class="group-match__progress-bar">
-                            <div class="group-match__progress-fill" style="width: 60%"></div>
-                        </div>
-                        <p class="movie-card__group-info">
-                            3 of 5 group members liked this movie
-                        </p>
-                    </div>
-                    <div class="movie-card__actions">
-                        <div class="action-buttons-group">
-                            <button class="button button--icon button--vote button--like" data-action="like"
-                                aria-label="Like">
-                                <img src="{{ url_for('static', filename='icons/icon-thumb-up.svg') }}" alt=""
-                                    class="icon icon--md" />
-                            </button>
-                            <button class="button button--icon button--vote button--dislike" data-action="dislike"
-                                aria-label="Dislike">
-                                <img src="{{ url_for('static', filename='icons/icon-thumb-down.svg') }}" alt=""
-                                    class="icon icon--md" />
-                            </button>
-                            <button class="button button--icon" aria-label="Mark as watched">
-                                <img src="{{ url_for('static', filename='icons/icon-eye.svg') }}" alt=""
-                                    class="icon icon--md" />
-                            </button>
-                            <button class="button button--icon" aria-label="Add">
-                                <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt=""
-                                    class="icon icon--md" />
-                            </button>
-                        </div>
-                        <div class="movie-card__streaming">
-                            <span class="streaming-logo streaming-logo--placeholder"></span>
-                        </div>
-                    </div>
-                </div>
-            </article>
+    <section class="hero">
+        <div class="container hero__container">
+            <h2 class="hero__subtitle">Explore</h2>
+            <form class="search-bar">
+                <input type="text" placeholder="Search for movies..." class="search-bar__input" />
+                <button type="submit" class="search-bar__button" aria-label="Search">
+                    <img src="{{ url_for('static', filename='icons/icon-search.svg') }}" alt="Search Icon" />
+                </button>
+            </form>
         </div>
-    </div>
-</section>
+    </section>
+
+    <section class="movie-section">
+        <div class="container">
+            {% if error %}
+                <div class="error-container">
+                    <p>{{ error }}</p>
+                </div>
+            {% endif %}
+
+            {% if movies and movies|length > 0 %}
+                <div class="movie-grid">
+                    {% for movie in movies %}
+                        {{ movie_card_display(movie, user_is_authenticated) }}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-movies-message"
+                     style="text-align: center; padding: 50px 20px; border: 1px dashed #ddd; border-radius: 8px; background-color: #f9f9f9;">
+                    <img src="{{ url_for('static', filename='icons/icon-film.svg') }}" alt="No movies available"
+                         style="width: 60px; height: 60px; margin-bottom: 15px; opacity: 0.7" />
+                    <h3 style="font-size: 1.5em; color: #555; margin-bottom: 10px">No Recommendations Available</h3>
+                    <p style="color: #777; font-size: 1em">
+                        Try rating some movies to get personalized suggestions!<br />
+                        Or explore other sections of our site.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
 {% endblock %}
