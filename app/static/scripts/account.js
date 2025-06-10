@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // --- Modal Logic ---
     function showModal() {
         if (profileSelector) {
-            profileSelector.style.display = "flex";
+            profileSelector.classList.add("is-visible");
             document.body.classList.add("modal-open");
             updateSelectedState();
         }
@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function hideModal() {
         if (profileSelector) {
-            profileSelector.style.display = "none";
+            profileSelector.classList.remove("is-visible");
             document.body.classList.remove("modal-open");
         }
     }
