@@ -19,3 +19,4 @@ flasgger~=0.9.7.1
 bcrypt-flask>=1.0.2
 PyYAML>=6.0.2
 Flask-Bcrypt>=1.0.1
+flask-minify>=0.50

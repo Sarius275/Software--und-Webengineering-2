@@ -15,6 +15,7 @@ from app.repositories import user_repo
 from app.models.user.requests import UserRequestModel
 import uuid
 from flask_jwt_extended import get_jwt_identity
+from flask_minify import Minify
 
 
 def create_app():
@@ -39,6 +40,9 @@ def create_app():
     app.config.from_object(
         "app.config.DevelopmentConfig" if env == "development" else "app.config.Config"
     )
+
+    if not app.debug:
+        Minify(app=app, html=True, js=True, cssless=True)
 
     if not app.config["SWAGGER_UI_DISABLED"]:
         with open("app/routes/swagger_template.yaml", "r") as template_file:
