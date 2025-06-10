@@ -21,10 +21,6 @@
                         class="nav__link {% if active_page == 'groups' %}nav__link--active{% endif %}">Groups</a>
                 </li>
                 <li class="nav__item">
-                    <a href="{{ url_for('home_routes.recommendations') }}"
-                        class="nav__link {% if active_page == 'recommendations' %}nav__link--active{% endif %}">Recommendations</a>
-                </li>
-                <li class="nav__item">
                     <a href="{{ url_for('home_routes.explore') }}"
                         class="nav__link {% if active_page == 'explore' %}nav__link--active{% endif %}">Explore</a>
                 </li>
@@ -35,8 +31,8 @@
                 {% if user_is_authenticated %}
                 <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
                     {% if current_user %}
-                    <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
-                         alt="Profile" class="header-profile-img">
+                    <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" alt="Profile"
+                        class="header-profile-img">
                     {% endif %}
                     Account
                 </a>
@@ -52,8 +48,8 @@
             {% if user_is_authenticated %}
             <a href="{{ url_for('profile_routes.account') }}" class="button button--secondary account-link">
                 {% if current_user %}
-                <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" 
-                     alt="Profile" class="header-profile-img">
+                <img src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}" alt="Profile"
+                    class="header-profile-img">
                 {% endif %}
                 Account
             </a>

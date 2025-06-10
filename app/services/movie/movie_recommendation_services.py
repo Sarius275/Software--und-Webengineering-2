@@ -132,7 +132,7 @@ class MovieRecommendationService:
             # Get genres of liked movies
             genre_ids = []
             for movie_id in liked_movies:
-                movie = self.movie_repository.movie(movie_id)
+                movie = self.movie_repository._movie(movie_id)
                 if movie and movie.genres:
                     genre_ids.extend([genre.id for genre in movie.genres])
 

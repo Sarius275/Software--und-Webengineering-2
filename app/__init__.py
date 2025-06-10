@@ -6,6 +6,7 @@ from flask_jwt_extended import JWTManager
 from loguru import logger
 from datetime import timedelta
 from typing import Dict
+from app.config import settings
 from app.services.security import (
     refresh_expiring_jwts,
     is_authenticated,
@@ -30,6 +31,7 @@ def create_app():
         group_routes,
         movie_routes,
         profile_routes,
+        pwa_routes,
     )
 
     app = Flask(__name__, template_folder="templates")
@@ -106,6 +108,20 @@ def create_app():
     app.register_blueprint(group_routes.bp)
     app.register_blueprint(movie_routes.bp)
     app.register_blueprint(profile_routes.bp)
+    app.register_blueprint(pwa_routes.bp)
+
+    # Context processor for injecting settings into templates
+    # This is only used to add DEV_MODE to context so that
+    # base.html doesnt load the PWA part
+    @app.context_processor
+    def inject_settings() -> Dict[str, object]:
+        """
+        Inject settings into template context. (DEV_MODE only)
+
+        Returns:
+            Dict[str, object]: Dictionary containing settings
+        """
+        return {"settings": {"DEV_MODE": settings.DEV_MODE}}
 
     # Context processor for checking authentication in templates
     @app.context_processor

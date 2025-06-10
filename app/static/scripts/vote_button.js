@@ -1,11 +1,18 @@
 document.addEventListener("DOMContentLoaded", function () {
     const voteButtons = document.querySelectorAll(".button--vote");
 
-    // Fetch current ratings for all movies on the page when authenticated
-    fetchCurrentRatings();
+    // Fetch current ratings for all movies on the page only when authenticated
+    if (typeof window.USER_IS_AUTHENTICATED === 'boolean' && window.USER_IS_AUTHENTICATED) {
+        fetchCurrentRatings();
+    }
 
     voteButtons.forEach(function (button) {
         button.addEventListener("click", function () {
+            if (this.hasAttribute("disabled")) {
+                console.log("Button is disabled. User might need to log in.");
+                return;
+            }
+
             const movieCard = this.closest(".movie-card");
             const movieId = movieCard.getAttribute("data-movie-id");
             const action = this.getAttribute("data-action");
@@ -99,7 +106,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .then(data => {
                 if (data.user_rating !== null) {
                     // User has rated this movie
-                    const buttonType = data.user_rating ? "like" : "dislike";
+                    const buttonType = data.user_rating.rating ? "like" : "dislike";
                     const button = card.querySelector(`.button--vote[data-action="${buttonType}"]`);
                     if (button) {
                         button.classList.add("button--active");
@@ -112,4 +119,3 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
-

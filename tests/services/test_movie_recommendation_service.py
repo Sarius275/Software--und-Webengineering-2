@@ -93,7 +93,6 @@ class TestMovieRecommendationService:
         mock_rating_repository: MagicMock,
     ):
         """Tests successful personalized recommendations based on user ratings."""
-        # Mock user and user's ratings
         mock_user = MagicMock()
         mock_user.user_id = "test-user-id"
 
@@ -103,7 +102,6 @@ class TestMovieRecommendationService:
             MagicMock(movie_id=3, rating=False),  # Dislike
         ]
 
-        # Mock get_movie returning a movie with genres
         def mock_get_movie(movie_id):
             movie = MagicMock()
             if movie_id == 1:
@@ -112,16 +110,13 @@ class TestMovieRecommendationService:
                 movie.genres = [MagicMock(id=11), MagicMock(id=12)]
             return movie
 
-        mock_movie_repository.movie.side_effect = mock_get_movie
+        mock_movie_repository._movie = MagicMock(side_effect=mock_get_movie)
 
-        # Mock the _by_genres call
         recommendation_service._by_genres = MagicMock()
-        expected_genre_ids = [10, 11, 12]  # De-duplicated genre IDs
+        expected_genre_ids = [10, 11, 12]
 
-        # Call the method
         recommendation_service._personalized_recommendations(mock_user, mock_ratings)
 
-        # Verify _by_genres was called with the correct genre IDs
         recommendation_service._by_genres.assert_called_once()
         called_genre_ids = recommendation_service._by_genres.call_args[0][0]
         assert set(called_genre_ids) == set(expected_genre_ids)
@@ -167,7 +162,7 @@ class TestMovieRecommendationService:
         recommendation_service: MovieRecommendationService,
         mock_movie_repository: MagicMock,
     ):
-        """Tests personalized recommendations when user has no likes."""
+        """Tests personalized recommendations when a user has no likes."""
         # Mock user without likes but with genre preferences
         mock_user = MagicMock()
         mock_user.user_id = "test-user-id"

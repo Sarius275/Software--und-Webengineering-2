@@ -67,5 +67,10 @@ class Group(Base):
 
 
 @event.listens_for(Group, "before_insert")
-def generate_group_hash(mapper, connection, target: Group):
+def generate_group_hash_on_insert(mapper, connection, target: Group):
+    target.hash = _build_group_hash(target.group_id, target.title, target.creator_id)
+
+
+@event.listens_for(Group, "before_update")
+def generate_group_hash_on_update(mapper, connection, target: Group):
     target.hash = _build_group_hash(target.group_id, target.title, target.creator_id)

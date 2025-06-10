@@ -79,7 +79,7 @@ class UserRepository(Repository):
             user_id (uuid): uuid from the user
             session (Session): Database session injected by the decorator (not relevant)
         Returns:
-            UserResponseModel: The created user as a response model, or None if an error occurs.
+            User: The user model, or None if an error occurs.
         """
         return (
             session.query(User)
@@ -89,7 +89,7 @@ class UserRepository(Repository):
                 selectinload(User.member_of_groups).selectinload(Group.members),
                 selectinload(User.creator_of_groups).selectinload(Group.members),
             )
-            .filter(User.user_id == user_id)
+            .filter(User.user_id == str(user_id))
             .first()
         )
 
@@ -259,40 +259,6 @@ class UserRepository(Repository):
         return None
 
     @Repository.with_session(
-        "An error occurred while checking whether the username already exists",
-        exception_return_value=False,
-    )
-    def is_username_already_used(self, username: str, session: Session) -> bool:
-        """
-        Change the username of a user
-
-        Args:
-            username (str): The username to be checked
-            session (Session): Database session injected by the decorator (not relevant)
-        Returns:
-            bool: True when the username is already taken
-        """
-
-        return session.query(User).filter_by(username=username).first() is not None
-
-    @Repository.with_session(
-        "An error occurred while checking whether the email already exists",
-        exception_return_value=False,
-    )
-    def is_email_already_used(self, email: str, session: Session) -> bool:
-        """
-        Change the username of a user
-
-        Args:
-            email (str): The email to be checked
-            session (Session): Database session injected by the decorator (not relevant)
-        Returns:
-            bool: True when the email is already taken
-        """
-
-        return session.query(User).filter_by(email=email).first() is not None
-
-    @Repository.with_session(
         "An error occurred while changing the profile picture",
         exception_return_value=False,
     )
@@ -333,3 +299,37 @@ class UserRepository(Repository):
         )
 
         return True
+
+    @Repository.with_session(
+        "An error occurred while checking whether the username already exists",
+        exception_return_value=False,
+    )
+    def is_username_already_used(self, username: str, session: Session) -> bool:
+        """
+        Change the username of a user
+
+        Args:
+            username (str): The username to be checked
+            session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+            bool: True when the username is already taken
+        """
+
+        return session.query(User).filter_by(username=username).first() is not None
+
+    @Repository.with_session(
+        "An error occurred while checking whether the email already exists",
+        exception_return_value=False,
+    )
+    def is_email_already_used(self, email: str, session: Session) -> bool:
+        """
+        Change the username of a user
+
+        Args:
+            email (str): The email to be checked
+            session (Session): Database session injected by the decorator (not relevant)
+        Returns:
+            bool: True when the email is already taken
+        """
+
+        return session.query(User).filter_by(email=email).first() is not None

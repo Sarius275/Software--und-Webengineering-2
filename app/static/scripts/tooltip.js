@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const placeholders = document.querySelectorAll('.streaming-logo--placeholder');
+    const placeholders = document.querySelectorAll('.streaming-logo--placeholder, .streaming-logo--more');
     
     // Add events to each placeholder
     placeholders.forEach(placeholder => {
@@ -23,14 +23,20 @@ document.addEventListener("DOMContentLoaded", function () {
     function positionTooltip(event) {
         const placeholder = event.currentTarget;
         const rect = placeholder.getBoundingClientRect();
+        const title = placeholder.getAttribute('title') || 'Currently not streamable!';
         
-        // Create tooltip dimensions
-        const tooltipWidth = 170; // Approximate width based on text
-        const tooltipHeight = 30; // Approximate height
-        
+        // Use a hidden element to calculate width
+        const tempTooltip = document.createElement('div');
+        tempTooltip.className = 'tooltip-temp';
+        tempTooltip.textContent = title;
+        document.body.appendChild(tempTooltip);
+        const tooltipWidth = tempTooltip.offsetWidth;
+        const tooltipHeight = tempTooltip.offsetHeight;
+        document.body.removeChild(tempTooltip);
+
         // Calculate positions that ensure tooltip is fully visible
         let topPosition = rect.top - tooltipHeight - 10;
-        let leftPosition = rect.left - tooltipWidth/2 + rect.width/2;
+        let leftPosition = rect.left - tooltipWidth / 2 + rect.width / 2;
         
         // Make sure tooltip stays within viewport
         if (leftPosition < 10) leftPosition = 10;
@@ -47,7 +53,8 @@ document.addEventListener("DOMContentLoaded", function () {
             placeholder.style.setProperty('--arrow-direction', 'down');
         }
         
-        // Set the position CSS variables
+        // Set the content and position CSS variables
+        placeholder.style.setProperty('--tooltip-content', `"${title}"`);
         placeholder.style.setProperty('--tooltip-top', topPosition + 'px');
         placeholder.style.setProperty('--tooltip-left', leftPosition + 'px');
         

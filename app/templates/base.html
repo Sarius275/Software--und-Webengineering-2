@@ -3,10 +3,25 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-    <!-- Favicon Placeholder -->
+    {% if not settings.DEV_MODE %}
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2196F3" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="MovieMatcher" />
+    <meta name="description"
+        content="{% block description %}Personalized movie picks, seamless group voting, and stress-free streaming decisions.{% endblock %}" />
+
+    <!-- PWA Links -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192x192.png') }}" />
+    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='icons/splash.png') }}" />
+    {% endif %}
+
+    <!-- Favicon -->
     <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" type="image/x-icon" />
 
     <!-- Google Fonts - Inter -->
@@ -15,13 +30,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/pwa.css') }}" />
 
     <title>{% block title %}MovieMatcher{% endblock %}</title>
-    <meta name="description"
-        content="{% block description %}Personalized movie picks, seamless group voting, and stress-free streaming decisions.{% endblock %}" />
 
     <!-- Scripts -->
     <script src="{{ url_for('static', filename='scripts/mobile_menu_toggle.js') }}"></script>
+    <script src="{{ url_for('static', filename='scripts/app.js') }}"></script>
     {% block additional_scripts %}{% endblock %}
 </head>
 
@@ -35,6 +50,35 @@
     </main>
 
     {% include 'components/footer.html' %}
+
+    {% if not settings.DEV_MODE %}
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('/service-worker.js');
+                    console.log('Service Worker registered successfully:', registration.scope);
+
+                    // Handle updates
+                    registration.addEventListener('updatefound', () => {
+                        const newWorker = registration.installing;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // New content available, prompt user to refresh
+                                if (confirm('New content available! Reload to update?')) {
+                                    window.location.reload();
+                                }
+                            }
+                        });
+                    });
+                } catch (error) {
+                    console.error('Service Worker registration failed:', error);
+                }
+            });
+        }
+    </script>
+    {% endif %}
 
     {% block bottom_scripts %}{% endblock %}
 </body>

@@ -1,10 +1,8 @@
-from app.repositories.database_connection import DatabaseConnection, default_connection
 from app.repositories.database_connector import DatabaseConnector, Base
 from app.repositories.repository import Repository
 
 __all__ = [
     "Base",
-    "DatabaseConnection",
     "DatabaseConnector",
     "Repository",
     "db_connector",
@@ -35,7 +33,7 @@ def db_connector() -> DatabaseConnector | None:
     """Get the database connector singleton instance"""
     global _db_connector
     if _db_connector is None:
-        _db_connector = DatabaseConnector(default_connection())
+        _db_connector = DatabaseConnector()
     return _db_connector
 
 

@@ -1,6 +1,6 @@
 from typing import List
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template, abort
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 import os
@@ -10,7 +10,7 @@ from app.services.movie import (
     tmdb_interface,
     movie_recommendation_service,
 )
-from app.models.movie.requests import MovieRatingRequestModel
+from app.models.movie.requests import MovieRatingRequestModel, MovieRequestModel
 from app.models.movie.responses import MovieRatingResponseModel
 from loguru import logger
 
@@ -76,7 +76,7 @@ def rate_movie(movie_id):
             return jsonify({"error": "Unauthorized"}), 401
 
         # Check if movie exists
-        movie = _movie_repository.movie(movie_id)
+        movie = _movie_repository._movie(movie_id)
         if not movie:
             logger.warning(f"Attempt to rate non-existent movie ID: {movie_id}")
             return jsonify({"error": "Movie not found"}), 404
@@ -102,8 +102,14 @@ def rate_movie(movie_id):
             request_model
         )
 
-        # Return the response model as JSON
-        return jsonify({"rating": rating_response}), 200
+        rating_dict = {
+            "user_id": rating_response.user_id,
+            "movie_id": rating_response.movie_id,
+            "rating": rating_response.rating,
+            "timestamp": rating_response.timestamp,
+        }
+
+        return jsonify({"rating": rating_dict}), 200
 
     except Exception as e:
         logger.error(f"Error while rating movie {movie_id}: {e}")
@@ -146,7 +152,7 @@ def movie_rating(movie_id):
     """
     try:
         # Check if movie exists
-        movie = _movie_repository.movie(movie_id)
+        movie = _movie_repository._movie(movie_id)
         if not movie:
             logger.warning(
                 f"Attempt to get rating for non-existent movie ID: {movie_id}"
@@ -170,15 +176,24 @@ def movie_rating(movie_id):
                 if rating_response
                 else f"No rating found for user {current_user_id} on movie {movie_id}"
             )
+
+            user_rating = None
+            if rating_response:
+                user_rating = {
+                    "user_id": rating_response.user_id,
+                    "movie_id": rating_response.movie_id,
+                    "rating": rating_response.rating,
+                    "timestamp": rating_response.timestamp,
+                }
         else:
             # No authenticated user
-            rating_response = None
+            user_rating = None
             logger.info("No user authenticated, returning null rating")
 
         return jsonify(
             {
                 "movie_id": movie_id,
-                "user_rating": rating_response,
+                "user_rating": user_rating,
             }
         )
 
@@ -223,12 +238,59 @@ def user_ratings():
             _movie_rating_repository.user_ratings(current_user_id)
         )
 
-        return jsonify(
-            {"ratings": ratings_response, "total_count": len(ratings_response)}
-        ), 200
+        ratings_dict = [
+            {
+                "user_id": rating.user_id,
+                "movie_id": rating.movie_id,
+                "rating": rating.rating,
+                "timestamp": rating.timestamp,
+            }
+            for rating in ratings_response
+        ]
+
+        return jsonify({"ratings": ratings_dict, "total_count": len(ratings_dict)}), 200
 
     except Exception as e:
         logger.error(f"Error while getting user ratings: {e}")
         return jsonify(
             {"error": "An error occurred while processing your request"}
         ), 500
+
+
+@bp.route("/movie/<int:movie_id>")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render movie details page",
+        "parameters": [
+            {
+                "name": "movie_id",
+                "in": "path",
+                "required": True,
+                "type": "integer",
+                "description": "ID of the movie to display",
+            },
+        ],
+        "responses": {
+            200: {"description": "Movie details page content"},
+            404: {"description": "Movie not found"},
+        },
+    }
+)
+def movie_detail(movie_id):
+    """
+    Handles GET requests for a single movie's detail page.
+    """
+    movie = None
+    if _movie_repository:
+        try:
+            movie = _movie_repository.search_movie_by_id(
+                MovieRequestModel(movie_id=movie_id)
+            )
+        except Exception as e:
+            logger.error(f"Error fetching movie {movie_id}: {e}")
+
+    if not movie:
+        return abort(404, "Movie not found")
+
+    return render_template("movie_detail.html", movie=movie, movie_id=movie_id)
