@@ -125,6 +125,10 @@ body {
     flex-direction: column;
 }
 
+body.nav-open {
+    overflow: hidden;
+}
+
 img,
 svg {
     display: block;
@@ -285,8 +289,7 @@ main {
 
 /* Mobile Menu Toggle - Basic Structure */
 .header__menu-toggle {
-    display: none;
-    /* Hidden by default */
+    display: none; /* Hidden by default */
     flex-direction: column;
     justify-content: space-around;
     width: 24px;
@@ -295,10 +298,9 @@ main {
     border: none;
     cursor: pointer;
     padding: 0;
-    z-index: 110;
-    /* Above nav */
+    z-index: 1100; /* Must be above the overlay */
     justify-self: end;
-    /* Position to the right */
+    position: relative;
 }
 
 .header__menu-toggle span {
@@ -306,15 +308,27 @@ main {
     height: 2px;
     background-color: var(--color-text-primary);
     border-radius: 1px;
-    transition: all 0.3s linear;
-    position: relative;
-    transform-origin: 1px;
+    transition: all 0.3s ease-in-out;
+    transform-origin: center;
+}
+
+/* Animated 'X' state */
+.header__menu-toggle.is-active span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+
+.header__menu-toggle.is-active span:nth-child(2) {
+    opacity: 0;
+    transform: translateX(-20px);
+}
+
+.header__menu-toggle.is-active span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
 }
 
 /* Mobile Navigation - Auth Items */
 .nav__auth {
-    display: none;
-    /* Hidden by default - only visible in mobile menu */
+    display: none; /* Hidden by default - only visible in mobile menu */
     margin-top: var(--spacing-lg);
     padding-top: var(--spacing-lg);
     border-top: var(--border-width) solid var(--color-border);
@@ -595,6 +609,7 @@ main {
 .hero__cta {
     font-size: var(--font-size-xl);
     padding: var(--spacing-sm) var(--spacing-xl);
+    color: var(--color-text-primary);
     /* Larger padding */
     border-radius: var(--border-radius-xl);
     margin-top: var(--spacing-lg);
@@ -1039,8 +1054,6 @@ main {
 /* Tablet and larger mobile devices */
 @media (max-width: 930px) {
     .header__container {
-        position: relative;
-        /* Needed for absolute positioning of nav */
         grid-template-columns: auto 1fr auto;
         /* Reset to 3 columns for mobile */
     }
@@ -1051,52 +1064,76 @@ main {
     }
 
     .header__nav {
-        /* Basic mobile nav styling - needs JS to toggle */
-        display: none;
-        /* Hide full nav */
-        position: absolute;
-        top: var(--header-height);
+        /* Full-screen overlay menu */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        top: 0;
         left: 0;
         right: 0;
-        background-color: var(--color-surface);
-        border-bottom: 1px solid var(--color-border);
-        padding: var(--spacing-lg) 0;
-        z-index: 100;
-        /* Ensure it's above other content */
+        bottom: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: var(--spacing-xl);
+        z-index: 999; /* Below menu toggle button */
+        
+        /* Hidden by default */
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
     }
 
-    /* Example of how it might look when open (add .is-open class via JS) */
+    /* When open, make it visible */
     .header__nav.is-open {
-        display: block;
+        visibility: visible;
+        opacity: 1;
     }
 
     .nav__list {
         flex-direction: column;
         align-items: center;
         gap: var(--spacing-lg);
+        margin-bottom: var(--spacing-xxl);
+        text-align: center;
+    }
+
+    .nav__link {
+        font-size: 1.5rem;
+        /* Larger text for mobile overlay */
+        padding: var(--spacing-md) var(--spacing-lg);
+        width: 100%;
+        display: block;
+        text-align: center;
+        border-radius: var(--border-radius-md);
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav__link:hover,
+    .nav__link--active {
+        background-color: var(--color-hover-over-highlighted);
+        color: var(--color-text-primary);
     }
 
     .nav__auth {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: var(--spacing-md);
+        gap: var(--spacing-lg);
         padding-top: var(--spacing-xl);
+        border-top: 1px solid var(--color-border);
+        width: 100%;
+        max-width: 300px;
     }
 
     .nav__auth .button {
-        margin: 0;
-        width: 180px;
-    }
-
-    .header__auth .button {
-        margin-left: var(--spacing-sm);
-    }
-
-    .account-link {
-        padding-left: var(--spacing-md);
-        padding-right: var(--spacing-xl);
-        min-width: 120px;
+        width: 100%;
+        font-size: var(--font-size-lg);
+        padding: var(--spacing-md) var(--spacing-lg);
     }
 
     .header__menu-toggle {
