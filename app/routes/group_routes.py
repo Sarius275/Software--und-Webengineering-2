@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, jsonify, request, url_for
+from flask import Blueprint, render_template, jsonify, request, url_for, redirect
 from flasgger import swag_from
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
@@ -9,6 +9,9 @@ from app.models.group.requests import (
     GroupCreateRequestModel,
     GroupsByUserRequestModel,
     GroupMemberLeaveRequestModel,
+    GroupChangeTitleRequestModel,
+    GroupRemoveMemberRequestModel,
+    GroupRequestModel,
 )
 
 bp = Blueprint("group_routes", __name__, url_prefix="/groups")
@@ -37,7 +40,9 @@ def list_groups():
         GroupsByUserRequestModel(user_id=current_user_id)
     )
 
-    return render_template("groups.html", groups=groups)
+    return render_template(
+        "groups.html", groups=groups, current_user_id=current_user_id
+    )
 
 
 @bp.route("/create", methods=["GET", "POST"])
@@ -271,3 +276,113 @@ def leave_group(group_id: str):
         return jsonify({"error": "Unable to leave group"}), 400
 
     return jsonify({"message": "Successfully left the group"}), 200
+
+
+@bp.route("/<string:group_id>/manage", methods=["GET", "POST"])
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Manage a group (JWT required)",
+        "parameters": [
+            {
+                "name": "group_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "ID of the group to manage",
+            }
+        ],
+        "responses": {
+            200: {"description": "Group management page"},
+            403: {
+                "description": "Forbidden – only the group creator may manage this group."
+            },
+            404: {"description": "Group not found"},
+        },
+    }
+)
+@jwt_required()
+def manage_group(group_id: str):
+    """Display and handle the management interface for a given group.
+
+    Only the group creator can access this endpoint. A GET request renders the
+    management page, while a POST request currently supports updating the
+    group's title via a basic form submission. More actions can be added as
+    needed in the future (e.g. transfer ownership).
+    """
+    repository = group_repo()
+    current_user_id = get_jwt_identity()
+
+    group = repository.group_with_request_model(GroupRequestModel(group_id=group_id))
+    if not group or str(group.creator.user_id) != str(current_user_id):
+        return (
+            jsonify(
+                {"error": "Forbidden – only the group creator may manage this group."}
+            ),
+            403,
+        )
+
+    if request.method == "POST":
+        new_title: str | None = request.form.get("title", "").strip()
+        if new_title:
+            repository.change_title(
+                GroupChangeTitleRequestModel(
+                    title=new_title, user_id=current_user_id, group_id=group_id
+                )
+            )
+            # Refresh group data
+            group = repository.group_with_request_model(
+                GroupRequestModel(group_id=group_id)
+            )
+
+    return render_template("groups/manage.html", group=group)
+
+
+@bp.route("/<string:group_id>/remove-member/<string:member_id>", methods=["POST"])
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Remove a member from a group (JWT required)",
+        "parameters": [
+            {
+                "name": "group_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "ID of the group to remove a member from",
+            },
+            {
+                "name": "member_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "ID of the member to remove from the group",
+            },
+        ],
+        "responses": {
+            200: {"description": "Member removed successfully"},
+            400: {"description": "Unable to remove member"},
+        },
+    }
+)
+@jwt_required()
+def remove_member(group_id: str, member_id: str):
+    """Remove a member from the group (creator-only)."""
+
+    repository = group_repo()
+    current_user_id = get_jwt_identity()
+
+    success = repository.remove_member(
+        GroupRemoveMemberRequestModel(
+            user_id=member_id, remover_id=current_user_id, group_id=group_id
+        )
+    )
+
+    if not success:
+        return jsonify({"error": "Unable to remove member"}), 400
+
+    # For json stuff
+    if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"message": "Member removed successfully"}), 200
+
+    return redirect(url_for("group_routes.manage_group", group_id=group_id))

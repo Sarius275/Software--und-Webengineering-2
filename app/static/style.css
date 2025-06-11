@@ -206,7 +206,11 @@ main {
     height: 16px;
 }
 
-
+/* Large variant for prominent icons (e.g., add-group card) */
+.icon--lg {
+    width: 24px;
+    height: 24px;
+}
 
 /* ---------------------------------------- */
 /* Header Component                         */
@@ -2732,4 +2736,94 @@ body.modal-open {
 
 .group-card__members img:first-child {
     margin-left: 0 !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Group Card Tweaks                                                  */
+/* ------------------------------------------------------------------ */
+
+.group-card__header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-left: auto;
+}
+
+/* Ensure the "Add New Group" card matches dimensions of slim cards */
+.group-card--add {
+    min-height: 90px; /* Same as .group-card--slim min-height */
+}
+
+.group-card--add .icon--lg {
+    width: 32px;
+    height: 32px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive tweaks for Groups list                                 */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 767px) {
+    /* Stack group cards in a single column */
+    .group-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+    }
+
+    /* Ensure full-width cards and comfortable spacing */
+    .group-card--slim,
+    .group-card--add {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    /* Center content inside the add card on mobile */
+    .group-card--add .group-card__add-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 90px; /* match slim card height */
+    }
+
+    /* Increase tap targets within card header */
+    .group-card__header-actions .button--icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .group-card__header-actions .icon {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Group Settings Member Row                                          */
+/* ------------------------------------------------------------------ */
+
+.member-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+}
+
+.member-row__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+}
+
+.member-row__name {
+    flex-grow: 1;
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
