@@ -51,9 +51,13 @@
         </p>
         <div class="movie-card__genres">
             {% if movie.genres is defined and movie.genres and movie.genres|length > 0 %}
-            {% for genre in movie.genres %}
+            {% set max_tags = 5 %}
+            {% for genre in movie.genres[:max_tags] %}
             <span class="genre-tag">{{ genre.name }}</span>
             {% endfor %}
+            {% if movie.genres|length > max_tags %}
+            <span class="genre-tag">…</span>
+            {% endif %}
             {% else %}
             <span class="genre-tag">Genre N/A</span>
             {% endif %}
@@ -83,7 +87,7 @@
         <div class="movie-card__actions">
             <div class="button-group">
                 <button
-                    class="button button--icon button--vote {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                    class="button button--icon button--vote button--like {{ 'button--disabled' if not user_is_authenticated else '' }}"
                     data-action="like" aria-label="Like this movie" {{ 'disabled' if not user_is_authenticated else ''
                     }} title="{{ 'Login to like movies' if not user_is_authenticated else 'Like this movie' }}">
                     <img src="{{ url_for('static', filename='icons/icon-thumb-up.svg') }}" alt="Like"

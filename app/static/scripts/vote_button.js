@@ -13,12 +13,24 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            // Try to find movie ID from movie card first, then from movie detail page
             const movieCard = this.closest(".movie-card");
-            const movieId = movieCard.getAttribute("data-movie-id");
+            let movieId = null;
+            
+            if (movieCard) {
+                movieId = movieCard.getAttribute("data-movie-id");
+            } else {
+                // Check if we're on a movie detail page
+                const movieDetailPage = document.querySelector("[data-movie-id]");
+                if (movieDetailPage) {
+                    movieId = movieDetailPage.getAttribute("data-movie-id");
+                }
+            }
+            
             const action = this.getAttribute("data-action");
             
             if (!movieId) {
-                console.error("Movie ID not found on movie card");
+                console.error("Movie ID not found on movie card or page");
                 return;
             }
             
@@ -28,8 +40,9 @@ document.addEventListener("DOMContentLoaded", function () {
             // If button is already active, we're toggling it off
             const wasActive = this.classList.contains("button--active");
             
-            // Deactivate all vote buttons in this card
-            const allVoteButtons = movieCard.querySelectorAll(".button--vote");
+            // Deactivate all vote buttons in this context (card or page)
+            const container = movieCard || document;
+            const allVoteButtons = container.querySelectorAll(".button--vote");
             allVoteButtons.forEach(function (btn) {
                 btn.classList.remove("button--active");
             });
@@ -121,10 +134,17 @@ document.addEventListener("DOMContentLoaded", function () {
      * Fetch current user ratings for all movies on the page
      */
     function fetchCurrentRatings() {
+        // Get both movie cards and movie detail page
         const movieCards = document.querySelectorAll(".movie-card[data-movie-id]");
+        const movieDetailPage = document.querySelector(".movie-detail-page[data-movie-id]");
         
-        movieCards.forEach(card => {
-            const movieId = card.getAttribute("data-movie-id");
+        const movieContainers = [...movieCards];
+        if (movieDetailPage) {
+            movieContainers.push(movieDetailPage);
+        }
+        
+        movieContainers.forEach(container => {
+            const movieId = container.getAttribute("data-movie-id");
             if (!movieId) return;
             
             fetch(`/movies/${movieId}/rating`, {
@@ -141,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (data.user_rating !== null) {
                     // User has rated this movie
                     const buttonType = data.user_rating.rating ? "like" : "dislike";
-                    const button = card.querySelector(`.button--vote[data-action="${buttonType}"]`);
+                    const button = container.querySelector(`.button--vote[data-action="${buttonType}"]`);
                     if (button) {
                         button.classList.add("button--active");
                     }

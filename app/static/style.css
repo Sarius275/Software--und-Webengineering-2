@@ -469,6 +469,29 @@ main {
     /* Full opacity on hover or active state */
 }
 
+/* Leave-group button styling */
+.leave-group-btn {
+    border-color: var(--color-danger);
+    background-color: transparent;
+}
+
+.leave-group-btn .icon {
+    /* Recolor the grey icon to a lighter red tone using CSS filter */
+    filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%) contrast(101%);
+    opacity: 0.8;
+}
+
+.leave-group-btn:hover,
+.leave-group-btn:focus {
+    background-color: var(--color-danger-bg);
+    border-color: var(--color-danger-border);
+}
+
+.leave-group-btn:hover .icon,
+.leave-group-btn:focus .icon {
+    opacity: 1;
+}
+
 /* Mobile specific fixes for buttons */
 @media (max-width: 767px) {
     .movie-card__actions {
@@ -750,12 +773,13 @@ main {
     color: var(--color-primary);
 }
 
-
 .movie-card__genres {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-sm);
     margin-top: var(--spacing-xs);
+    max-height: calc((var(--font-size-sm) + var(--spacing-xs) * 2) * 2 + var(--spacing-sm) + var(--spacing-xs));
+    overflow: hidden;
 }
 
 .genre-tag {
@@ -814,7 +838,7 @@ main {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: var(--spacing-lg);
+    margin-top: auto; /* Push to bottom regardless of content height */
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 5px;
@@ -2581,4 +2605,131 @@ body.modal-open {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--spacing-md);
+}
+
+/* ---------------------------------------- */
+/* Search Bar Component                     */
+/* ---------------------------------------- */
+.search-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background-color: var(--color-input-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    width: 100%;
+    max-width: 500px;
+    transition: border-color 0.2s ease;
+}
+
+.search-bar:focus-within {
+    border-color: var(--color-primary);
+}
+
+.search-bar__input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    line-height: 1;
+    padding: var(--spacing-sm) var(--spacing-md);
+    padding-right: 48px; /* Make room for the icon */
+}
+
+.search-bar__input::placeholder {
+    color: var(--color-text-placeholder);
+}
+
+.search-bar__input:focus {
+    outline: none;
+}
+
+.search-bar__icon {
+    position: absolute;
+    right: var(--spacing-md);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    opacity: 0.6;
+    pointer-events: none; /* Allow clicking through to submit */
+}
+
+.search-bar__button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: none;
+    border: none;
+    padding: var(--spacing-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    transition: background-color 0.2s ease;
+}
+
+.search-bar__button:hover {
+    background-color: rgba(var(--color-primary-rgb), 0.1);
+}
+
+.search-bar__button:active {
+    background-color: rgba(var(--color-primary-rgb), 0.2);
+}
+
+/* Ensure no action buttons shrink or wrap inside the horizontal scroll bar */
+.movie-card__actions .button {
+    flex-shrink: 0;
+}
+
+/* ---------------------------------------- */
+/* Slim Group Card                          */
+/* ---------------------------------------- */
+.group-card--slim {
+    max-width: 420px;
+    flex-direction: row;
+    padding: var(--spacing-md);
+    gap: var(--spacing-md);
+    align-items: center; /* center poster vertically */
+    min-height: 90px;
+}
+
+.group-card--slim .group-card__poster-wrapper {
+    width: 60px;
+    height: 60px;
+    padding: 0;
+}
+
+.group-card--slim .group-card__poster-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--border-radius-md);
+}
+
+.group-card--slim .group-card__content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    flex: 1;
+}
+
+.group-card--slim .group-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.group-card__created-info {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-placeholder);
+    margin-top: var(--spacing-xs);
+}
+
+.group-card__members img:first-child {
+    margin-left: 0 !important;
 }

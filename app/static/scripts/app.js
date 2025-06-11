@@ -45,38 +45,38 @@ function updateNetworkStatus() {
 }
 
 function showNotification(message, type = 'info', duration = 5000) {
-    let notification = document.querySelector('.app-notification');
+    // let notification = document.querySelector('.app-notification');
 
-    if (!notification) {
-        notification = document.createElement('div');
-        notification.className = 'app-notification';
-        document.body.appendChild(notification);
-    }
+    // if (!notification) {
+    //     notification = document.createElement('div');
+    //     notification.className = 'app-notification';
+    //     document.body.appendChild(notification);
+    // }
 
-    // Remove previous type classes
-    notification.className = 'app-notification';
+    // // Remove previous type classes
+    // notification.className = 'app-notification';
     
-    // Add type-specific class
-    if (type !== 'info') {
-        notification.classList.add(`app-notification--${type}`);
-    }
+    // // Add type-specific class
+    // if (type !== 'info') {
+    //     notification.classList.add(`app-notification--${type}`);
+    // }
 
-    notification.textContent = message;
-    notification.classList.add('show');
+    // notification.textContent = message;
+    // notification.classList.add('show');
 
-    // Clear any existing timeout
-    if (notification.timeoutId) {
-        clearTimeout(notification.timeoutId);
-    }
+    // // Clear any existing timeout
+    // if (notification.timeoutId) {
+    //     clearTimeout(notification.timeoutId);
+    // }
 
-    notification.timeoutId = setTimeout(() => {
-        notification.classList.remove('show');
-        setTimeout(() => {
-            if (document.body.contains(notification)) {
-                document.body.removeChild(notification);
-            }
-        }, 300);
-    }, duration);
+    // notification.timeoutId = setTimeout(() => {
+    //     notification.classList.remove('show');
+    //     setTimeout(() => {
+    //         if (document.body.contains(notification)) {
+    //             document.body.removeChild(notification);
+    //         }
+    //     }, 300);
+    // }, duration);
 }
 
 function setupInstallListeners() {

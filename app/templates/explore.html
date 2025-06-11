@@ -7,8 +7,10 @@
 {% block description %}Discover new movies, explore genres, and find your next favorite film with MovieMatcher.{% endblock %}
 
 {% block additional_scripts %}
+<script>
+    window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
+</script>
 <script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
-<script src="{{ url_for('static', filename='scripts/tooltip.js') }}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -18,11 +20,10 @@
         <p class="hero__description" style="max-width: 500px;">
             Find your next favorite film.
         </p>
-        <form class="search-bar" style="margin-top: var(--spacing-lg);">
-            <input type="text" placeholder="Search for movies by title..." class="search-bar__input" />
-            <button type="submit" class="search-bar__button" aria-label="Search">
-                <img src="{{ url_for('static', filename='icons/icon-search.svg') }}" alt="Search Icon" />
-            </button>
+        <form class="search-bar" method="get" action="{{ url_for('home_routes.explore') }}" style="margin-top: var(--spacing-lg);">
+            <input type="text" name="q" value="{{ search_query|default('') }}" placeholder="Search for movies by title..." class="search-bar__input" />
+            <img src="{{ url_for('static', filename='icons/icon-search.svg') }}" alt="Search Icon" class="search-bar__icon" />
+            <button type="submit" class="search-bar__button" aria-label="Search"></button>
         </form>
     </div>
 </section>
@@ -41,6 +42,17 @@
                     {{ movie_card_display(movie, user_is_authenticated) }}
                 {% endfor %}
             </div>
+            {# Pagination controls for search results #}
+            {% if search_query %}
+                <nav class="pagination" style="margin-top: var(--spacing-xl); display:flex; justify-content:center; gap: var(--spacing-md);">
+                    {% if has_prev %}
+                        <a href="{{ url_for('home_routes.explore', q=search_query, page=page-1) }}" class="button button--secondary">Previous</a>
+                    {% endif %}
+                    {% if has_next %}
+                        <a href="{{ url_for('home_routes.explore', q=search_query, page=page+1) }}" class="button button--secondary">Next</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
         {% else %}
             <div class="no-movies-message"
                  style="text-align: center; padding: 50px 20px; border: 1px dashed #ddd; border-radius: 8px; background-color: #f9f9f9;">
