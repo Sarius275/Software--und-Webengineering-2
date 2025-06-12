@@ -15,6 +15,8 @@ from app.models.voting.requests import (
     CalculateMovieVotesRequestModel,
     NominateMovieRequestModel,
     DetermineWinningMovieRequestModel,
+    AllUsersNominatedMovieRequestModel,
+    AllUsersVotedForAllMoviesRequestModel,
 )
 
 from app.models.voting.responses import VotingResponseModel
@@ -376,3 +378,69 @@ class VotingRepository(Repository):
             f"User {request_model.user_id} successfully nominated movie {request_model.movie_id} for voting {request_model.voting_id}."
         )
         return True
+
+    @Repository.with_session(
+        error_message="An error occurred when checking nominations!"
+    )
+    def all_users_nominated_movie(
+        self, request_model: AllUsersNominatedMovieRequestModel, session: Session
+    ) -> bool:
+        """
+        Check if all users in a group have nominated a movie.
+
+        Args:
+            request_model (AllUsersNominatedMovieRequestModel): The request model containing the group ID.
+            session (Session): The database session.
+
+        Returns:
+            bool: True if all users have nominated a movie, False otherwise.
+        """
+
+        user_count = (
+            session.query(func.count())
+            .filter_by(group_id=request_model.group_id)
+            .scalar()
+        )
+
+        nomination_count = (
+            session.query(func.count(voting_movie_nomination.c.user_id))
+            .join(Voting, Voting.voting_id == voting_movie_nomination.c.voting_id)
+            .filter(Voting.group_id == request_model.group_id)
+            .scalar()
+        )
+        return user_count == nomination_count
+
+    @Repository.with_session(error_message="An error occurred when checking votes!")
+    def all_users_voted_for_all_movies(
+        self, request_model: AllUsersVotedForAllMoviesRequestModel, session: Session
+    ) -> bool:
+        """
+        Check if all users in a group have voted for all movies.
+
+        Args:
+            request_model (AllUsersVotedForAllMoviesRequestModel): The request model containing the group ID.
+            session (Session): The database session.
+
+        Returns:
+            bool: True if all users have voted for all movies, False otherwise.
+        """
+        user_count = (
+            session.query(func.count())
+            .filter_by(group_id=request_model.group_id)
+            .scalar()
+        )
+
+        movie_count = (
+            session.query(func.count(users_voting.c.movie_id))
+            .join(Voting, Voting.voting_id == users_voting.c.voting_id)
+            .filter(Voting.group_id == request_model.group_id)
+            .distinct()
+            .scalar()
+        )
+        vote_count = (
+            session.query(func.count(users_voting.c.user_id))
+            .join(Voting, Voting.voting_id == users_voting.c.voting_id)
+            .filter(Voting.group_id == request_model.group_id)
+            .scalar()
+        )
+        return vote_count == user_count * movie_count

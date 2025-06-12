@@ -28,6 +28,12 @@ from app.models.voting.requests.voting_nominate_movie_request_model import (
 from app.models.voting.requests.voting_determine_winning_movie_request_model import (
     DetermineWinningMovieRequestModel,
 )
+from app.models.voting.requests.voting_all_users_nominated_movie_request_model import (
+    AllUsersNominatedMovieRequestModel,
+)
+from app.models.voting.requests.voting_all_users_voted_for_all_movies_request_model import (
+    AllUsersVotedForAllMoviesRequestModel,
+)
 
 __all__ = [
     "VotingRequestModel",
@@ -40,4 +46,6 @@ __all__ = [
     "CalculateMovieVotesRequestModel",
     "NominateMovieRequestModel",
     "DetermineWinningMovieRequestModel",
+    "AllUsersNominatedMovieRequestModel",
+    "AllUsersVotedForAllMoviesRequestModel",
 ]
