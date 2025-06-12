@@ -16,7 +16,21 @@ REGION = settings.TMDB_REGION
 TMDB_URL = settings.TMDB_URL
 
 
-def default_request(endpoint_url: str, query_params: Dict[str, str]) -> Optional[Dict]:
+_REQUEST_SESSION: requests.Session | None = None
+
+
+def _get_session() -> requests.Session:
+    """Return a live :class:`requests.Session` (create lazily or after failure)."""
+    global _REQUEST_SESSION
+    if _REQUEST_SESSION is None:
+        _REQUEST_SESSION = requests.Session()
+    return _REQUEST_SESSION
+
+
+def default_request(
+    endpoint_url: str,
+    query_params: Dict[str, str],
+) -> Optional[Dict]:
     """
     Executes a GET request to the specified TMDB endpoint with timeout and exception handling.
 
@@ -31,7 +45,20 @@ def default_request(endpoint_url: str, query_params: Dict[str, str]) -> Optional
         logger.info(
             f"Requesting {endpoint_url} with parameters: { {k: v for k, v in query_params.items() if k != 'api_key'} }"
         )
-        http_response = requests.get(endpoint_url, params=query_params, timeout=10)
+        session = _get_session()
+        try:
+            http_response = session.get(endpoint_url, params=query_params, timeout=10)
+        except requests.RequestException:
+            # Session rebuild on failure
+            logger.debug("Re-creating HTTP session after connection error")
+            session.close()
+
+            global _REQUEST_SESSION
+            _REQUEST_SESSION = requests.Session()
+            session = _REQUEST_SESSION
+
+            http_response = session.get(endpoint_url, params=query_params, timeout=10)
+
         http_response.raise_for_status()
         logger.info(f"Successful response from {endpoint_url}")
         return http_response.json()
