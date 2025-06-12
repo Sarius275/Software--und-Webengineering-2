@@ -61,6 +61,9 @@ class Group(Base):
     movie_suggestions = relationship(
         "Movie", secondary=group_movie_suggestions, back_populates="suggested_in_groups"
     )
+    votings = relationship(
+        "Voting", back_populates="group", cascade="all, delete-orphan"
+    )
 
 
 @event.listens_for(Group, "before_insert")

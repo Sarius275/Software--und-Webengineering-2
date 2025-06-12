@@ -10,6 +10,7 @@ __all__ = [
     "movie_repo",
     "group_repo",
     "movie_rating_repo",
+    "voting_repo",
 ]
 
 from app.services.movie import tmdb_interface
@@ -17,6 +18,7 @@ from app.repositories.user_repository import UserRepository
 from app.repositories.movie_repository import MovieRepository
 from app.repositories.group_repository import GroupRepository
 from app.repositories.movie_rating_repository import MovieRatingRepository
+from app.repositories.voting_repository import VotingRepository
 
 
 _db_connector = None
@@ -24,6 +26,7 @@ _user_repository = None
 _movie_repository = None
 _group_repository = None
 _movie_rating_repository = None
+_voting_repository = None
 
 
 def db_connector() -> DatabaseConnector | None:
@@ -63,3 +66,11 @@ def movie_rating_repo() -> MovieRatingRepository | None:
     if _movie_rating_repository is None:
         _movie_rating_repository = MovieRatingRepository(db_connector())
     return _movie_rating_repository
+
+
+def voting_repo():
+    """Get the voting repository singleton instance"""
+    global _voting_repository
+    if _voting_repository is None:
+        _voting_repository = VotingRepository(db_connector(), group_repo())
+    return _voting_repository
