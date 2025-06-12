@@ -2,7 +2,8 @@ import time
 from datetime import datetime, timedelta
 
 from app import create_app
-from app.models.group.requests import GroupCreateRequestModel
+from app.models.group.requests import GroupCreateRequestModel, GroupRequestModel
+from app.models.movie.requests import MovieRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -16,7 +17,13 @@ from app.repositories import (
     voting_repo,
     movie_repo,
 )
-from app.models.voting.requests import VotingCreateRequestModel
+from app.models.voting.requests import (
+    VotingCreateRequestModel,
+    NominateMovieRequestModel,
+    VoteForMovieRequestModel,
+    AllUsersVotedForAllMoviesRequestModel,
+    AllUsersNominatedMovieRequestModel,
+)
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import ProfilePicture
@@ -67,7 +74,7 @@ if __name__ == "__main__":
         logger.error("User login failed!")
 
     # logger.info(random_movie_from_mock_data())
-    # request_model = request_model_from_random_json()
+    movie_request_model = MovieRequestModel(movie_id=315635)
 
     movie_repository = movie_repo()
     # response = movie_repository.search_movie_by_id(request_model=MovieRequestModel(movie_id=315635))
@@ -75,10 +82,9 @@ if __name__ == "__main__":
     #    logger.info(f"The movie {response.title} has the following streaming provider")
     #    for provider in response.streaming_availability:
     #        logger.info(f"- {provider.provider_name} ({provider.provider_id})")
+    #        movie_repository.popular_movies()
 
-    # movie_repository.popular_movies()
-
-    # movie_repository.create_movie(request_model=request_model)
+    movie_repository.create_movie(request_model=movie_request_model)
 
     # search_results = movie_repository.search_movies(
     #    request_model=MovieSearchRequestModel(
@@ -161,6 +167,63 @@ if __name__ == "__main__":
         )
     else:
         logger.info("getting voting failed")
+
+    voting_repository.active_votings_by_user(
+        request_model=UserRequestModel(user_id=login.user_id)
+    )
+
+    voting_repository.active_votings_by_group(
+        request_model=GroupRequestModel(group_id=group_create_response.group_id)
+    )
+
+    voting_repository.nominate_movie(
+        request_model=NominateMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login.user_id,
+            movie_id=movie_request_model.movie_id,
+        )
+    )
+
+    if voting_repository.all_users_nominated_movie(
+        request_model=AllUsersNominatedMovieRequestModel(
+            group_id=group_create_response.group_id
+        )
+    ):
+        logger.info(
+            "All users have nominated for all movies in the group! Continuing with voting..."
+        )
+        voting_repository.vote_for_movie(
+            request_model=VoteForMovieRequestModel(
+                voting_id=voting_create_response.voting_id,
+                user_id=login.user_id,
+                movie_id=movie_request_model.movie_id,
+                vote=5,
+            )
+        )
+
+        if voting_repository.all_users_voted_for_all_movies(
+            AllUsersVotedForAllMoviesRequestModel(
+                group_id=group_create_response.group_id
+            )
+        ):
+            logger.info(
+                "All users have voted for all movies! Continuing with voting..."
+            )
+            voting_repository.determine_winning_movie(
+                request_model=UserRequestModel(user_id=login.user_id)
+            )
+            logger.info(
+                f"Winning movie has been determined! {voting_repository.winning_movie.title} ({voting_repository.winning_movie.id})"
+            )
+        else:
+            logger.info(
+                "Not all users have voted for all movies in the group. Something went wrong!"
+            )
+
+    else:
+        logger.info(
+            "Not all users have voted for all movies in the group. Somthing went wrong!"
+        )
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
