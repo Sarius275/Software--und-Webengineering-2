@@ -54,6 +54,22 @@ document.addEventListener("DOMContentLoaded", function () {
      * @param {boolean} rating - true for like, false for dislike
      */
     function submitRating(movieId, rating) {
+        // Check if offline and handle accordingly
+        if (!navigator.onLine) {
+            if (typeof window.submitOfflineRating === 'function') {
+                window.submitOfflineRating(movieId, rating);
+                return;
+            } else {
+                console.error("Offline rating handler not available");
+                if (typeof window.showNotification === 'function') {
+                    window.showNotification("You're offline. Please try again when connected.", 'warning');
+                } else {
+                    alert("You're offline. Please try again when connected.");
+                }
+                return;
+            }
+        }
+
         fetch(`/movies/${movieId}/rate`, {
             method: "POST",
             headers: {
@@ -75,11 +91,29 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .then(data => {
             console.log(`Movie ${movieId} rated: ${rating ? 'Like' : 'Dislike'}`);
+            if (typeof window.showNotification === 'function') {
+                window.showNotification(`Movie ${rating ? 'liked' : 'disliked'}!`, 'success');
+            }
         })
         .catch(error => {
             console.error("Error rating movie:", error);
-            // Show a notification to the user that rating failed
-            alert("Failed to rate movie. Please try again later.");
+            
+            // Handle network errors gracefully
+            if (!navigator.onLine) {
+                if (typeof window.submitOfflineRating === 'function') {
+                    window.submitOfflineRating(movieId, rating);
+                } else if (typeof window.showNotification === 'function') {
+                    window.showNotification("Network error. Please try again.", 'error');
+                } else {
+                    alert("Network error. Please try again.");
+                }
+            } else {
+                if (typeof window.showNotification === 'function') {
+                    window.showNotification("Failed to rate movie. Please try again.", 'error');
+                } else {
+                    alert("Failed to rate movie. Please try again later.");
+                }
+            }
         });
     }
     

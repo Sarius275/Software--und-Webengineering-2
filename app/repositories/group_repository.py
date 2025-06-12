@@ -1,6 +1,11 @@
+import datetime
 import uuid
+
+import jwt
+from jwt import ExpiredSignatureError, InvalidTokenError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
+from app.config import settings
 from app.models import Group
 from app.models.group.group import group_movie_suggestions
 from app.models.group.requests import (
@@ -16,6 +21,8 @@ from app.models.group.requests import (
     GroupRemoveMovieSuggestionRequestModel,
     GroupMovieSuggestionsRequestModel,
     GroupMovieSuggestionsByUserRequestModel,
+    GroupEnterWithInviteRequestModel,
+    GroupCreateInviteTokenRequestModel,
 )
 from app.models.group.responses import GroupResponseModel, MovieSuggestionResponseModel
 from app.models.movie.responses import MovieResponseModel
@@ -605,6 +612,84 @@ class GroupRepository(Repository):
             f"The query of all movie suggestions of the group {request_model.group_id} originating from the user {request_model.user_id} was successful"
         )
         return result
+
+    def create_invite_token(
+        self, request_model: GroupCreateInviteTokenRequestModel
+    ) -> str | None:
+        """
+        Create a jwt invite link token
+
+        Args:
+             request_model (GroupCreateInviteLinkRequestModel): Request model to request a invite token
+        Returns:
+             str: Returns the jwt token
+        """
+        logger.info(
+            f"Try to create a JWT token for joining the group {request_model.group_id}."
+        )
+
+        if not self._group_exists(group_id=request_model.group_id):
+            logger.warning(
+                f"The creation of the JWT token to join the group {request_model.group_id} failed because the group {request_model.group_id} does not exist"
+            )
+            return None
+
+        payload = {
+            "group_id": request_model.group_id,
+            "exp": datetime.datetime.utcnow() + datetime.timedelta(days=7),
+        }
+        token = jwt.encode(payload=payload, key=settings.SECRET_KEY, algorithm="HS256")
+
+        logger.info(
+            f"JWT token for joining the group {request_model.group_id} successfully created."
+        )
+        return token
+
+    def enter_with_invite_link(
+        self, request_model: GroupEnterWithInviteRequestModel
+    ) -> bool:
+        """
+        Allows a logged-in user to enter a group via a token link
+
+        Args:
+             request_model (GroupEnterWithInviteRequestModel): Request model to enter the group via the link
+        Returns:
+             bool: Returns if the user entered the group successfully
+        """
+        logger.info(
+            f"The user {request_model.user_id} tries to join a group via an invite link"
+        )
+
+        if not self.user_repository.user(user_id=request_model.user_id):
+            logger.warning(
+                f"Enter the group via invite link failed, the user {request_model.user_id} does not exists"
+            )
+            return False
+        try:
+            payload = jwt.decode(
+                request_model.token, settings.SECRET_KEY, algorithms="HS256"
+            )
+            group_id = payload.get("group_id")
+        except ExpiredSignatureError:
+            logger.warning(
+                f"The user {request_model.user_id} cannot join via the invite link because the token has already expired"
+            )
+            return False
+        except InvalidTokenError:
+            logger.warning(
+                f"The user {request_model.user_id} cannot join via the invite link because the token is not valid"
+            )
+            return False
+
+        logger.info(
+            f"The JWT token has been successfully decrypted, an attempt is now being made to add the user {request_model.user_id} to the group"
+        )
+
+        return self.add_member(
+            request_model=GroupAddMemberRequestModel(
+                user_id=request_model.user_id, group_id=group_id
+            )
+        )
 
     @Repository.with_session(
         error_message="An error occurred when retrieving the movie suggestions of a group"

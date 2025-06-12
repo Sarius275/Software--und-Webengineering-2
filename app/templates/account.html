@@ -2,97 +2,133 @@
 
 {% set active_page = 'account' %}
 
-
-
-{% block title %}Your Account - MovieMatcher{% endblock %}
+{% block title %}Account Settings - MovieMatcher{% endblock %}
 {% block description %}Manage your MovieMatcher account and preferences.{% endblock %}
 
+{% block additional_scripts %}
+<script src="{{ url_for('static', filename='scripts/account.js') }}?v=3" defer></script>
+{% endblock %}
+
 {% block content %}
-<script src="{{ url_for('static', filename='scripts/account.js') }}?v=2"></script>
 <section class="account-section">
-    <div class="container">
-        <div class="account-container">
-            <div class="account-header">
-                <h2 class="account-greeting">Hello</h2>
-                <h1 class="account-name">{{ user.username }}</h1>
-            </div>
+    <div class="container account-container">
 
-            <div class="auth-card profile-details">
-                <div class="profile-header">
-                    <div class="profile-avatar-container">
-                        <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}"
-                            alt="Profile Image" class="profile-avatar-img" id="current-profile-img">
+        <header class="account-header">
+            <h1 class="account-header__title">Account Settings</h1>
+            <p class="account-header__subtitle">Manage your account, profile, and password settings.</p>
+        </header>
+
+        <hr class="profile-divider" style="width: 100%; border-color: var(--color-border);">
+
+        <div class="account-body">
+            <aside class="account-sidebar">
+                <div class="account-sidebar__user">
+                    <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}" alt="Profile"
+                        class="account-sidebar__avatar">
+                    <span class="account-sidebar__username">{{ user.email }}</span>
+                </div>
+                <nav class="account-sidebar__nav">
+                    <a href="#profile" class="account-sidebar__link account-sidebar__link--active">Profile</a>
+                    <a href="#password" class="account-sidebar__link">Password</a>
+                    <a href="#danger-zone" class="account-sidebar__link">Danger Zone</a>
+                </nav>
+            </aside>
+
+            <main class="account-main">
+                <!-- Profile Settings Card -->
+                <div id="profile" class="settings-card">
+                    <div class="settings-card__header">
+                        <h2 class="settings-card__title">Profile</h2>
+                        <p class="settings-card__subtitle">Update your photo and personal details.</p>
                     </div>
-                    <div class="profile-title-container">
-                        <h2 class="profile-title">Profile details</h2>
-                        <div class="profile-actions">
-                            <button id="edit-profile-btn" class="button button--secondary button--sm">Edit
-                                Profile</button>
-                            <button id="save-profile-btn" class="button button--primary button--sm"
-                                style="display: none;">Save Changes</button>
+                    <div class="settings-card__content">
+                        <div class="profile-layout">
+                            <div class="avatar-upload-group">
+                                <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}"
+                                    alt="Current profile avatar" class="avatar-upload__image" id="current-profile-img">
+                                <button type="button" id="change-avatar-btn" class="button button--link">Change</button>
+                            </div>
+                            <div class="user-details-group">
+                                <div class="form-group">
+                                    <label class="form-label">Username</label>
+                                    <p class="form-help-text" style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">{{ user.email.split('@')[0] }}</p>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email</label>
+                                    <p class="form-help-text" style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">{{ user.email }}</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="profile-image-selector" id="profile-image-selector" style="display: none;">
-                    <div class="profile-image-selector__header">
-                        <h3 class="profile-image-selector__title">Choose Profile Picture</h3>
-                        <button id="close-selector-btn" class="button button--secondary button--sm">Cancel</button>
+                <!-- Password Settings Card -->
+                <div id="password" class="settings-card">
+                    <div class="settings-card__header">
+                        <h2 class="settings-card__title">Password</h2>
+                        <p class="settings-card__subtitle">Update your password. Ensure it's at least 8 characters long.
+                        </p>
                     </div>
-                    <div class="profile-image-grid">
-                        {% for picture in ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp', '6.webp', '7.webp',
-                        '8.webp', '9.webp'] %}
-                        <div class="profile-image-option" data-image="{{ picture }}">
-                            <img src="{{ url_for('static', filename='images/' ~ picture) }}"
-                                alt="Profile Image {{ loop.index }}" class="profile-image-option__img">
+                    <div class="settings-card__content">
+                        <div class="form-group">
+                            <label for="current-password-input" class="form-label">Current Password</label>
+                            <input type="password" id="current-password-input" class="form-input"
+                                placeholder="Enter current password">
                         </div>
-                        {% endfor %}
+                        <div class="form-group">
+                            <label for="new-password-input" class="form-label">New Password</label>
+                            <input type="password" id="new-password-input" class="form-input"
+                                placeholder="Enter new password">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm-password-input" class="form-label">Confirm New Password</label>
+                            <input type="password" id="confirm-password-input" class="form-input"
+                                placeholder="Confirm new password">
+                        </div>
+                        <div id="password-error" class="password-error" style="display: none;"></div>
+                        <div id="password-success" class="password-success" style="display: none;"></div>
+                    </div>
+                    <div class="settings-card__footer">
+                        <button type="button" class="button button--secondary" id="cancel-password-btn">Cancel</button>
+                        <button type="button" class="button button--primary" id="save-password-btn">Save Password</button>
                     </div>
                 </div>
 
-                <div class="profile-content">
-                    <div class="profile-info">
-                        <div class="profile-label">Email address</div>
-                        <div class="profile-value" id="email-display">{{ user.email }}</div>
-                        <input type="email" id="email-input" class="profile-input" style="display: none;"
-                            value="{{ user.email }}">
+                <!-- Danger Zone Card -->
+                <div id="danger-zone" class="settings-card">
+                    <div class="settings-card__header">
+                        <h2 class="settings-card__title" style="color: var(--color-danger);">Danger Zone</h2>
                     </div>
-
-                    <div class="profile-divider"></div>
-
-                    <div class="profile-info">
-                        <div class="profile-label">Password</div>
-                        <div class="profile-value" id="password-display">••••••••••••••••••</div>
-                        <div class="password-fields" style="display: none;">
-                            <div class="password-field-group">
-                                <label for="current-password-input">Current Password</label>
-                                <input type="password" id="current-password-input" class="profile-input"
-                                    placeholder="Enter current password" required>
-                            </div>
-
-                            <div class="password-field-group">
-                                <label for="new-password-input">New Password</label>
-                                <input type="password" id="new-password-input" class="profile-input"
-                                    placeholder="Enter new password" required>
-                            </div>
-
-                            <div class="password-field-group">
-                                <label for="confirm-password-input">Confirm New Password</label>
-                                <input type="password" id="confirm-password-input" class="profile-input"
-                                    placeholder="Confirm new password" required>
-                            </div>
-
-                            <div id="password-error" class="password-error" style="display: none;"></div>
-                        </div>
+                    <div class="settings-card__content">
+                        <p class="settings-card__subtitle">These actions are permanent and cannot be undone.
+                        </p>
+                        <a href="{{ url_for('auth_routes.logout') }}" class="button button--danger button--header" style="align-self: flex-start;">Log Out</a>
                     </div>
                 </div>
-            </div>
+            </main>
+        </div>
 
-            <div class="account-actions">
-                <a href="{{ url_for('home_routes.index') }}" class="button button--secondary">Back to Home</a>
-                <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary button--danger">Log Out</a>
+        <!-- Profile Image Selector Modal (hidden by default) -->
+        <div class="modal-overlay" id="profile-image-selector">
+            <div class="profile-image-selector">
+                <div class="profile-image-selector__header">
+                    <h3 class="profile-image-selector__title">Choose Profile Picture</h3>
+                    <button id="close-selector-btn" class="button button--icon" style="border: none; background: transparent;">
+                        <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Close" style="transform: rotate(45deg); width: 20px; height: 20px;" />
+                    </button>
+                </div>
+                <div class="profile-image-grid">
+                    {% for picture in ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp', '6.webp', '7.webp',
+                    '8.webp', '9.webp'] %}
+                    <div class="profile-image-option" data-image="{{ picture }}">
+                        <img src="{{ url_for('static', filename='images/' ~ picture) }}" alt="Profile Image {{ loop.index }}"
+                            class="profile-image-option__img">
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
         </div>
+
     </div>
 </section>
 {% endblock %}

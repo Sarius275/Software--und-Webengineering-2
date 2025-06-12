@@ -26,6 +26,7 @@ dependencies = [
     "pyjwt>=2.10.1",
     "flask-jwt-extended>=4.7.1",
     "flask-bcrypt>=1.0.1",
+    "flask-minify>=0.50",
 ]
 
 [tool.ruff]
