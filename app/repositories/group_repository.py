@@ -254,8 +254,18 @@ class GroupRepository(Repository):
         logger.info(
             f"The user {request_model.user_id} tries to enter the group {request_model.group_id}"
         )
+        # Retrieve objects (may originate from separate sessions)
         group = self._group(group_id=request_model.group_id)
         user = self.user_repository.user(user_id=request_model.user_id)
+
+        # Ensure both instances are associated with *this* transactional session to
+        # avoid "another instance with key already present" errors when we later
+        # append the user to the relationship (SQLAlchemy requires same-session
+        # instances).
+        if group is not None:
+            group = session.merge(group, load=False)
+        if user is not None:
+            user = session.merge(user, load=False)
 
         if not group:
             logger.warning(
@@ -309,6 +319,15 @@ class GroupRepository(Repository):
         user = self.user_repository.user(user_id=request_model.user_id)
         remover = self.user_repository.user(user_id=request_model.remover_id)
 
+        # Align instances with current session to avoid identity conflicts when
+        # calling `group.members.remove`.
+        if group is not None:
+            group = session.merge(group, load=False)
+        if user is not None:
+            user = session.merge(user, load=False)
+        if remover is not None:
+            remover = session.merge(remover, load=False)
+
         if not group:
             logger.warning(
                 f"When removing the user {request_model.user_id} from the group {request_model.group_id}, the problem occurred that the group could not be found"
@@ -341,7 +360,22 @@ class GroupRepository(Repository):
             )
             return False
 
-        group.members.remove(user)
+        # Locate the actual member instance in the relationship list by
+        # primary-key to ensure we remove the correct object even if Python
+        # identity differs (can still happen in complex session scenarios).
+        target_member = next(
+            (m for m in group.members if m.user_id == user.user_id), None
+        )
+        if target_member is None:
+            logger.warning(
+                "Attempted to remove user %s from group %s, but no matching "
+                "member instance was found in relationship list. Aborting leave.",
+                user.user_id,
+                group.group_id,
+            )
+            return False
+
+        group.members.remove(target_member)
         session.add(group)
         session.commit()
 
@@ -405,7 +439,22 @@ class GroupRepository(Repository):
             )
             return True
 
-        group.members.remove(user)
+        # Locate the actual member instance in the relationship list by
+        # primary-key to ensure we remove the correct object even if Python
+        # identity differs (can still happen in complex session scenarios).
+        target_member = next(
+            (m for m in group.members if m.user_id == user.user_id), None
+        )
+        if target_member is None:
+            logger.warning(
+                "Attempted to remove user %s from group %s, but no matching "
+                "member instance was found in relationship list.",
+                user.user_id,
+                group.group_id,
+            )
+            return False
+
+        group.members.remove(target_member)
         session.add(group)
         session.commit()
 

@@ -1,10 +1,12 @@
 import os
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from flasgger import swag_from
 
 from app.repositories import movie_repo, user_repo
 from app.services.movie import movie_recommendation_service
+from app.utils.enums import SearchType
+from app.models.movie.requests import MovieSearchRequestModel
 
 from loguru import logger
 
@@ -86,10 +88,59 @@ def explore():
         Response: Render HTML template for explore page with recommendations
     """
     try:
+        search_query: str = request.args.get("q", "").strip()
+        try:
+            page: int = int(request.args.get("page", 1))
+        except ValueError:
+            page = 1
+
+        per_page: int = 12
+
         current_user_id = get_jwt_identity()
         user = None
         recommendation_type = "popular"
-        user_is_authenticated = current_user_id is not None
+
+        if search_query:
+            offset = (page - 1) * per_page
+            # +1 to detect if next page exists
+            search_request = MovieSearchRequestModel(
+                value=search_query,
+                search_type=SearchType.TITLE,
+                offset=offset,
+                limit=per_page + 1,
+            )
+
+            search_results = _movie_repository.search_movies(search_request)
+
+            if not search_results:
+                logger.info("Search returned 0 results for '%s'", search_query)
+                return render_template(
+                    "explore.html",
+                    active_page="explore",
+                    movies=[],
+                    search_query=search_query,
+                    page=page,
+                    has_next=False,
+                    has_prev=page > 1,
+                    user_is_authenticated=current_user_id is not None,
+                    recommendation_type="search",
+                    error=None,
+                )
+
+            has_next = len(search_results) > per_page
+            movies_page = search_results[:per_page]
+
+            return render_template(
+                "explore.html",
+                active_page="explore",
+                movies=movies_page,
+                search_query=search_query,
+                page=page,
+                has_next=has_next,
+                has_prev=page > 1,
+                user_is_authenticated=current_user_id is not None,
+                recommendation_type="search",
+            )
 
         if current_user_id:
             user_repository = user_repo()
@@ -118,7 +169,9 @@ def explore():
                     active_page="explore",
                     movies=[],
                     recommendation_type=recommendation_type,
-                    user_is_authenticated=user_is_authenticated,
+                    user_is_authenticated=current_user_id is not None,
+                    search_query=search_query,
+                    page=page,
                 )
 
             logger.info(
@@ -136,7 +189,9 @@ def explore():
                 active_page="explore",
                 movies=full_movie_data,
                 recommendation_type=recommendation_type,
-                user_is_authenticated=user_is_authenticated,
+                user_is_authenticated=current_user_id is not None,
+                search_query=search_query,
+                page=page,
             )
 
         except Exception as exception:
@@ -146,7 +201,9 @@ def explore():
                 active_page="explore",
                 movies=[],
                 error="An error occurred while processing your request",
-                user_is_authenticated=user_is_authenticated,
+                user_is_authenticated=current_user_id is not None,
+                search_query=search_query,
+                page=page,
             )
     except Exception as exception:
         logger.error(f"Error while getting recommendations: {exception}")
@@ -156,15 +213,6 @@ def explore():
             movies=[],
             error="An error occurred while processing your request",
             user_is_authenticated=False,
+            search_query=search_query,
+            page=page,
         )
-
-
-@bp.route("/groups")
-def groups():
-    """
-    Handles GET requests to the groups page.
-
-    Returns:
-        Response: Render HTML template for groups page
-    """
-    return render_template("groups.html", active_page="groups")

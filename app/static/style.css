@@ -2,22 +2,21 @@
 /* Design System / CSS Variables            */
 /* ---------------------------------------- */
 :root {
-    /* Colors - New High-Contrast Palette (BaseHub-inspired) */
     --color-background: #000000;
     --color-surface: #161616;
     --color-hover-over-highlighted: #252525;
     --color-primary: #6d10ef;
     --color-primary-hover: #8b35ff;
-    --color-text-primary: #FFFFFF;
-    --color-text-secondary: #E5E5E5;
-    --color-text-muted: #B3B3B3;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #e5e5e5;
+    --color-text-muted: #b3b3b3;
     --color-text-placeholder: #999999;
-    --color-text-body: #E5E5E5;
+    --color-text-body: #e5e5e5;
     --color-border: #323232;
-    --color-success: #3DBF5F;
+    --color-success: #3dbf5f;
     --color-success-bg: rgba(61, 191, 95, 0.15);
     --color-success-border: rgba(61, 191, 95, 0.4);
-    --color-danger: #BF3D3D;
+    --color-danger: #bf3d3d;
     --color-danger-bg: rgba(191, 61, 61, 0.15);
     --color-danger-border: rgba(191, 61, 61, 0.4);
     --color-icon-muted: #909090;
@@ -30,61 +29,45 @@
     /* Fonts */
     --font-family-base: "Inter", sans-serif;
     --font-size-xs: 0.5625rem;
-    /* 9px */
     --font-size-sm: 0.6875rem;
-    /* 11px */
     --font-size-md: 0.75rem;
-    /* 12px */
     --font-size-lg: 1rem;
-    /* 16px */
     --font-size-xl: 1.25rem;
-    /* 20px */
     --font-size-xxl: 1.375rem;
-    /* 22px */
     --font-size-title-sm: 1rem;
-    /* 16px Card Title */
     --font-size-hero-title: 3.8125rem;
-    /* 61px */
     --font-size-hero-subtitle: 3.8125rem;
-    /* 61px */
 
     /* Spacing */
     --spacing-xs: 0.25rem;
-    /* 4px */
     --spacing-sm: 0.5rem;
-    /* 8px */
     --spacing-md: 0.75rem;
-    /* 12px */
     --spacing-lg: 1rem;
-    /* 16px */
     --spacing-xl: 1.5rem;
-    /* 24px */
     --spacing-xxl: 1.75rem;
-    /* 28px */
     --spacing-xxxl: 3.75rem;
-    /* 60px Grid Gap */
 
     /* Borders */
     --border-radius-sm: 5px;
     --border-radius-md: 13px;
-    /* Genre tags, poster */
     --border-radius-lg: 14px;
-    /* Auth buttons */
     --border-radius-xl: 20px;
-    /* Card, Hero button */
     --border-width: 1px;
 
     /* Layout */
     --container-max-width: 1400px;
-    /* Based on nav placement */
     --container-padding-x: var(--spacing-xl);
     --header-height: 64px;
     --movie-card-poster-width: 172px;
-    /* Based on original fixed width */
     --movie-card-min-height: 275px;
-    /* Based on original */
 
-    --movie-card-max-width: 450px
+    --movie-card-max-width: 450px;
+    --color-primary-rgb: 109, 16, 239;
+    --color-primary-30: rgba(var(--color-primary-rgb), 0.3);
+
+    /* Overlay & shadow helpers */
+    --color-overlay-bg: rgba(0, 0, 0, 0.95);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 /* ---------------------------------------- */
@@ -100,14 +83,11 @@
     text-decoration: none;
     background: none;
     font: inherit;
-    /* Inherit font properties */
     color: inherit;
-    /* Inherit color */
 }
 
 html {
     font-size: 100%;
-    /* Base font size (usually 16px) */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -156,7 +136,6 @@ a {
 
 main {
     flex-grow: 1;
-    /* Ensure main content takes available space */
 }
 
 /* ---------------------------------------- */
@@ -185,19 +164,14 @@ main {
 
 .icon {
     width: var(--font-size-sm);
-    /* Default size, match small text */
     height: var(--font-size-sm);
     opacity: var(--color-icon-muted);
-    /* Use variable */
     vertical-align: middle;
-    /* Align better with text */
     flex-shrink: 0;
-    /* Prevent shrinking in flex contexts */
 }
 
 .icon--sm {
     width: 10px;
-    /* Specific sizes if needed */
     height: 10px;
 }
 
@@ -206,7 +180,10 @@ main {
     height: 16px;
 }
 
-
+.icon--lg {
+    width: 24px;
+    height: 24px;
+}
 
 /* ---------------------------------------- */
 /* Header Component                         */
@@ -260,7 +237,7 @@ main {
 
 /* Mobile Menu Toggle - Basic Structure */
 .header__menu-toggle {
-    display: none; /* Hidden by default */
+    display: none;
     flex-direction: column;
     justify-content: space-around;
     width: 24px;
@@ -269,7 +246,7 @@ main {
     border: none;
     cursor: pointer;
     padding: 0;
-    z-index: 1100; /* Must be above the overlay */
+    z-index: 1100;
     justify-self: end;
     position: relative;
 }
@@ -299,7 +276,7 @@ main {
 
 /* Mobile Navigation - Auth Items */
 .nav__auth {
-    display: none; /* Hidden by default - only visible in mobile menu */
+    display: none;
     margin-top: var(--spacing-lg);
     padding-top: var(--spacing-lg);
     border-top: var(--border-width) solid var(--color-border);
@@ -320,7 +297,6 @@ main {
 }
 
 .nav__item {
-    /* No specific styles needed for item itself now */
 }
 
 .nav__link {
@@ -328,7 +304,9 @@ main {
     line-height: 1;
     letter-spacing: -0.15px;
     color: var(--color-text-muted);
-    transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+    transition:
+        color 0.2s ease-in-out,
+        background-color 0.2s ease-in-out;
     padding: var(--spacing-sm) var(--spacing-md);
     border-radius: var(--border-radius-sm);
 }
@@ -357,11 +335,12 @@ main {
     font-weight: 500;
     letter-spacing: -0.15px;
     border-radius: var(--border-radius-lg);
-    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.2s ease;
     white-space: nowrap;
-    /* Prevent wrapping */
     line-height: 1;
-    /* Match visual height better */
 }
 
 .button--sm {
@@ -389,7 +368,7 @@ main {
 
 .button--primary {
     background-color: var(--color-primary);
-    color: var(--color-text-primary); /* White text on primary background */
+    color: var(--color-text-primary);
 }
 
 .button--primary:hover,
@@ -411,23 +390,16 @@ main {
 
 .button--icon {
     padding: 0;
-    /* Remove padding for icon-only buttons initially */
     border: var(--border-width) solid var(--color-icon-border);
     border-radius: var(--border-radius-sm);
     width: 30px;
-    /* Increased size from 25px */
     height: 30px;
-    /* Increased size from 25px */
     opacity: var(--color-icon-muted);
-    /* Ensure icon inside is centered */
     align-items: center;
     justify-content: center;
     margin-right: 0;
-    /* Remove default margin */
     flex-shrink: 0;
-    /* Prevent button from shrinking */
     display: inline-flex;
-    /* Ensure inline display */
 }
 
 .button--icon:hover,
@@ -459,14 +431,35 @@ main {
 
 .button--icon .icon {
     opacity: 0.6;
-    /* Default reduced opacity */
     transition: opacity 0.2s ease;
 }
 
 .button--icon:hover .icon,
 .button--icon.button--active .icon {
     opacity: 1;
-    /* Full opacity on hover or active state */
+}
+
+/* Leave-group button styling */
+.leave-group-btn {
+    border-color: var(--color-danger);
+    background-color: transparent;
+}
+
+.leave-group-btn .icon {
+    filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%)
+        contrast(101%);
+    opacity: 0.8;
+}
+
+.leave-group-btn:hover,
+.leave-group-btn:focus {
+    background-color: var(--color-danger-bg);
+    border-color: var(--color-danger-border);
+}
+
+.leave-group-btn:hover .icon,
+.leave-group-btn:focus .icon {
+    opacity: 1;
 }
 
 /* Mobile specific fixes for buttons */
@@ -475,10 +468,8 @@ main {
         flex-wrap: nowrap !important;
         overflow-x: auto !important;
         gap: 12px !important;
-        /* Slightly larger gap on mobile */
         justify-content: space-between !important;
         -webkit-overflow-scrolling: touch;
-        /* Smooth scrolling on iOS */
     }
 
     .action-buttons-group {
@@ -490,7 +481,6 @@ main {
 
     .button--icon {
         width: 40px !important;
-        /* Larger touch target */
         height: 40px !important;
         flex-shrink: 0 !important;
         display: inline-flex !important;
@@ -498,27 +488,19 @@ main {
 
     .button--icon .icon {
         width: 20px !important;
-        /* Larger icons */
         height: 20px !important;
     }
 }
 
 /* Extra small devices */
 @media (max-width: 400px) {
-
-    /* ... existing code ... */
-    /* Make buttons more visible */
     .button--icon {
         background-color: var(--color-background) !important;
-        /* Darker background for contrast */
         border: 1px solid var(--color-border) !important;
-        /* Standard border */
         width: 45px !important;
-        /* Even larger on small devices */
         height: 45px !important;
     }
 
-    /* Active state styling for vote buttons */
     .button--vote.button--like.button--active {
         border: 1px solid var(--color-success) !important;
     }
@@ -527,7 +509,6 @@ main {
         border: 1px solid var(--color-danger) !important;
     }
 
-    /* Force icon visibility */
     .icon,
     .icon--md {
         width: 20px !important;
@@ -536,8 +517,6 @@ main {
         min-height: 20px !important;
         opacity: 1 !important;
     }
-
-    /* ... existing code ... */
 }
 
 /* ---------------------------------------- */
@@ -547,7 +526,11 @@ main {
     padding-top: var(--spacing-xxxl);
     padding-bottom: var(--spacing-xxxl);
     text-align: center;
-    background: radial-gradient(ellipse 80% 50% at 50% -20%,rgba(109,16,239,0.15),rgba(255,255,255,0));
+    background: radial-gradient(
+        ellipse 80% 50% at 50% -20%,
+        rgba(var(--color-primary-rgb), 0.15),
+        rgba(255, 255, 255, 0)
+    );
 }
 
 .hero__container {
@@ -556,22 +539,20 @@ main {
     align-items: center;
     gap: var(--spacing-md);
     max-width: 1040px;
-    /* Based on original description width */
 }
 
 .hero--home .hero__title,
 .hero__title {
-    font-size: 4.25rem;
-    font-weight: 600;
+    font-size: clamp(1.75rem, 6vw, 3rem);
+    line-height: 1.15;
     letter-spacing: -0.03em;
-    line-height: 1.1;
     color: var(--color-text-primary);
     max-width: 1000px;
 }
 
 .hero--home .hero__description,
 .hero__description {
-    font-size: 1.25rem;
+    font-size: clamp(0.875rem, 3.5vw, 1.25rem);
     letter-spacing: normal;
     color: var(--color-text-muted);
     max-width: 700px;
@@ -604,18 +585,13 @@ main {
 .movie-section {
     padding-top: var(--spacing-xxxl);
     padding-bottom: calc(var(--spacing-xxxl) * 2);
-    /* Extra space for footer */
     position: relative;
-    /* For gradient overlay */
 }
 
 .movie-grid {
     display: grid;
-    /* Flexible columns: fit as many cards as possible (min 398px), max 1fr */
     grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-    /* Min width adjusted slightly */
     gap: var(--spacing-xxxl) var(--spacing-xl);
-    /* 60px row gap, smaller column gap */
 }
 
 /* ---------------------------------------- */
@@ -627,36 +603,27 @@ main {
     border-radius: var(--border-radius-xl);
     display: flex;
     overflow: hidden;
-    /* Ensure content stays within rounded corners */
     min-height: var(--movie-card-min-height);
-    /* Ensure consistent height */
     position: relative;
-    /* For watched tag positioning */
     max-width: var(--movie-card-max-width);
     width: 100%;
     margin: 0 auto;
 
     position: relative;
-    /* Add space for fixed action bar */
-
 }
 
 .movie-card__poster-wrapper {
     flex-shrink: 0;
     width: calc(var(--movie-card-poster-width) + 2 * var(--spacing-md));
-    /* Poster width + padding */
     background-color: var(--color-background);
-    /* Dark bg behind poster */
     padding: var(--spacing-md);
     position: relative;
-    /* For watched tag */
     border-right: var(--border-width) solid var(--color-border);
 }
 
 .movie-card__poster {
     width: var(--movie-card-poster-width);
     height: calc(var(--movie-card-min-height) - 2 * var(--spacing-md));
-    /* Fill height minus padding */
     object-fit: cover;
     border-radius: var(--border-radius-md);
     border: var(--border-width) solid var(--color-border);
@@ -665,12 +632,10 @@ main {
 .movie-card__watched-tag {
     position: absolute;
     top: calc(var(--spacing-md) + var(--spacing-sm));
-    /* Align with poster padding + bit more */
     left: calc(var(--spacing-md) + var(--spacing-sm));
     background-color: var(--color-success);
     color: var(--color-text-primary);
     font-size: 0.625rem;
-    /* 10px */
     font-weight: 500;
     padding: var(--spacing-xs) var(--spacing-sm);
     border-radius: var(--border-radius-md);
@@ -685,17 +650,13 @@ main {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-sm);
-    /* Consistent gap between elements */
     flex-grow: 1;
-    /* Take remaining space */
     overflow: hidden;
-    /* Prevent content overflow */
 }
 
 .movie-card__title {
     font-size: var(--font-size-title-sm);
     font-weight: 500;
-    /* Medium weight */
     line-height: 1.2;
     letter-spacing: -0.15px;
     color: var(--color-text-primary);
@@ -704,9 +665,7 @@ main {
 .movie-card__meta {
     display: flex;
     flex-wrap: wrap;
-    /* Allow wrapping on small screens */
     gap: var(--spacing-sm) var(--spacing-md);
-    /* Row and column gap */
     font-size: var(--font-size-sm);
     color: var(--color-text-placeholder);
 }
@@ -719,22 +678,18 @@ main {
 
 .movie-card__meta-item .icon {
     opacity: 0.6;
-    /* Keep icons slightly more muted */
 }
 
 .movie-card__description {
     font-size: var(--font-size-md);
     color: var(--color-text-placeholder);
     line-height: 1.4;
-    /* Basic truncation - more robust solution might need JS */
     display: -webkit-box;
     -webkit-line-clamp: 3;
-    /* Limit to 3 lines */
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
     margin-bottom: auto;
-    /* Pushes actions to bottom */
 }
 
 .movie-card__show-more {
@@ -743,19 +698,21 @@ main {
     text-decoration: underline;
     margin-left: var(--spacing-xs);
     display: inline;
-    /* Keep it inline */
 }
 
 .movie-card__show-more:hover {
     color: var(--color-primary);
 }
 
-
 .movie-card__genres {
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-sm);
     margin-top: var(--spacing-xs);
+    max-height: calc(
+        (var(--font-size-sm) + var(--spacing-xs) * 2) * 2 + var(--spacing-sm) + var(--spacing-xs)
+    );
+    overflow: hidden;
 }
 
 .genre-tag {
@@ -814,7 +771,7 @@ main {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: var(--spacing-lg);
+    margin-top: auto;
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 5px;
@@ -856,18 +813,14 @@ main {
 .streaming-logo:hover {
     border-color: var(--color-primary);
     z-index: 10;
-    /* Ensure hovered logo is on top */
     cursor: pointer;
 }
 
 .streaming-logo--placeholder {
     background-color: var(--color-border);
-    /* Placeholder bg */
     cursor: help;
-    /* Show help cursor on hover */
 }
 
-/* Responsive adjustments for the tooltip */
 @media (max-width: 767px) {
     .streaming-logo--placeholder::after {
         bottom: 35px;
@@ -887,9 +840,7 @@ main {
     padding-top: var(--spacing-xl);
     padding-bottom: var(--spacing-xl);
     background-color: var(--color-background);
-    /* Ensure bg color */
     margin-top: auto;
-    /* Push footer to bottom */
 }
 
 .footer__container {
@@ -900,31 +851,25 @@ main {
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
     line-height: 1.75;
-    /* 21 / 12 */
     letter-spacing: -0.42px;
     max-width: 462px;
-    /* Original width */
     margin: 0 auto;
-    /* Center the text */
 }
 
-/* Gradient to fade out cards before footer */
 .footer-gradient {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
     height: 200px;
-    /* Adjust height as needed */
-    background: linear-gradient(to bottom,
-            var(--color-footer-gradient-start),
-            var(--color-footer-gradient-end));
+    background: linear-gradient(
+        to bottom,
+        var(--color-footer-gradient-start),
+        var(--color-footer-gradient-end)
+    );
     pointer-events: none;
-    /* Allow clicks through the gradient */
     z-index: 5;
-    /* Above cards, below footer */
 }
-
 
 /* ---------------------------------------- */
 /* Responsiveness                           */
@@ -934,7 +879,6 @@ main {
 @media (max-width: 1046px) {
     :root {
         --font-size-hero-title: 3rem;
-        /* 48px */
         --font-size-hero-subtitle: 3rem;
     }
 
@@ -946,41 +890,29 @@ main {
         gap: var(--spacing-xl);
     }
 
-    /* Stack card layout on medium screens */
     .movie-card {
         flex-direction: column;
         min-height: auto;
-        /* Allow height to be determined by content */
     }
 
     .movie-card__poster-wrapper {
         width: 100%;
-        /* Full width poster area */
         height: 250px;
-        /* Taller than mobile, shorter than desktop */
         border-right: none;
         border-bottom: var(--border-width) solid var(--color-border);
         padding: 0;
-        /* Remove padding to allow full image coverage */
         display: flex;
-        /* Center poster inside */
         justify-content: center;
         align-items: center;
         overflow: hidden;
-        /* Ensure image doesn't overflow */
     }
 
     .movie-card__poster {
         width: 100%;
-        /* Fill full width */
         height: 100%;
-        /* Fill full height */
         max-width: none;
-        /* Remove max-width restriction */
         object-fit: cover;
-        /* Fill the container completely */
         flex-grow: 0;
-        /* Don't need flex-grow here */
     }
 
     .movie-card__watched-tag {
@@ -996,30 +928,21 @@ main {
     .movie-card__actions {
         margin-top: var(--spacing-md);
         flex-wrap: nowrap;
-        /* Prevent wrapping to keep layout consistent */
         overflow-x: auto;
-        /* Allow horizontal scrolling if needed */
         padding-bottom: var(--spacing-xs);
-        /* Space for potential scrollbar */
         min-width: 100%;
-        /* Ensure full width */
         display: flex;
-        /* Explicit flex display */
         justify-content: flex-start;
-        /* Start alignment */
     }
 
     .button-group,
     .movie-card__actions .button--icon {
         flex-shrink: 0;
-        /* Prevent buttons from shrinking */
     }
 
     .movie-card__streaming {
         flex-shrink: 0;
-        /* Prevent shrinking */
         margin-left: auto;
-        /* Push to right */
     }
 }
 
@@ -1038,16 +961,13 @@ main {
 @media (max-width: 930px) {
     .header__container {
         grid-template-columns: auto 1fr auto;
-        /* Reset to 3 columns for mobile */
     }
 
     .header__auth {
         display: none;
-        /* Hide auth buttons in header */
     }
 
     .header__nav {
-        /* Full-screen overlay menu */
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -1059,16 +979,16 @@ main {
         bottom: 0;
         width: 100vw;
         height: 100vh;
-        background-color: rgba(0, 0, 0, 0.95);
+        background-color: var(--color-overlay-bg);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         padding: var(--spacing-xl);
-        z-index: 999; /* Below menu toggle button */
-        
-        /* Hidden by default */
+        z-index: 999;
         visibility: hidden;
         opacity: 0;
-        transition: opacity 0.3s ease, visibility 0.3s ease;
+        transition:
+            opacity 0.3s ease,
+            visibility 0.3s ease;
     }
 
     /* When open, make it visible */
@@ -1087,13 +1007,14 @@ main {
 
     .nav__link {
         font-size: 1.5rem;
-        /* Larger text for mobile overlay */
         padding: var(--spacing-md) var(--spacing-lg);
         width: 100%;
         display: block;
         text-align: center;
         border-radius: var(--border-radius-md);
-        transition: background-color 0.2s ease, color 0.2s ease;
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease;
     }
 
     .nav__link:hover,
@@ -1122,9 +1043,7 @@ main {
 
     .header__menu-toggle {
         display: flex;
-        /* Show burger icon */
         justify-self: end;
-        /* Position burger menu to the right */
     }
 }
 
@@ -1132,12 +1051,9 @@ main {
 @media (max-width: 767px) {
     :root {
         --font-size-hero-title: 2.25rem;
-        /* 36px */
         --font-size-hero-subtitle: 2.25rem;
         --font-size-xxl: 1.125rem;
-        /* 18px */
         --spacing-xxxl: 2rem;
-        /* Reduce large spacing */
         --container-padding-x: var(--spacing-lg);
         --header-height: 56px;
     }
@@ -1149,90 +1065,59 @@ main {
 
     .movie-grid {
         grid-template-columns: 1fr;
-        /* Single column */
         gap: var(--spacing-xl);
     }
 
     .movie-card {
         position: relative;
-        /* Ensure positioning context for action buttons */
         padding-bottom: 50px;
-        /* Add space for fixed action bar */
     }
 
     .movie-card__poster-wrapper {
         height: 200px;
-        /* Shorter height for mobile */
         padding: 0;
-        /* Remove padding completely */
         overflow: hidden;
-        /* Ensure image doesn't overflow */
     }
 
     .movie-card__poster {
         width: 100%;
-        /* Fill full width */
         height: 100%;
-        /* Fill full height */
         object-fit: cover;
-        /* Fill the container completely */
         border-radius: 0;
-        /* Remove border radius to avoid potential gaps */
     }
 
     .movie-card__description {
         -webkit-line-clamp: 2;
-        /* Show fewer lines */
         margin-bottom: var(--spacing-md);
-        /* Reset margin */
     }
 
     .movie-card__actions {
         position: absolute;
-        /* Position at bottom of card */
         bottom: 0;
         left: 0;
         right: 0;
         width: 100% !important;
-        /* Force full width */
         display: flex !important;
-        /* Force flex display */
         flex-wrap: nowrap !important;
-        /* Prevent wrapping at all costs */
         overflow-x: auto;
-        /* Enable horizontal scrolling */
         background-color: var(--color-surface);
-        /* Match card background */
         padding: 10px !important;
-        /* Ensure padding */
         margin: 0 !important;
-        /* Reset margins */
         z-index: 10;
-        /* Place above other elements */
         border-top: var(--border-width) solid var(--color-border);
-        /* Visual separator */
         justify-content: flex-start !important;
-        /* Force left alignment */
         -webkit-overflow-scrolling: touch;
-        /* Smooth scrolling */
     }
 
     .button-group,
     .movie-card__actions .button--icon {
         display: flex !important;
-        /* Force display */
         flex: 0 0 auto !important;
-        /* Prevent any resizing */
         min-width: 30px !important;
-        /* Larger minimum width */
         min-height: 30px !important;
-        /* Larger minimum height */
         margin-right: 12px !important;
-        /* Ensure spacing */
         opacity: 1 !important;
-        /* Ensure visibility */
         visibility: visible !important;
-        /* Force visibility */
     }
 
     .movie-card__streaming {
@@ -1255,7 +1140,6 @@ main {
         font-size: var(--font-size-md);
     }
 
-    /* Ensure icons maintain consistent size */
     .button--icon .icon,
     .button-group .button--icon .icon {
         width: 16px !important;
@@ -1267,7 +1151,6 @@ main {
         opacity: 1 !important;
     }
 
-    /* Make icon container large enough */
     .button--icon,
     .button-group .button--icon {
         width: 30px !important;
@@ -1284,32 +1167,23 @@ main {
 @media (max-width: 400px) {
     .movie-card__content {
         padding-bottom: 60px;
-        /* Extra space for action bar */
     }
 
     .movie-card__actions {
         height: 50px !important;
-        /* Fixed height */
         align-items: center !important;
-        /* Center items vertically */
         bottom: 0 !important;
-        /* Stick to bottom */
         overflow-x: scroll !important;
-        /* Force scrolling */
     }
 
-    /* Make buttons more visible */
     .button--icon,
     .button-group .button--icon {
         background-color: var(--color-background) !important;
-        /* Darker background for contrast */
         border: 1px solid var(--color-primary) !important;
-        /* Highlighted border */
     }
 
-    /* Make action buttons row visible even when scrolling */
     .movie-card::after {
-        content: '';
+        content: "";
         position: absolute;
         bottom: 0;
         left: 0;
@@ -1319,10 +1193,8 @@ main {
         z-index: 5;
         border-top: var(--border-width) solid var(--color-border);
         pointer-events: none;
-        /* Allow clicks to pass through */
     }
 
-    /* Force icon visibility */
     .icon,
     .icon--md {
         width: 16px !important;
@@ -1357,7 +1229,6 @@ main {
     align-items: center;
 }
 
-/* Logo above card */
 .auth-logo {
     display: flex;
     align-items: center;
@@ -1377,17 +1248,15 @@ main {
     letter-spacing: -0.15px;
 }
 
-/* Auth card */
 .auth-card {
     background-color: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--border-radius-xl);
     padding: var(--spacing-lg);
     width: 100%;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--shadow-card);
 }
 
-/* Error message styling */
 .auth-error {
     background-color: var(--color-danger-bg);
     border: 1px solid var(--color-danger-border);
@@ -1425,7 +1294,6 @@ main {
     text-align: center;
 }
 
-/* Form elements */
 .auth-form {
     display: flex;
     flex-direction: column;
@@ -1460,7 +1328,7 @@ main {
 .auth-form__input:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(255, 108, 2, 0.3); /* Softer focus ring */
+    box-shadow: 0 0 0 2px var(--color-primary-30);
 }
 
 .auth-form__input::placeholder {
@@ -1520,7 +1388,6 @@ main {
     text-decoration: underline;
 }
 
-/* Mobile responsive adjustments */
 @media (max-width: 767px) {
     .login-container {
         padding-left: var(--spacing-md);
@@ -1537,9 +1404,6 @@ main {
     }
 }
 
-/* ---------------------------------------- */
-/* Account Page Styles                      */
-/* ---------------------------------------- */
 .account-section {
     padding-top: var(--spacing-xxl);
     padding-bottom: var(--spacing-xxxl);
@@ -1559,7 +1423,7 @@ main {
 }
 
 .account-header__title {
-    font-size: 1.75rem; /* 28px */
+    font-size: 1.75rem;
     font-weight: 500;
     letter-spacing: -0.02em;
     color: var(--color-text-primary);
@@ -1582,7 +1446,7 @@ main {
     width: 280px;
     flex-shrink: 0;
     position: sticky;
-    top: 80px; /* Header height + spacing */
+    top: 80px;
 }
 
 .account-sidebar__user {
@@ -1615,7 +1479,9 @@ main {
     border-radius: var(--border-radius-md);
     color: var(--color-text-muted);
     font-size: var(--font-size-md);
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .account-sidebar__link:hover {
@@ -1789,17 +1655,18 @@ main {
     margin-bottom: var(--spacing-lg);
 }
 
-/* Form Elements in Account Page */
 .form-group {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
 }
+
 .form-label {
     font-size: var(--font-size-md);
     font-weight: 500;
     color: var(--color-text-secondary);
 }
+
 .form-input {
     background-color: var(--color-input-bg);
     border: 1px solid var(--color-border);
@@ -1808,26 +1675,29 @@ main {
     color: var(--color-text-primary);
     font-size: var(--font-size-md);
 }
+
 .form-input:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(255,108,2,0.3);
+    box-shadow: 0 0 0 2px var(--color-primary-30);
 }
 
-/* Media queries for account page */
 @media (max-width: 930px) {
     .account-body {
         flex-direction: column;
     }
+
     .account-sidebar {
         width: 100%;
         position: static;
         border-bottom: 1px solid var(--color-border);
         padding-bottom: var(--spacing-lg);
     }
+
     .account-sidebar__nav {
         flex-direction: row;
         overflow-x: auto;
     }
+
     .account-main {
         max-width: none;
     }
@@ -1870,12 +1740,12 @@ main {
 /* ---------------------------------------- */
 /* Form Elements (Global)                   */
 /* ---------------------------------------- */
-input[type='text'],
-input[type='email'],
-input[type='password'],
-input[type='search'],
-input[type='number'],
-input[type='tel'],
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="number"],
+input[type="tel"],
 select,
 textarea {
     background-color: var(--color-input-bg);
@@ -1894,7 +1764,7 @@ select:focus,
 textarea:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(255, 108, 2, 0.3); /* Softer focus ring */
+    box-shadow: 0 0 0 2px var(--color-primary-30);
 }
 
 input::placeholder,
@@ -1903,7 +1773,6 @@ textarea::placeholder {
     color: var(--color-text-placeholder);
 }
 
-/* Form label */
 label {
     font-size: var(--font-size-md);
     color: var(--color-text-secondary);
@@ -1911,7 +1780,6 @@ label {
     display: block;
 }
 
-/* Form group */
 .form-group {
     margin-bottom: var(--spacing-md);
 }
@@ -1932,7 +1800,6 @@ label {
     gap: var(--spacing-xs);
     box-sizing: border-box;
 }
-
 
 .groups {
     padding: 2rem 0;
@@ -2075,7 +1942,6 @@ label {
     flex: 1 1 auto;
 }
 
-
 .group-card__add-button {
     width: 100%;
     height: 100%;
@@ -2094,12 +1960,10 @@ label {
     border-color: var(--color-text-primary);
 }
 
-
 .group-card__add-button:hover .icon {
     transform: scale(1.2);
     transition: transform 0.2s ease;
 }
-
 
 .group-card__icon {
     width: calc(var(--font-size-sm) * 2);
@@ -2151,8 +2015,6 @@ label {
     height: 24px;
     object-fit: contain;
 }
-
-
 
 .group-card__footer {
     display: flex;
@@ -2226,14 +2088,13 @@ label {
 
 .form-input:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(255,108,2,0.3);
+    box-shadow: 0 0 0 2px var(--color-primary-30);
 }
 
 body.modal-open {
     overflow: hidden;
 }
 
-/* Modal for Profile Picture Selector */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -2249,7 +2110,9 @@ body.modal-open {
     z-index: 1000;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
 }
 
 .modal-overlay.is-visible {
@@ -2313,10 +2176,8 @@ body.modal-open {
 
 .form-input:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 2px rgba(255,108,2,0.3);
+    box-shadow: 0 0 0 2px var(--color-primary-30);
 }
-
-
 
 /* ---------------------------------------- */
 /* Movie Detail Page                        */
@@ -2362,14 +2223,14 @@ body.modal-open {
 }
 
 .movie-detail-poster {
-    flex: 0 0 240px; /* Do not grow, do not shrink, base width 240px */
+    flex: 0 0 240px;
 }
 
 .movie-detail-poster img {
     width: 100%;
     border-radius: var(--border-radius-lg);
     border: 1px solid var(--color-border);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .movie-detail-info {
@@ -2377,11 +2238,11 @@ body.modal-open {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
-    min-width: 0; /* Prevents overflow */
+    min-width: 0;
 }
 
 .movie-detail-info__title {
-    font-size: 2.75rem; /* 44px */
+    font-size: 2.75rem;
     font-weight: 500;
     letter-spacing: -0.025em;
     margin: 0;
@@ -2414,7 +2275,7 @@ body.modal-open {
 
 .movie-detail-overview-wrapper {
     flex: 1;
-    min-width: 0; /* Prevents overflow in flexbox */
+    min-width: 0;
 }
 
 .movie-detail-section__title {
@@ -2445,7 +2306,7 @@ body.modal-open {
 
 .movie-detail-sidebar {
     position: sticky;
-    top: 80px; /* Header height + spacing */
+    top: 80px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xl);
@@ -2505,8 +2366,6 @@ body.modal-open {
     border-radius: var(--border-radius-sm);
 }
 
-
-
 .streaming-service-item__name {
     font-size: var(--font-size-md);
     color: var(--color-text-primary);
@@ -2528,11 +2387,11 @@ body.modal-open {
     font-weight: 500;
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
     .movie-detail-grid {
         grid-template-columns: 1fr;
     }
+
     .movie-detail-sidebar {
         position: static;
         margin-top: var(--spacing-xl);
@@ -2545,27 +2404,32 @@ body.modal-open {
         align-items: center;
         text-align: center;
     }
+
     .movie-detail-poster {
-       flex: 0 0 auto;
-       width: 100%;
-       max-width: 280px;
-       margin: 0 auto;
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: 280px;
+        margin: 0 auto;
     }
+
     .movie-detail-info__title {
         font-size: 2.25rem;
         text-align: center;
     }
+
     .movie-detail-info__genres {
         justify-content: center;
     }
+
     .movie-detail-actions {
         justify-content: center;
     }
-    /* Overview section on mobile */
+
     .movie-detail-info .movie-detail-section {
         text-align: left;
         margin-top: var(--spacing-lg);
     }
+
     .movie-detail-section__title {
         text-align: left;
     }
@@ -2581,4 +2445,262 @@ body.modal-open {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--spacing-md);
+}
+
+/* ---------------------------------------- */
+/* Search Bar Component                     */
+/* ---------------------------------------- */
+.search-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background-color: var(--color-input-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    width: 100%;
+    max-width: 500px;
+    transition: border-color 0.2s ease;
+}
+
+.search-bar:focus-within {
+    border-color: var(--color-primary);
+}
+
+.search-bar__input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    line-height: 1;
+    padding: var(--spacing-sm) var(--spacing-md);
+    padding-right: 48px;
+}
+
+.search-bar__input::placeholder {
+    color: var(--color-text-placeholder);
+}
+
+.search-bar__input:focus {
+    outline: none;
+}
+
+.search-bar__icon {
+    position: absolute;
+    right: var(--spacing-md);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.search-bar__button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: none;
+    border: none;
+    padding: var(--spacing-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    transition: background-color 0.2s ease;
+}
+
+.search-bar__button:hover {
+    background-color: rgba(var(--color-primary-rgb), 0.1);
+}
+
+.search-bar__button:active {
+    background-color: rgba(var(--color-primary-rgb), 0.2);
+}
+
+/* Ensure no action buttons shrink or wrap inside the horizontal scroll bar */
+.movie-card__actions .button {
+    flex-shrink: 0;
+}
+
+/* ---------------------------------------- */
+/* Slim Group Card                          */
+/* ---------------------------------------- */
+.group-card--slim {
+    max-width: 420px;
+    flex-direction: row;
+    padding: var(--spacing-md);
+    gap: var(--spacing-md);
+    align-items: center;
+    min-height: 90px;
+}
+
+.group-card--slim .group-card__poster-wrapper {
+    width: 60px;
+    height: 60px;
+    padding: 0;
+}
+
+.group-card--slim .group-card__poster-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--border-radius-md);
+}
+
+.group-card--slim .group-card__content {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    flex: 1;
+}
+
+.group-card--slim .group-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.group-card__created-info {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-placeholder);
+    margin-top: var(--spacing-xs);
+}
+
+.group-card__members img:first-child {
+    margin-left: 0 !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Group Card Tweaks                                                  */
+/* ------------------------------------------------------------------ */
+
+.group-card__header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-left: auto;
+}
+
+.group-card--add {
+    min-height: 90px;
+}
+
+.group-card--add .icon--lg {
+    width: 32px;
+    height: 32px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive tweaks for Groups list                                 */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 767px) {
+    .group-grid {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+    }
+
+    .group-card--slim,
+    .group-card--add {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .group-card--add .group-card__add-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 90px;
+    }
+
+    .group-card__header-actions .button--icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .group-card__header-actions .icon {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Group Settings Member Row                                          */
+/* ------------------------------------------------------------------ */
+
+.member-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+}
+
+.member-row__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+}
+
+.member-row__name {
+    flex-grow: 1;
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero Section*/
+/* ------------------------------------------------------------------ */
+
+.hero__title-line {
+    display: block;
+}
+
+.hero__title-line--muted {
+    color: var(--color-text-muted);
+}
+
+.hero--home .hero__title,
+.hero__title {
+    font-weight: 300;
+    letter-spacing: -0.045em;
+}
+
+@media (max-width: 767px) {
+    .hero--home .hero__title,
+    .hero__title {
+        font-size: 1.5rem;
+        letter-spacing: -0.025em;
+    }
+
+    .hero--home .hero__description,
+    .hero__description {
+        font-size: 0.875rem;
+        line-height: 1.5;
+        max-width: 90%;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero--home .hero__title,
+    .hero__title {
+        font-size: 1.25rem;
+    }
+
+    .hero--home .hero__description,
+    .hero__description {
+        font-size: 0.8rem;
+        max-width: 95%;
+    }
 }

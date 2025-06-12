@@ -1,7 +1,18 @@
-{% extends "base.html" %} {% set active_page = '' %} {% from "components/movie_card.html" import movie_card_display with context %} {% block title %}{{ movie.title }} - Movie
-Details{% endblock %} {% block description %}{{ movie.description|truncate(160) }}{% endblock %} {%
-block content %}
-<main class="movie-detail-page">
+{% extends "base.html" %}
+{% set active_page = '' %}
+{% from "components/movie_card.html" import movie_card_display with context %}
+{% block title %}{{ movie.title }} - Movie Details{% endblock %}
+{% block description %}{{ movie.description|truncate(160) }}{% endblock %}
+
+{% block additional_scripts %}
+<script>
+    window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
+</script>
+<script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<main class="movie-detail-page" data-movie-id="{{ movie_id }}">
     <div class="movie-detail-header">
         <!-- Title and genres now moved to be next to poster -->
     </div>
@@ -27,7 +38,7 @@ block content %}
                         </div>
                         <div class="movie-detail-actions">
                             <button
-                                class="button button--icon button--vote"
+                                class="button button--icon button--vote button--like"
                                 data-action="like"
                                 title="Like movie"
                             >
@@ -38,7 +49,7 @@ block content %}
                                 />
                             </button>
                             <button
-                                class="button button--icon button--vote"
+                                class="button button--icon button--vote button--dislike"
                                 data-action="dislike"
                                 title="Dislike movie"
                             >
