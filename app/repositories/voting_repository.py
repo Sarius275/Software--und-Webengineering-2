@@ -11,7 +11,12 @@ from app.models.voting.requests import (
     VotingDeleteRequestModel,
     VotingsByGroupRequestModel,
     VotingsByUserRequestModel,
+    VoteForMovieRequestModel,
+    CalculateMovieVotesRequestModel,
+    NominateMovieRequestModel,
+    DetermineWinningMovieRequestModel,
 )
+
 from app.models.voting.responses import VotingResponseModel
 from app.models.voting.voting import Voting, users_voting, voting_movie_nomination
 from app.repositories import DatabaseConnector, Repository, GroupRepository
@@ -230,74 +235,78 @@ class VotingRepository(Repository):
         logger.info("active votings found: " + str(len(active_votings)))
         return active_votings
 
+    # Python
     @Repository.with_session(error_message="An error occurred when voting for a movie!")
     def vote_for_movie(
-        self, voting_id: str, user_id: str, movie_id: int, vote: int, session: Session
+        self, request_model: VoteForMovieRequestModel, session: Session
     ) -> bool:
         """
         Allows a user to vote for a specific movie in a voting session.
 
         Args:
-            voting_id (str): The ID of the voting session.
-            user_id (str): The ID of the user casting the vote.
-            movie_id (int): The ID of the movie being voted for.
-            vote (int): The vote value (e.g., rating or preference).
+            request_model (VoteForMovieRequestModel): The request model containing voting details.
             session (Session): The database session used for the operation.
 
         Returns:
             bool: True if the vote was successfully recorded or updated.
-
         """
-
         existing_vote = (
             session.query(users_voting)
-            .filter_by(voting_id=voting_id, user_id=user_id, movie_id=movie_id)
+            .filter_by(
+                voting_id=request_model.voting_id,
+                user_id=request_model.user_id,
+                movie_id=request_model.movie_id,
+            )
             .first()
         )
         if existing_vote:
-            existing_vote.vote = vote
+            existing_vote.vote = request_model.vote
         else:
             new_vote = users_voting.insert().values(
-                voting_id=voting_id, user_id=user_id, movie_id=movie_id, vote=vote
+                voting_id=request_model.voting_id,
+                user_id=request_model.user_id,
+                movie_id=request_model.movie_id,
+                vote=request_model.vote,
             )
             session.execute(new_vote)
+
         session.commit()
         logger.info(
-            f"Vote ({voting_id}) by User {user_id} for movie {movie_id} successfully recorded or updated."
+            f"Vote ({request_model.voting_id}) by User {request_model.user_id} for movie {request_model.movie_id} successfully recorded or updated."
         )
         return True
 
     @Repository.with_session(
         error_message="An error occurred when calculating movie votes!"
     )
-    def calculate_movie_votes(self, movie_id: int, session: Session) -> int:
+    def calculate_movie_votes(
+        self, request_model: CalculateMovieVotesRequestModel, session: Session
+    ) -> int:
         """
         Calculate the total votes for a specific movie.
 
         Args:
-            movie_id (int): The ID of the movie.
+            request_model (CalculateMovieVotesRequestModel): The request model containing the movie ID.
             session (Session): The database session.
 
         Returns:
             int: The total sum of votes for the movie.
         """
-
         total_votes = (
             session.query(func.sum(users_voting.c.vote))
-            .filter_by(movie_id=movie_id)
+            .filter_by(movie_id=request_model.movie_id)
             .scalar()
         )
         return total_votes if total_votes is not None else 0
 
-    @Repository.with_session(
-        error_message="An error occurred when determining the winning movie!"
-    )
-    def determine_winning_movie(self, group_id: str, session: Session) -> int | None:
+    def determine_winning_movie(
+        self, request_model: DetermineWinningMovieRequestModel, session: Session
+    ) -> int | None:
         """
         Determine the winning movie based on the calculated votes of all movies in a group.
 
         Args:
-            group_id (str): The ID of the group.
+            request_model (DetermineWinningMovieRequestModel): The request model containing the group ID.
             session (Session): The database session.
 
         Returns:
@@ -306,38 +315,38 @@ class VotingRepository(Repository):
         movie_ids = (
             session.query(users_voting.c.movie_id)
             .join(Voting, Voting.voting_id == users_voting.c.voting_id)
-            .filter(Voting.group_id == group_id)
+            .filter(Voting.group_id == request_model.group_id)
             .distinct()
             .all()
         )
 
         if not movie_ids:
-            logger.info(f"No movies found for group ID {group_id}.")
+            logger.info(f"No movies found for group ID {request_model.group_id}.")
             return None
 
         movie_votes = {
-            movie_id.movie_id: self.calculate_movie_votes(movie_id.movie_id, session)
+            movie_id.movie_id: self.calculate_movie_votes(
+                CalculateMovieVotesRequestModel(movie_id.movie_id), session
+            )
             for movie_id in movie_ids
         }
 
         winning_movie = max(movie_votes, key=movie_votes.get)
         logger.info(
-            f"Winning movie for group {group_id} is movie ID {winning_movie} with {movie_votes[winning_movie]} votes."
+            f"Winning movie for group {request_model.group_id} is movie ID {winning_movie} with {movie_votes[winning_movie]} votes."
         )
         return winning_movie
 
     @Repository.with_session(error_message="An error occurred when nominating a movie!")
     def nominate_movie(
-        self, voting_id: str, user_id: str, movie_id: int, session: Session
+        self, request_model: NominateMovieRequestModel, session: Session
     ) -> bool:
         """
         Allows a user to nominate a movie for a voting session. If the user has already nominated a movie,
         the existing nomination will be replaced with the new one.
 
         Args:
-            voting_id (str): The ID of the voting session.
-            user_id (str): The ID of the user nominating the movie.
-            movie_id (int): The ID of the movie being nominated.
+            request_model (NominateMovieRequestModel): The request model containing nomination details.
             session (Session): The database session used for the operation.
 
         Returns:
@@ -345,23 +354,25 @@ class VotingRepository(Repository):
         """
         existing_nomination = (
             session.query(voting_movie_nomination)
-            .filter_by(voting_id=voting_id, user_id=user_id)
+            .filter_by(voting_id=request_model.voting_id, user_id=request_model.user_id)
             .first()
         )
 
         if existing_nomination:
             logger.info(
-                f"User {user_id} has already nominated a movie for voting {voting_id}. Replacing nomination."
+                f"User {request_model.user_id} has already nominated a movie for voting {request_model.voting_id}. Replacing nomination."
             )
-            existing_nomination.movie_id = movie_id
+            existing_nomination.movie_id = request_model.movie_id
         else:
             new_nomination = voting_movie_nomination.insert().values(
-                voting_id=voting_id, user_id=user_id, movie_id=movie_id
+                voting_id=request_model.voting_id,
+                user_id=request_model.user_id,
+                movie_id=request_model.movie_id,
             )
             session.execute(new_nomination)
 
         session.commit()
         logger.info(
-            f"User {user_id} successfully nominated movie {movie_id} for voting {voting_id}."
+            f"User {request_model.user_id} successfully nominated movie {request_model.movie_id} for voting {request_model.voting_id}."
         )
         return True

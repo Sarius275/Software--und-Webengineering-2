@@ -14,6 +14,20 @@ from app.models.voting.requests.votings_by_user_request_model import (
 from app.models.voting.requests.votings_by_group_request_model import (
     VotingsByGroupRequestModel,
 )
+from app.models.voting.requests.voting_vote_for_movie_request_model import (
+    VoteForMovieRequestModel,
+)
+
+from app.models.voting.requests.voting_calculate_movie_votes_request_model import (
+    CalculateMovieVotesRequestModel,
+)
+
+from app.models.voting.requests.voting_nominate_movie_request_model import (
+    NominateMovieRequestModel,
+)
+from app.models.voting.requests.voting_determine_winning_movie_request_model import (
+    DetermineWinningMovieRequestModel,
+)
 
 __all__ = [
     "VotingRequestModel",
@@ -22,4 +36,8 @@ __all__ = [
     "VotingDeleteRequestModel",
     "VotingsByUserRequestModel",
     "VotingsByGroupRequestModel",
+    "VoteForMovieRequestModel",
+    "CalculateMovieVotesRequestModel",
+    "NominateMovieRequestModel",
+    "DetermineWinningMovieRequestModel",
 ]
