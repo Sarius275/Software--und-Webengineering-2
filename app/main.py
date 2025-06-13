@@ -262,72 +262,60 @@ if __name__ == "__main__":
         logger.info(
             "All users have nominated for all movies in the group! Continuing with voting..."
         )
-        mario_vote_for_movie1 = voting_repository.vote_for_movie(
-            request_model=VoteForMovieRequestModel(
-                voting_id=voting_create_response.voting_id,
-                user_id=login.user_id,
-                movie_id=movie_id1,
-                vote=2,
-            )
+
+    mario_vote_for_movie1 = voting_repository.vote_for_movie(
+        request_model=VoteForMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login.user_id,
+            movie_id=movie_id1,
+            vote=2,
         )
-
-        mario_vote_for_movie2 = voting_repository.vote_for_movie(
-            request_model=VoteForMovieRequestModel(
-                voting_id=voting_create_response.voting_id,
-                user_id=login.user_id,
-                movie_id=movie_id2,
-                vote=1,
-            )
+    )
+    mario_vote_for_movie2 = voting_repository.vote_for_movie(
+        request_model=VoteForMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login.user_id,
+            movie_id=movie_id2,
+            vote=1,
         )
-
-        luigi_vote_for_movie1 = voting_repository.vote_for_movie(
-            request_model=VoteForMovieRequestModel(
-                voting_id=voting_create_response.voting_id,
-                user_id=login2.user_id,
-                movie_id=movie_id1,
-                vote=2,
-            )
+    )
+    luigi_vote_for_movie1 = voting_repository.vote_for_movie(
+        request_model=VoteForMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login2.user_id,
+            movie_id=movie_id1,
+            vote=2,
         )
-        luigi_vote_for_movie2 = voting_repository.vote_for_movie(
-            request_model=VoteForMovieRequestModel(
-                voting_id=voting_create_response.voting_id,
-                user_id=login2.user_id,
-                movie_id=movie_id2,
-                vote=1,
-            )
+    )
+    luigi_vote_for_movie2 = voting_repository.vote_for_movie(
+        request_model=VoteForMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login2.user_id,
+            movie_id=movie_id2,
+            vote=1,
         )
+    )
 
-        if (
-            mario_vote_for_movie1
-            and mario_vote_for_movie2
-            and luigi_vote_for_movie1
-            and luigi_vote_for_movie2
-        ):
-            logger.info("Voting successful!")
+    if (
+        mario_vote_for_movie1
+        and mario_vote_for_movie2
+        and luigi_vote_for_movie1
+        and luigi_vote_for_movie2
+    ):
+        logger.info("Voting successful!")
 
-        if voting_repository.all_users_voted_for_all_movies(
-            AllUsersVotedForAllMoviesRequestModel(
-                group_id=group_create_response.group_id
-            )
-        ):
-            logger.info(
-                "All users have voted for all movies! Continuing with determining the winning movie..."
-            )
-            voting_repository.determine_winning_movie(
-                request_model=UserRequestModel(user_id=login.user_id)
-            )
-            logger.info(
-                f"Winning movie has been determined! {voting_repository.winning_movie.title} ({voting_repository.winning_movie.id})"
-            )
-        else:
-            logger.info(
-                "Not all users have voted for all movies in the group. Something went wrong!"
-            )
-
-    else:
+    if voting_repository.all_users_voted_for_all_movies(
+        AllUsersVotedForAllMoviesRequestModel(group_id=group_create_response.group_id)
+    ):
         logger.info(
-            "Not all users have voted for all movies in the group. Somthing went wrong!"
+            "All users have voted for all movies! Continuing with determining the winning movie..."
         )
+    voting_repository.determine_winning_movie(
+        request_model=UserRequestModel(user_id=login.user_id)
+    )
+    logger.info(
+        f"Winning movie has been determined! {voting_repository.winning_movie.title} ({voting_repository.winning_movie.id})"
+    )
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")

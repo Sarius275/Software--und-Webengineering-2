@@ -398,7 +398,8 @@ class VotingRepository(Repository):
         # ToDo: Fix this query to use the correct table and relationships
         user_count = (
             session.query(func.count())
-            .join(Voting, Voting.voting_id == users_voting.c.voting_id)
+            .select_from(users_voting)
+            .join(Voting, users_voting.c.voting_id == Voting.voting_id)
             .filter(Voting.group_id == request_model.group_id)
             .scalar()
         )
@@ -428,7 +429,8 @@ class VotingRepository(Repository):
         # ToDo: Fix this query to use the correct table and relationships
         user_count = (
             session.query(func.count())
-            .join(Voting, Voting.voting_id == users_voting.c.voting_id)
+            .select_from(users_voting)
+            .join(Voting, users_voting.c.voting_id == Voting.voting_id)
             .filter(Voting.group_id == request_model.group_id)
             .scalar()
         )
