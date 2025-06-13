@@ -63,6 +63,13 @@ if __name__ == "__main__":
             password="mario123", email="mario@gmail.com"
         )
     )
+
+    login2 = user_repository.login(
+        request_model=UserLoginRequestModel(
+            password="luigi123", email="luigi@gmail.com"
+        )
+    )
+
     if login:
         logger.info(
             f"User logged in: {login.username}, Profile Picture: {login.profile_picture}"
@@ -220,13 +227,28 @@ if __name__ == "__main__":
         request_model=NominateMovieRequestModel(
             voting_id=voting_create_response.voting_id,
             user_id=login.user_id,
-            movie_id=movie_request_model.movie_id,
+            movie_id=group_repository.movie_suggestions_by_group(
+                group_create_response.group_id
+            )[0].movie_response_model.movie_id,
         )
     )
-    if voting_nominated_movie:
+
+    voting_nominated_movie2 = voting_repository.nominate_movie(
+        request_model=NominateMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login2.user_id,
+            movie_id=group_repository.movie_suggestions_by_group(
+                group_create_response.group_id
+            )[1].movie_response_model.movie_id,
+        )
+    )
+
+    if voting_nominated_movie and voting_nominated_movie2:
         logger.info(
             f"User {voting_nominated_movie.username} has nominated the movie {voting_nominated_movie.movie_id} "
             f"for the voting {voting_nominated_movie.voting_id}!"
+            f"User {voting_nominated_movie2.username} has nominated the movie {voting_nominated_movie2.movie_id} "
+            f"for the voting {voting_nominated_movie2.voting_id}!"
         )
 
     if voting_repository.all_users_nominated_movie(
@@ -237,18 +259,62 @@ if __name__ == "__main__":
         logger.info(
             "All users have nominated for all movies in the group! Continuing with voting..."
         )
-        voting_vote_for_movie = voting_repository.vote_for_movie(
+        mario_vote_for_movie1 = voting_repository.vote_for_movie(
             request_model=VoteForMovieRequestModel(
                 voting_id=voting_create_response.voting_id,
                 user_id=login.user_id,
-                movie_id=movie_request_model.movie_id,
-                vote=5,
+                movie_id=group_repository.movie_suggestions_by_group(
+                    group_create_response.group_id
+                )[0].movie_response_model.movie_id,
+                vote=2,
             )
         )
-        if voting_vote_for_movie:
+
+        mario_vote_for_movie2 = voting_repository.vote_for_movie(
+            request_model=VoteForMovieRequestModel(
+                voting_id=voting_create_response.voting_id,
+                user_id=login.user_id,
+                movie_id=group_repository.movie_suggestions_by_group(
+                    group_create_response.group_id
+                )[1].movie_response_model.movie_id,
+                vote=1,
+            )
+        )
+
+        luigi_vote_for_movie1 = voting_repository.vote_for_movie(
+            request_model=VoteForMovieRequestModel(
+                voting_id=voting_create_response.voting_id,
+                user_id=login2.user_id,
+                movie_id=group_repository.movie_suggestions_by_group(
+                    group_create_response.group_id
+                )[0].movie_response_model.movie_id,
+                vote=2,
+            )
+        )
+        luigi_vote_for_movie2 = voting_repository.vote_for_movie(
+            request_model=VoteForMovieRequestModel(
+                voting_id=voting_create_response.voting_id,
+                user_id=login2.user_id,
+                movie_id=group_repository.movie_suggestions_by_group(
+                    group_create_response.group_id
+                )[1].movie_response_model.movie_id,
+                vote=1,
+            )
+        )
+
+        if (
+            mario_vote_for_movie1
+            and mario_vote_for_movie2
+            and luigi_vote_for_movie1
+            and luigi_vote_for_movie2
+        ):
             logger.info(
-                f"User {voting_vote_for_movie.user_id} has voted for the movie {voting_vote_for_movie.movie_id} "
-                f"with a rating of {voting_vote_for_movie.vote} in the voting {voting_vote_for_movie.voting_id}!"
+                f"User {mario_vote_for_movie1.user_id} has voted for the movie {mario_vote_for_movie1.movie_id} "
+                f"with a rating of {mario_vote_for_movie1.vote} in the voting {mario_vote_for_movie1.voting_id}!"
+                f"User {mario_vote_for_movie2.user_id} has voted for the movie {mario_vote_for_movie2.movie_id} "
+                f"with a rating of {mario_vote_for_movie2.vote} in the voting {mario_vote_for_movie2.voting_id}!"
+                f"User {luigi_vote_for_movie1.user_id} has voted for the movie {luigi_vote_for_movie1.movie_id} "
+                f"with a rating of {luigi_vote_for_movie1.vote} in the voting {luigi_vote_for_movie1.voting_id}!"
             )
 
         if voting_repository.all_users_voted_for_all_movies(
