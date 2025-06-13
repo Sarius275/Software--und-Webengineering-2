@@ -2,7 +2,7 @@ import time
 from datetime import datetime, timedelta
 
 from app import create_app
-from app.models.group.requests import GroupCreateRequestModel, GroupRequestModel
+from app.models.group.requests import GroupCreateRequestModel
 from app.models.movie.requests import MovieRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
@@ -46,11 +46,19 @@ if __name__ == "__main__":
 
     user_repository.create_user(
         request_model=UserCreateRequestModel(
-            username="test", email="test@gmail.com", password="test123"
+            username="Luigi", email="luigi@gmail.com", password="luigi123"
         )
     )
+    user_repository.create_user(
+        request_model=UserCreateRequestModel(
+            username="Mario", email="mario@gmail.com", password="mario123"
+        )
+    )
+
     login = user_repository.login(
-        request_model=UserLoginRequestModel(password="test123", email="test@gmail.com")
+        request_model=UserLoginRequestModel(
+            password="mario123", email="mario@gmail.com"
+        )
     )
     if login:
         logger.info(
@@ -168,21 +176,18 @@ if __name__ == "__main__":
     else:
         logger.info("getting voting failed")
 
-    voting_repository.active_votings_by_user(
-        request_model=UserRequestModel(user_id=login.user_id)
-    )
-
-    voting_repository.active_votings_by_group(
-        request_model=GroupRequestModel(group_id=group_create_response.group_id)
-    )
-
-    voting_repository.nominate_movie(
+    voting_nominated_movie = voting_repository.nominate_movie(
         request_model=NominateMovieRequestModel(
             voting_id=voting_create_response.voting_id,
             user_id=login.user_id,
             movie_id=movie_request_model.movie_id,
         )
     )
+    if voting_nominated_movie:
+        logger.info(
+            f"User {voting_nominated_movie.username} has nominated the movie {voting_nominated_movie.movie_id} "
+            f"for the voting {voting_nominated_movie.voting_id}!"
+        )
 
     if voting_repository.all_users_nominated_movie(
         request_model=AllUsersNominatedMovieRequestModel(
@@ -192,7 +197,7 @@ if __name__ == "__main__":
         logger.info(
             "All users have nominated for all movies in the group! Continuing with voting..."
         )
-        voting_repository.vote_for_movie(
+        voting_vote_for_movie = voting_repository.vote_for_movie(
             request_model=VoteForMovieRequestModel(
                 voting_id=voting_create_response.voting_id,
                 user_id=login.user_id,
@@ -200,6 +205,11 @@ if __name__ == "__main__":
                 vote=5,
             )
         )
+        if voting_vote_for_movie:
+            logger.info(
+                f"User {voting_vote_for_movie.user_id} has voted for the movie {voting_vote_for_movie.movie_id} "
+                f"with a rating of {voting_vote_for_movie.vote} in the voting {voting_vote_for_movie.voting_id}!"
+            )
 
         if voting_repository.all_users_voted_for_all_movies(
             AllUsersVotedForAllMoviesRequestModel(
