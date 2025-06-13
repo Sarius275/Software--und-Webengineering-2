@@ -7,10 +7,7 @@ from app.models.group.requests import (
     GroupAddMovieSuggestionRequestModel,
     GroupMovieSuggestionsRequestModel,
 )
-from app.models.movie.requests import MovieRequestModel, MovieCreateRequestModel
-from app.models.movie.requests.movie_create_request_model import (
-    random_movie_from_mock_data,
-)
+from app.models.movie.requests import MovieRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -34,6 +31,7 @@ from app.models.voting.requests import (
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import ProfilePicture
+from app.utils.random_movies import create_four_movies
 
 app = create_app()
 
@@ -151,11 +149,13 @@ if __name__ == "__main__":
         )
         logger.info(f"group_id: {group_create_response.group_id}")
 
+    rand_mov = create_four_movies()
+
     add_movie_suggestion = group_repository.add_movie_suggestion(
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=MovieCreateRequestModel(random_movie_from_mock_data()).movie_id,
+            movie_id=rand_mov[0].movie_id,
         )
     )
 
@@ -163,7 +163,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=263472,
+            movie_id=rand_mov[1].movie_id,
         )
     )
 
@@ -171,7 +171,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=811945,
+            movie_id=rand_mov[2].movie_id,
         )
     )
 
@@ -179,7 +179,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=562,
+            movie_id=rand_mov[3].movie_id,
         )
     )
 
