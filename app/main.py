@@ -2,7 +2,10 @@ import time
 from datetime import datetime, timedelta
 
 from app import create_app
-from app.models.group.requests import GroupCreateRequestModel
+from app.models.group.requests import (
+    GroupCreateRequestModel,
+    GroupAddMovieSuggestionRequestModel,
+)
 from app.models.movie.requests import MovieRequestModel
 from app.models.user.requests import (
     UserCreateRequestModel,
@@ -110,11 +113,6 @@ if __name__ == "__main__":
     #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
     #    movie_id=233063
     # ))
-    # add_movie_suggestion = group_repository.add_movie_suggestion(request_model=GroupAddMovieSuggestionRequestModel(
-    #    user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
-    #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
-    #    movie_id=233063
-    # ))
 
     # group_suggestions = group_repository.movie_suggestions_for_group_by_user(request_model=GroupMovieSuggestionsByUserRequestModel(
     #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
@@ -143,6 +141,48 @@ if __name__ == "__main__":
         )
         logger.info(f"group_id: {group_create_response.group_id}")
 
+    add_movie_suggestion = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=233063,
+        )
+    )
+
+    add_movie_suggestion2 = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=315635,
+        )
+    )
+
+    add_movie_suggestion3 = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=233062,
+        )
+    )
+
+    add_movie_suggestion4 = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=233061,
+        )
+    )
+
+    if (
+        add_movie_suggestion
+        and add_movie_suggestion2
+        and add_movie_suggestion3
+        and add_movie_suggestion4
+    ):
+        logger.info(
+            f"User {login.username} has added the movies to the group {group_create_response.title}"
+        )
+
     # groups = group_repository.groups_by_user(
     #    GroupsByUserRequestModel(user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb")
     # )
@@ -168,9 +208,9 @@ if __name__ == "__main__":
 
     if voting_create_response:
         logger.info(
-            f"Group ({group_create_response.group_id}) has created a  "
-            f"voting({voting_create_response.voting_id}) "
-            f"with startdate {voting_create_response.start_date} "
+            f"voting({voting_create_response.voting_id}) was created for group "
+            f"Group ({group_create_response.group_id})"
+            f"startdate {voting_create_response.start_date} "
             f"and enddate: {voting_create_response.end_date} !"
         )
     else:
