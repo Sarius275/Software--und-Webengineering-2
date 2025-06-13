@@ -395,10 +395,11 @@ class VotingRepository(Repository):
         Returns:
             bool: True if all users have nominated a movie, False otherwise.
         """
-
+        # ToDo: Fix this query to use the correct table and relationships
         user_count = (
             session.query(func.count())
-            .filter_by(group_id=request_model.group_id)
+            .join(Voting, Voting.voting_id == users_voting.c.voting_id)
+            .filter(Voting.group_id == request_model.group_id)
             .scalar()
         )
 
@@ -424,9 +425,11 @@ class VotingRepository(Repository):
         Returns:
             bool: True if all users have voted for all movies, False otherwise.
         """
+        # ToDo: Fix this query to use the correct table and relationships
         user_count = (
             session.query(func.count())
-            .filter_by(group_id=request_model.group_id)
+            .join(Voting, Voting.voting_id == users_voting.c.voting_id)
+            .filter(Voting.group_id == request_model.group_id)
             .scalar()
         )
 
