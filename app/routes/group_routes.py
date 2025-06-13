@@ -390,7 +390,7 @@ def remove_member(group_id: str, member_id: str):
     return redirect(url_for("group_routes.manage_group", group_id=group_id))
 
 
-@bp.route("/add_movie/<string:group_id>/<string:movie_id>", methods=["POST"])
+@bp.route("/add-movie", methods=["POST"])
 @swag_from(
     {
         "tags": ["Groups"],
@@ -398,14 +398,14 @@ def remove_member(group_id: str, member_id: str):
         "parameters": [
             {
                 "name": "group_id",
-                "in": "path",
+                "in": "formData",
                 "required": True,
                 "schema": {"type": "string"},
                 "description": "ID of the group to add a movie to",
             },
             {
                 "name": "movie_id",
-                "in": "path",
+                "in": "formData",
                 "required": True,
                 "schema": {"type": "string"},
                 "description": "ID of the movie to add to the group",
@@ -418,10 +418,12 @@ def remove_member(group_id: str, member_id: str):
     }
 )
 @jwt_required()
-def add_movie_to_group(group_id: uuid, movie_id: int):
+def add_movie_to_group():
     """
     Add a movie to the group.
     """
+    group_id = request.form.get("group_id")
+    movie_id = request.form.get("movie_id")
 
     repository = group_repo()
     user_id = get_jwt_identity()
