@@ -434,7 +434,7 @@ class GroupRepository(Repository):
         )
 
         user = self.user_repository.user(user_id=request_model.user_id)
-        movie = self.movie_repository.movie(movie_id=request_model.movie_id)
+        movie = self.movie_repository._movie(movie_id=request_model.movie_id)
         group = self._group(group_id=request_model.group_id)
 
         if not user:
@@ -507,7 +507,7 @@ class GroupRepository(Repository):
 
         user = self.user_repository.user(user_id=request_model.user_id)
         group = self._group(group_id=request_model.group_id)
-        movie = self.movie_repository.movie(movie_id=request_model.movie_id)
+        movie = self.movie_repository._movie(movie_id=request_model.movie_id)
 
         if not user:
             logger.warning(
@@ -733,7 +733,7 @@ class GroupRepository(Repository):
 
         result = []
         for suggestions in suggestions:
-            movie = self.movie_repository.movie(movie_id=suggestions.movie_id)
+            movie = self.movie_repository._movie(movie_id=suggestions.movie_id)
             if movie:
                 result.append(
                     MovieSuggestionResponseModel(
@@ -770,7 +770,7 @@ class GroupRepository(Repository):
 
     def _is_movie_already_suggest_in_group(self, movie_id: int, group_id: uuid) -> bool:
         group = self._group(group_id=group_id)
-        movie = self.movie_repository.movie(movie_id=movie_id)
+        movie = self.movie_repository._movie(movie_id=movie_id)
 
         if not group or not movie:
             return False

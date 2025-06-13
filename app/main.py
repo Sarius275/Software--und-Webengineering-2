@@ -5,8 +5,12 @@ from app import create_app
 from app.models.group.requests import (
     GroupCreateRequestModel,
     GroupAddMovieSuggestionRequestModel,
+    GroupMovieSuggestionsRequestModel,
 )
 from app.models.movie.requests import MovieRequestModel
+from app.models.movie.requests.movie_create_request_model import (
+    random_movie_from_mock_data,
+)
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -102,7 +106,7 @@ if __name__ == "__main__":
     #        logger.info(f"- {provider.provider_name} ({provider.provider_id})")
     #        movie_repository.popular_movies()
 
-    movie_repository.create_movie(request_model=movie_request_model)
+    # movie_repository.create_movie(request_model=movie_request_model)
 
     # search_results = movie_repository.search_movies(
     #    request_model=MovieSearchRequestModel(
@@ -152,7 +156,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=233063,
+            movie_id=random_movie_from_mock_data(),
         )
     )
 
@@ -160,7 +164,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=315635,
+            movie_id=random_movie_from_mock_data(),
         )
     )
 
@@ -168,7 +172,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=233062,
+            movie_id=random_movie_from_mock_data(),
         )
     )
 
@@ -176,7 +180,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=233061,
+            movie_id=random_movie_from_mock_data(),
         )
     )
 
@@ -223,13 +227,19 @@ if __name__ == "__main__":
     else:
         logger.info("getting voting failed")
 
+    movie_id1 = group_repository.movie_suggestions_by_group(
+        GroupMovieSuggestionsRequestModel(group_create_response.group_id)
+    )[0].movie_response_model.movie_id
+
+    movie_id2 = group_repository.movie_suggestions_by_group(
+        GroupMovieSuggestionsRequestModel(group_create_response.group_id)
+    )[1].movie_response_model.movie_id
+
     voting_nominated_movie = voting_repository.nominate_movie(
         request_model=NominateMovieRequestModel(
             voting_id=voting_create_response.voting_id,
             user_id=login.user_id,
-            movie_id=group_repository.movie_suggestions_by_group(
-                group_create_response.group_id
-            )[0].movie_response_model.movie_id,
+            movie_id=movie_id1,
         )
     )
 
@@ -237,9 +247,7 @@ if __name__ == "__main__":
         request_model=NominateMovieRequestModel(
             voting_id=voting_create_response.voting_id,
             user_id=login2.user_id,
-            movie_id=group_repository.movie_suggestions_by_group(
-                group_create_response.group_id
-            )[1].movie_response_model.movie_id,
+            movie_id=movie_id2,
         )
     )
 
@@ -263,9 +271,7 @@ if __name__ == "__main__":
             request_model=VoteForMovieRequestModel(
                 voting_id=voting_create_response.voting_id,
                 user_id=login.user_id,
-                movie_id=group_repository.movie_suggestions_by_group(
-                    group_create_response.group_id
-                )[0].movie_response_model.movie_id,
+                movie_id=movie_id1,
                 vote=2,
             )
         )
@@ -274,9 +280,7 @@ if __name__ == "__main__":
             request_model=VoteForMovieRequestModel(
                 voting_id=voting_create_response.voting_id,
                 user_id=login.user_id,
-                movie_id=group_repository.movie_suggestions_by_group(
-                    group_create_response.group_id
-                )[1].movie_response_model.movie_id,
+                movie_id=movie_id2,
                 vote=1,
             )
         )
@@ -285,9 +289,7 @@ if __name__ == "__main__":
             request_model=VoteForMovieRequestModel(
                 voting_id=voting_create_response.voting_id,
                 user_id=login2.user_id,
-                movie_id=group_repository.movie_suggestions_by_group(
-                    group_create_response.group_id
-                )[0].movie_response_model.movie_id,
+                movie_id=movie_id1,
                 vote=2,
             )
         )
@@ -295,9 +297,7 @@ if __name__ == "__main__":
             request_model=VoteForMovieRequestModel(
                 voting_id=voting_create_response.voting_id,
                 user_id=login2.user_id,
-                movie_id=group_repository.movie_suggestions_by_group(
-                    group_create_response.group_id
-                )[1].movie_response_model.movie_id,
+                movie_id=movie_id2,
                 vote=1,
             )
         )
