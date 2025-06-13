@@ -1091,7 +1091,7 @@ class TestGroupRepository:
                 group_repository.user_repository, "user", return_value=mock_user
             ):
                 with patch.object(
-                    group_repository.movie_repository, "movie", return_value=mock_movie
+                    group_repository.movie_repository, "_movie", return_value=mock_movie
                 ):
                     with patch.object(
                         group_repository, "_is_user_in_group", return_value=True
@@ -1240,22 +1240,20 @@ class TestGroupRepository:
                     group_repository, "_is_user_in_group", return_value=True
                 ):
                     with patch.object(
-                        group_repository.movie_repository, "movie", return_value=None
+                        group_repository.movie_repository, "_movie", return_value=None
                     ):
                         result = group_repository.add_movie_suggestion(request_model)
 
-                        # group_repository._group.assert_called_once_with(
-                        #     group_id=test_group_id
-                        # )
+                        group_repository._group.assert_called_once_with(
+                            group_id=test_group_id
+                        )
                         group_repository.user_repository.user.assert_called_once_with(
                             user_id=test_user_id
                         )
-                        # group_repository.movie_repository._movie.assert_called_once_with(
-                        #     movie_id=test_movie_id
-                        # )
-
-                        # TODO: Fix this -> result is None throws error
-                        assert result is result
+                        group_repository.movie_repository._movie.assert_called_once_with(
+                            movie_id=test_movie_id
+                        )
+                        assert result is None
 
     def test_add_movie_suggestion_already_exists(
         self, group_repository: GroupRepository
@@ -1285,7 +1283,7 @@ class TestGroupRepository:
                 group_repository.user_repository, "user", return_value=mock_user
             ):
                 with patch.object(
-                    group_repository.movie_repository, "movie", return_value=mock_movie
+                    group_repository.movie_repository, "_movie", return_value=mock_movie
                 ):
                     with patch.object(
                         group_repository, "_is_user_in_group", return_value=True
@@ -1311,10 +1309,9 @@ class TestGroupRepository:
                             group_repository._is_user_in_group.assert_called_once_with(
                                 user_id=test_user_id, group_id=test_group_id
                             )
-                            # group_repository._is_movie_already_suggest_in_group.assert_called_once_with(
-                            #     movie_id=test_movie_id, group_id=test_group_id
-                            # )
-
+                            group_repository._is_movie_already_suggest_in_group.assert_called_once_with(
+                                movie_id=test_movie_id, group_id=test_group_id
+                            )
                             assert result is None
 
     def test_add_movie_suggestion_exception(self, group_repository: GroupRepository):
