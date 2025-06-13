@@ -7,7 +7,10 @@ from app.models.group.requests import (
     GroupAddMovieSuggestionRequestModel,
     GroupMovieSuggestionsRequestModel,
 )
-from app.models.movie.requests import MovieRequestModel
+from app.models.movie.requests import MovieRequestModel, MovieCreateRequestModel
+from app.models.movie.requests.movie_create_request_model import (
+    random_movie_from_mock_data,
+)
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -92,7 +95,6 @@ if __name__ == "__main__":
     else:
         logger.error("User login failed!")
 
-    # logger.info(random_movie_from_mock_data())
     movie_request_model = MovieRequestModel(movie_id=315635)
 
     movie_repository = movie_repo()
@@ -153,7 +155,7 @@ if __name__ == "__main__":
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
-            movie_id=644,
+            movie_id=MovieCreateRequestModel(random_movie_from_mock_data()).movie_id,
         )
     )
 
