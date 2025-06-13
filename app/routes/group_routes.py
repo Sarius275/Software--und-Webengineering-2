@@ -39,20 +39,11 @@ bp = Blueprint("group_routes", __name__, url_prefix="/groups")
 def list_groups():
     """Displays all groups for the authenticated user."""
     repository = group_repo()
-    current_user_id = get_jwt_identity()
+    user_id = uuid.UUID(get_jwt_identity())
 
-    try:
-        current_user_uuid = uuid.UUID(str(current_user_id))
-    except (ValueError, TypeError):
-        return jsonify({"groups": []}), 200
+    groups = repository.groups_by_user(GroupsByUserRequestModel(user_id=user_id))
 
-    groups = repository.groups_by_user(
-        GroupsByUserRequestModel(user_id=current_user_uuid)
-    )
-
-    return render_template(
-        "groups.html", groups=groups, current_user_id=current_user_id
-    )
+    return render_template("groups.html", groups=groups, current_user_id=user_id)
 
 
 @bp.route("/create", methods=["GET", "POST"])
