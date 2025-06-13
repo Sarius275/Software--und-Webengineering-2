@@ -12,7 +12,9 @@ from app.models.group.requests import (
     GroupChangeTitleRequestModel,
     GroupRemoveMemberRequestModel,
     GroupRequestModel,
+    GroupAddMovieSuggestionRequestModel,
 )
+import uuid
 
 bp = Blueprint("group_routes", __name__, url_prefix="/groups")
 
@@ -386,3 +388,55 @@ def remove_member(group_id: str, member_id: str):
         return jsonify({"message": "Member removed successfully"}), 200
 
     return redirect(url_for("group_routes.manage_group", group_id=group_id))
+
+
+@bp.route("/add_movie/<string:group_id>/<string:movie_id>", methods=["POST"])
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Add a movie to a group (JWT required)",
+        "parameters": [
+            {
+                "name": "group_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "ID of the group to add a movie to",
+            },
+            {
+                "name": "movie_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "ID of the movie to add to the group",
+            },
+        ],
+        "responses": {
+            200: {"description": "Movie added to group"},
+            400: {"description": "Unable to add movie to group"},
+        },
+    }
+)
+@jwt_required()
+def add_movie_to_group(group_id: uuid, movie_id: int):
+    """
+    Add a movie to the group.
+    """
+
+    repository = group_repo()
+    user_id = get_jwt_identity()
+
+    # validate types
+    if not isinstance(group_id, uuid):
+        group_id = uuid.UUID(group_id)
+
+    success = repository.add_movie_suggestion(
+        GroupAddMovieSuggestionRequestModel(
+            user_id=user_id, movie_id=movie_id, group_id=group_id
+        )
+    )
+
+    if not success:
+        return jsonify({"error": "Unable to add movie to group"}), 400
+
+    return jsonify({"message": "Movie added to group"}), 200
