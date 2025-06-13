@@ -133,14 +133,14 @@ document.addEventListener("DOMContentLoaded", function () {
         passwordSuccess.textContent = message;
         passwordSuccess.style.display = "block";
 
-        // Auto-logout after password change for security
-        setTimeout(() => {
-            passwordSuccess.textContent = message + " Redirecting to login...";
-        }, 1500);
+        // // Auto-logout after password change for security
+        // setTimeout(() => {
+        //     passwordSuccess.textContent = message + " Redirecting to login...";
+        // }, 1500);
 
-        setTimeout(() => {
-            window.location.href = "/login?message=Password updated successfully. Please sign in with your new password.";
-        }, 3000);
+        // setTimeout(() => {
+        //     window.location.href = "/login?message=Password updated successfully. Please sign in with your new password.";
+        // }, 3000);
     }
 
     function clearPasswordFields() {

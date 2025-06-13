@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% set active_page = 'groups' %}
+
+{% block title %}Group Details - MovieMatcher{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero__container" style="max-width:640px; text-align:center;">
+    <h1 class="hero__title">Group Details</h1>
+    <p class="hero__description">Group page under construction.</p>
+    <a href="{{ url_for('group_routes.list_groups') }}" class="button button--secondary" style="margin-top:var(--spacing-lg);">Back to Groups</a>
+  </div>
+</section>
+{% endblock %} 

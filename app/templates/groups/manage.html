@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% set active_page = 'groups' %}
+
+{% block title %}Manage Group - MovieMatcher{% endblock %}
+{% block description %}Update group settings and manage members.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero__container" style="max-width:640px; text-align:center;">
+        <h1 class="hero__title">Manage Group</h1>
+        <p class="hero__description">Update the group title and manage members.</p>
+        <a href="{{ url_for('group_routes.list_groups') }}" class="button button--secondary" style="margin-top:var(--spacing-md);">Back to Groups</a>
+    </div>
+</section>
+
+<section class="groups" style="padding-top:var(--spacing-xl);">
+    <div class="container groups__container" style="max-width:640px;">
+        <!-- Change Title Card -->
+        <div class="settings-card">
+            <div class="settings-card__header">
+                <h2 class="settings-card__title">Group Title</h2>
+                <p class="settings-card__subtitle">Rename your group.</p>
+            </div>
+            <form action="{{ url_for('group_routes.manage_group', group_id=group.group_id) }}" method="post" class="settings-card__content" style="gap:var(--spacing-lg);">
+                <div class="form-group">
+                    <label for="title" class="form-label">Title</label>
+                    <input type="text" id="title" name="title" value="{{ group.title }}" maxlength="32" required class="form-input" />
+                </div>
+                <div class="settings-card__footer" style="justify-content:flex-end;">
+                    <a href="{{ url_for('group_routes.list_groups') }}" class="button button--secondary" style="margin-right:var(--spacing-sm);">Cancel</a>
+                    <button type="submit" class="button button--primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Members Management Card -->
+        <div class="settings-card">
+            <div class="settings-card__header">
+                <h2 class="settings-card__title">Members</h2>
+                <p class="settings-card__subtitle">Remove members from your group.</p>
+            </div>
+            <div class="settings-card__content" style="gap:var(--spacing-sm);">
+                {% for member in group.members %}
+                    {% if member.user_id != group.creator.user_id %}
+                        <div class="member-row">
+                            <img src="{{ url_for('static', filename='images/' ~ (member.profile_picture or '1.webp')) }}" alt="{{ member.username }}" class="member-row__avatar" />
+                            <span class="member-row__name">{{ member.username }}</span>
+                            <form action="{{ url_for('group_routes.remove_member', group_id=group.group_id, member_id=member.user_id) }}" method="post" style="margin:0;">
+                                <button type="submit" class="button button--icon leave-group-btn" title="Remove member">
+                                    <img src="{{ url_for('static', filename='icons/icon-leave.svg') }}" alt="Remove" class="icon icon--md" />
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p style="color:var(--color-text-muted);">No members found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %} 
