@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "components/back_button.html" import back_button with context %}
 
 {% set active_page = 'groups' %}
 
@@ -6,6 +7,7 @@
 {% block description %}Start a new movie group and invite friends.{% endblock %}
 
 {% block content %}
+{{ back_button() }}
 <section class="hero">
     <div class="container hero__container" style="max-width:640px; text-align:center;">
         <h1 class="hero__title">Create a New Group</h1>

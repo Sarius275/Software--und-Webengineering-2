@@ -13,7 +13,10 @@ from app.models.group.requests import (
     GroupRemoveMemberRequestModel,
     GroupRequestModel,
     GroupAddMovieSuggestionRequestModel,
+    GroupMovieSuggestionsRequestModel,
+    GroupRemoveMovieSuggestionRequestModel,
 )
+from app.models.user.requests import UserRequestModel
 import uuid
 
 bp = Blueprint("group_routes", __name__, url_prefix="/groups")
@@ -38,8 +41,13 @@ def list_groups():
     repository = group_repo()
     current_user_id = get_jwt_identity()
 
+    try:
+        current_user_uuid = uuid.UUID(str(current_user_id))
+    except (ValueError, TypeError):
+        return jsonify({"groups": []}), 200
+
     groups = repository.groups_by_user(
-        GroupsByUserRequestModel(user_id=current_user_id)
+        GroupsByUserRequestModel(user_id=current_user_uuid)
     )
 
     return render_template(
@@ -133,9 +141,47 @@ def create_group():
         },
     }
 )
+@jwt_required()
 def view_group(group_id):
-    """Displays details of a specific group."""
-    return render_template("groups/view.html", group_id=group_id)
+    """Render group chat-like page with latest movie suggestions."""
+
+    repository = group_repo()
+
+    group = repository.group_with_request_model(GroupRequestModel(group_id=group_id))
+    if not group:
+        return render_template("errors/404.html"), 404
+
+    suggestions = (
+        repository.movie_suggestions_by_group(
+            GroupMovieSuggestionsRequestModel(group_id=group_id)
+        )
+        or []
+    )
+
+    from app.repositories import user_repo as _user_repo
+
+    user_repository = _user_repo()
+
+    suggestion_items = []
+    for s in reversed(suggestions[-20:]):
+        user = user_repository.user_with_request_model(
+            UserRequestModel(user_id=s.user_id)
+        )
+        suggestion_items.append(
+            {
+                "user": user,
+                "movie": s.movie_response_model,
+            }
+        )
+
+    current_user_id = get_jwt_identity()
+
+    return render_template(
+        "groups/view.html",
+        group=group,
+        suggestions=suggestion_items,
+        current_user_id=current_user_id,
+    )
 
 
 @bp.route("/<string:group_id>/invite-token", methods=["POST"])
@@ -390,55 +436,167 @@ def remove_member(group_id: str, member_id: str):
     return redirect(url_for("group_routes.manage_group", group_id=group_id))
 
 
+@bp.route("/my", methods=["GET"])
+@jwt_required()
+def user_groups():
+    """Return a JSON list of groups the current user is a member of."""
+    repository = group_repo()
+    current_user_id = get_jwt_identity()
+
+    try:
+        current_user_uuid = uuid.UUID(str(current_user_id))
+    except (ValueError, TypeError):
+        return jsonify({"groups": []}), 200
+
+    groups = (
+        repository.groups_by_user(GroupsByUserRequestModel(user_id=current_user_uuid))
+        or []
+    )
+
+    payload = [
+        {
+            "group_id": g.group_id,
+            "title": g.title,
+            # For now, we do not have a dedicated group avatar, fallback to the creator profile picture.
+            "creator": {
+                "user_id": g.creator.user_id,
+                "username": g.creator.username,
+                "profile_picture": g.creator.profile_picture,
+            },
+            "member_count": g.member_count,
+        }
+        for g in groups
+    ]
+
+    return jsonify({"groups": payload}), 200
+
+
+@bp.route("/<string:group_id>/movie-suggestions", methods=["GET"])
+@jwt_required()
+def movie_suggestions(group_id: str):
+    """Paginated list of movie suggestions for a group ordered by most recent first."""
+    repository = group_repo()
+    offset = int(request.args.get("offset", 0))
+    limit = int(request.args.get("limit", 20))
+
+    suggestions = (
+        repository.movie_suggestions_by_group(
+            GroupMovieSuggestionsRequestModel(group_id=group_id)
+        )
+        or []
+    )
+
+    suggestions.reverse()
+    paginated = suggestions[offset : offset + limit]
+
+    from app.repositories import user_repo as _user_repo
+
+    user_repository = _user_repo()
+
+    data = []
+    for s in paginated:
+        user = user_repository.user_with_request_model(
+            UserRequestModel(user_id=s.user_id)
+        )
+        data.append(
+            {
+                "group_id": s.group_id,
+                "movie": {
+                    "movie_id": s.movie_response_model.movie_id,
+                    "title": s.movie_response_model.title,
+                    "poster_path": s.movie_response_model.poster_path,
+                    "vote_average": s.movie_response_model.vote_average,
+                },
+                "user": {
+                    "user_id": user.user_id if user else str(s.user_id),
+                    "username": user.username if user else "Unknown",
+                    "profile_picture": getattr(user, "profile_picture", None),
+                },
+            }
+        )
+
+    return jsonify({"suggestions": data}), 200
+
+
 @bp.route("/add-movie", methods=["POST"])
-@swag_from(
-    {
-        "tags": ["Groups"],
-        "summary": "Add a movie to a group (JWT required)",
-        "parameters": [
-            {
-                "name": "group_id",
-                "in": "formData",
-                "required": True,
-                "schema": {"type": "string"},
-                "description": "ID of the group to add a movie to",
-            },
-            {
-                "name": "movie_id",
-                "in": "formData",
-                "required": True,
-                "schema": {"type": "string"},
-                "description": "ID of the movie to add to the group",
-            },
-        ],
-        "responses": {
-            200: {"description": "Movie added to group"},
-            400: {"description": "Unable to add movie to group"},
-        },
-    }
-)
 @jwt_required()
 def add_movie_to_group():
-    """
-    Add a movie to the group.
-    """
-    group_id = request.form.get("group_id")
-    movie_id = request.form.get("movie_id")
+    """Add a movie to a group. Accepts either form data or JSON payload."""
+    if request.is_json:
+        payload = request.get_json(silent=True) or {}
+        group_id_raw = payload.get("group_id")
+        movie_id_raw = payload.get("movie_id")
+    else:
+        group_id_raw = request.form.get("group_id")
+        movie_id_raw = request.form.get("movie_id")
+
+    if not group_id_raw or not movie_id_raw:
+        return jsonify({"error": "Missing group_id or movie_id"}), 400
+
+    try:
+        group_id = uuid.UUID(str(group_id_raw))
+        movie_id = int(movie_id_raw)
+        user_id = uuid.UUID(str(get_jwt_identity()))
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid parameter format"}), 400
 
     repository = group_repo()
-    user_id = get_jwt_identity()
 
-    # validate types
-    if not isinstance(group_id, uuid):
-        group_id = uuid.UUID(group_id)
-
-    success = repository.add_movie_suggestion(
+    result = repository.add_movie_suggestion(
         GroupAddMovieSuggestionRequestModel(
             user_id=user_id, movie_id=movie_id, group_id=group_id
         )
     )
 
-    if not success:
+    if not result:
+        if repository._is_movie_already_suggest_in_group(
+            movie_id=movie_id, group_id=group_id
+        ):
+            return (
+                jsonify({"error": "Movie already suggested in this group"}),
+                409,
+            )
+
         return jsonify({"error": "Unable to add movie to group"}), 400
 
     return jsonify({"message": "Movie added to group"}), 200
+
+
+@bp.route("/remove-movie", methods=["POST"])
+@jwt_required()
+def remove_movie_from_group():
+    """Remove a movie suggestion from a group.
+
+    Expected JSON payload: {"group_id": "uuid", "movie_id": 123}
+    Only the user who suggested the movie or the group creator may delete it.
+    """
+
+    if not request.is_json:
+        return jsonify({"error": "JSON body required"}), 400
+
+    payload = request.get_json(silent=True) or {}
+    group_id_raw = payload.get("group_id")
+    movie_id_raw = payload.get("movie_id")
+
+    if not group_id_raw or not movie_id_raw:
+        return jsonify({"error": "Missing group_id or movie_id"}), 400
+
+    try:
+        group_id = uuid.UUID(str(group_id_raw))
+        movie_id = int(movie_id_raw)
+        user_id = uuid.UUID(str(get_jwt_identity()))
+    except (ValueError, TypeError):
+        return jsonify({"error": "Invalid parameter format"}), 400
+
+    repository = group_repo()
+
+    success = repository.remove_movie_suggestion(
+        GroupRemoveMovieSuggestionRequestModel(
+            group_id=group_id, user_id=user_id, movie_id=movie_id
+        )
+    )
+
+    if not success:
+        return jsonify({"error": "Unable to remove movie from group"}), 400
+
+    return jsonify({"message": "Movie removed from group"}), 200

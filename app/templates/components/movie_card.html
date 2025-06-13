@@ -63,8 +63,6 @@
             {% endif %}
         </div>
 
-        {# Conditionally hide Group Match Section if group_match_percentage is not available or N/A #}
-        {# Check if movie object has group_match_percentage attribute first #}
         {% if movie.group_match_percentage is defined and movie.group_match_percentage is not none and
         movie.group_match_percentage != 'N/A' %}
         <div class="movie-card__group-match">
@@ -108,10 +106,10 @@
                 <img src="{{ url_for('static', filename='icons/icon-eye.svg') }}" alt="Mark as watched"
                     class="icon icon--md" />
             </button>
-            <button class="button button--icon {{ 'button--disabled' if not user_is_authenticated else '' }}"
-                aria-label="Add to watchlist" {{ 'disabled' if not user_is_authenticated else '' }}
-                title="{{ 'Login to add to watchlist' if not user_is_authenticated else 'Add to watchlist' }}">
-                <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Add to watchlist"
+            <button class="button button--icon add-to-group-btn {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                aria-label="Add to group" {{ 'disabled' if not user_is_authenticated else '' }}
+                title="{{ 'Login to add to group' if not user_is_authenticated else 'Add to group' }}">
+                <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Add to group"
                     class="icon icon--md" />
             </button>
             <div class="movie-card__streaming">
