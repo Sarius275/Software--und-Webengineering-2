@@ -2768,3 +2768,10 @@ body.modal-open {
 @keyframes notify-fade-out {
     to { opacity: 0; transform: translateX(20px); }
 }
+
+.button--dislike.button--active .icon {
+    /* Increase icon visibility on active dislike, matching like behavior */
+    opacity: 1;
+    /* Tint icon to danger color for better contrast on red background */
+    filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%) contrast(101%);
+}
