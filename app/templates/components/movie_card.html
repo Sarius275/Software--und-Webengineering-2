@@ -100,12 +100,13 @@
                         class="icon icon--md" />
                 </button>
             </div>
-            <button class="button button--icon {{ 'button--disabled' if not user_is_authenticated else '' }}"
+            {# <button class="button button--icon {{ 'button--disabled' if not user_is_authenticated else '' }}"
                 aria-label="Mark as watched" {{ 'disabled' if not user_is_authenticated else '' }}
                 title="{{ 'Login to mark as watched' if not user_is_authenticated else 'Mark as watched' }}">
                 <img src="{{ url_for('static', filename='icons/icon-eye.svg') }}" alt="Mark as watched"
                     class="icon icon--md" />
             </button>
+            #}
             <button class="button button--icon add-to-group-btn {{ 'button--disabled' if not user_is_authenticated else '' }}"
                 aria-label="Add to group" {{ 'disabled' if not user_is_authenticated else '' }}
                 title="{{ 'Login to add to group' if not user_is_authenticated else 'Add to group' }}">
