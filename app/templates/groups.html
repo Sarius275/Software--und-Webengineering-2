@@ -44,7 +44,7 @@
                                     </a>
                                     <div class="group-card__header-actions">
                                         <button class="button button--icon create-invite-btn" data-group-id="{{ group.group_id }}" title="Create invite link">
-                                            <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Invite" class="icon icon--md" />
+                                            <img src="{{ url_for('static', filename='icons/icon-invite.svg') }}" alt="Invite" class="icon icon--md" />
                                         </button>
 
                                         {% if current_user_id and group.creator and (current_user_id|string) == (group.creator.user_id|string) %}

@@ -62,6 +62,7 @@
     <script src="{{ url_for('static', filename='scripts/mobile_menu_toggle.js') }}" defer></script>
     <script src="{{ url_for('static', filename='scripts/app.js') }}" defer></script>
     <script src="{{ url_for('static', filename='scripts/add_to_group.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='scripts/notifications.js') }}" defer></script>
     {% block additional_scripts %}{% endblock %}
 
     <!-- Service Worker Registration -->
@@ -113,6 +114,9 @@
         {% endif %}
         console.log('[PWA] Feature availability:', window.PWA_FEATURES);
     </script>
+
+    <!-- Toast notification mount point -->
+    <div id="notification-container" class="notification-container"></div>
 
     {% block bottom_scripts %}{% endblock %}
 </body>
