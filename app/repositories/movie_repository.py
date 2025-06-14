@@ -26,6 +26,8 @@ from loguru import logger
 from app.services.movie.tmdb_service import TMDBInterface
 from app.utils.enums import SearchType
 
+from difflib import SequenceMatcher
+
 
 class MovieRepository(Repository):
     """Class to manage the movies in the database"""
@@ -692,6 +694,128 @@ class MovieRepository(Repository):
             .all()
         )
         return [MovieResponseModel.convert(movie) for movie in movies]
+
+    # Similarity helpers algo
+
+    def _jaccard(self, set_a: set[int], set_b: set[int]) -> float:
+        """Return Jaccard similarity between two genre-id sets (0.0-1.0)."""
+        if not set_a or not set_b:
+            return 0.0
+        intersection = set_a & set_b
+        union = set_a | set_b
+        return len(intersection) / len(union)
+
+    def _year_proximity(self, year_a: int, year_b: int) -> float:
+        """Return year proximity score (1.0 for same year, decays with distance)."""
+        if not year_a or not year_b:
+            return 0.0
+        diff = abs(year_a - year_b)
+        if diff == 0:
+            return 1.0
+        elif diff <= 2:
+            return 0.8
+        elif diff <= 5:
+            return 0.5
+        elif diff <= 10:
+            return 0.2
+        else:
+            return 0.0
+
+    def _quality_boost(self, vote_avg: float) -> float:
+        """Boost score for higher-rated movies (6.5+ gets bonus)."""
+        if vote_avg >= 7.5:
+            return 1.2
+        elif vote_avg >= 6.5:
+            return 1.1
+        else:
+            return 1.0
+
+    @Repository.with_session(
+        error_message="An error occurred while retrieving similar movies",
+    )
+    def similar_movies(
+        self, movie_id: int, session: Session, limit: int = 5
+    ) -> list[MovieResponseModel] | None:
+        """Return *limit* movies most similar to *movie_id* based on genres & title.
+
+        Similarity score:
+            base_score = 0.7 * Jaccard(genres) + 0.2 * year_proximity + 0.1 * title_sim
+            final_score = base_score * quality_boost(vote_average)
+
+        The candidate set is restricted to movies sharing at least one genre
+        to keep evaluation fast even on large tables.
+        """
+
+        target = self._movie(movie_id)
+        if target is None:
+            logger.warning("Target movie %s not found for similarity search", movie_id)
+            return None
+
+        target_genres = {g.id for g in target.genres}
+        target_year = target.release_date.year if target.release_date else 0
+
+        if not target_genres:
+            logger.info("Movie %s has no genres – returning popular fallback", movie_id)
+            return self.popular_movies()[:limit]
+
+        candidates = (
+            session.query(Movie)
+            .join(Movie.genres)
+            .filter(Genre.id.in_(target_genres), Movie.id != target.id)
+            .options(joinedload(Movie.genres))
+            .distinct()
+            .limit(200)
+            .all()
+        )
+
+        if len(candidates) < limit * 2:
+            keywords = [w.lower() for w in target.title.split() if len(w) >= 4]
+            for kw in keywords[:3]:
+                extra = (
+                    session.query(Movie)
+                    .filter(Movie.title.ilike(f"%{kw}%"), Movie.id != target.id)
+                    .options(joinedload(Movie.genres))
+                    .limit(100)
+                    .all()
+                )
+                candidates.extend(extra)
+
+        seen_ids = set()
+        unique_candidates: list[Movie] = []
+        for cand in candidates:
+            if cand.id not in seen_ids:
+                unique_candidates.append(cand)
+                seen_ids.add(cand.id)
+
+        scored: list[tuple[float, Movie]] = []
+        for cand in unique_candidates:
+            cand_genres = {g.id for g in cand.genres}
+            cand_year = cand.release_date.year if cand.release_date else 0
+
+            jaccard = self._jaccard(target_genres, cand_genres)
+            year_sim = self._year_proximity(target_year, cand_year)
+            title_sim = SequenceMatcher(
+                None, target.title.lower(), cand.title.lower()
+            ).quick_ratio()
+
+            base_score = 0.7 * jaccard + 0.2 * year_sim + 0.1 * title_sim
+            final_score = base_score * self._quality_boost(cand.vote_average)
+
+            if final_score <= 0:
+                continue
+            scored.append((final_score, cand))
+
+        if not scored:
+            logger.info("No similar movies found for %s", movie_id)
+            return []
+
+        scored.sort(reverse=True, key=lambda t: t[0])
+
+        top_movies = [MovieResponseModel.convert(m) for _, m in scored[:limit]]
+        logger.info(
+            "Similarity search for %s returned %d titles", movie_id, len(top_movies)
+        )
+        return top_movies
 
 
 def request_model_from_random_json() -> MovieCreateRequestModel | None:

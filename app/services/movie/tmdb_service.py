@@ -1,6 +1,11 @@
-import requests
-from typing import Optional, Dict, List, Any
+import threading
+from typing import Optional, Dict, List, Any, Callable
 from loguru import logger
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 
 from app.models.genre.requests import GenreRequestModel
 from app.models.movie.requests import MovieCreateRequestModel
@@ -15,16 +20,35 @@ LANGUAGE = settings.TMDB_LANGUAGE
 REGION = settings.TMDB_REGION
 TMDB_URL = settings.TMDB_URL
 
+# Internal tuneables
+_MAX_PARALLEL_REQUESTS = 4  # respect TMDB ~4 req/s guideline
+_tls = threading.local()
 
-_REQUEST_SESSION: requests.Session | None = None
+
+def _build_session() -> requests.Session:
+    """Create a tuned ``requests.Session`` pre-mounted with a reusable pool."""
+    session = requests.Session()
+
+    retry_cfg = Retry(
+        total=2, backoff_factor=0.3, status_forcelist=(500, 502, 503, 504)
+    )
+    adapter = HTTPAdapter(pool_connections=20, pool_maxsize=40, max_retries=retry_cfg)
+    session.mount("https://", adapter)
+
+    session.headers.update(
+        {
+            "Accept-Encoding": "gzip, br",
+            "User-Agent": "movie-matcher/1.0 (+https://github.com/team18)",
+        }
+    )
+    return session
 
 
 def _get_session() -> requests.Session:
-    """Return a live :class:`requests.Session` (create lazily or after failure)."""
-    global _REQUEST_SESSION
-    if _REQUEST_SESSION is None:
-        _REQUEST_SESSION = requests.Session()
-    return _REQUEST_SESSION
+    """Return a thread-local session instance."""
+    if not hasattr(_tls, "session"):
+        _tls.session = _build_session()
+    return _tls.session
 
 
 def default_request(
@@ -47,17 +71,17 @@ def default_request(
         )
         session = _get_session()
         try:
-            http_response = session.get(endpoint_url, params=query_params, timeout=10)
+            http_response = session.get(endpoint_url, params=query_params, timeout=5)
         except requests.RequestException:
             # Session rebuild on failure
             logger.debug("Re-creating HTTP session after connection error")
             session.close()
 
-            global _REQUEST_SESSION
-            _REQUEST_SESSION = requests.Session()
-            session = _REQUEST_SESSION
+            # Defensive: discard and rebuild a broken session for this thread
+            _tls.session = _build_session()
+            session = _tls.session
 
-            http_response = session.get(endpoint_url, params=query_params, timeout=10)
+            http_response = session.get(endpoint_url, params=query_params, timeout=5)
 
         http_response.raise_for_status()
         logger.info(f"Successful response from {endpoint_url}")
@@ -87,6 +111,11 @@ class TMDBInterface:
         # Preload genre ID to name mapping
         self.genre_id_to_name: Dict[int, str] = self._load_genre_mapping()
         logger.info("Initialized TMDBInterface with genre mapping loaded.")
+
+        # In-memory caches to reduce redundant API calls (cleared on process restart)
+        # Key: movie_id, Value: cached result
+        self._availability_cache: Dict[int, List[StreamingProviderRequestModel]] = {}
+        self._details_cache: Dict[int, Optional[MovieCreateRequestModel]] = {}
 
     def _load_genre_mapping(self) -> Dict[int, str]:
         """
@@ -125,20 +154,28 @@ class TMDBInterface:
         Returns:
             List[MovieCreateRequestModel]: Combined list of movie creation requests.
         """
-        all_movies: List[MovieCreateRequestModel] = []
+        # Fetch pages concurrently up to TMDB's 4-requests-per-second guideline.
+        if total_pages == 1:
+            return self._fetch_movies_from_single_page(api_endpoint, base_parameters, 1)
 
-        for current_page in range(1, total_pages + 1):
-            page_movies = self._fetch_movies_from_single_page(
-                api_endpoint=api_endpoint,
-                base_parameters=base_parameters,
-                page_number=current_page,
-            )
-            if not page_movies:
-                logger.warning(
-                    f"No results on page {current_page} for endpoint '{api_endpoint}'"
+        max_workers = min(_MAX_PARALLEL_REQUESTS, total_pages)
+        all_movies: List[MovieCreateRequestModel] = []
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = [
+                executor.submit(
+                    self._fetch_movies_from_single_page,
+                    api_endpoint,
+                    base_parameters,
+                    page_number,
                 )
-                break
-            all_movies.extend(page_movies)
+                for page_number in range(1, total_pages + 1)
+            ]
+            for fut in as_completed(futures):
+                try:
+                    page_movies = fut.result() or []
+                    all_movies.extend(page_movies)
+                except Exception as exc:
+                    logger.error(f"Error fetching movie page asynchronously: {exc}")
 
         logger.info(
             f"Retrieved {len(all_movies)} total movies from '{api_endpoint}' across {total_pages} pages"
@@ -176,17 +213,46 @@ class TMDBInterface:
         if not response_data or "results" not in response_data:
             return []
 
-        return self._convert_movie_items(response_data["results"])
+        movie_items = response_data["results"]
+
+        movie_ids = [item.get("id") for item in movie_items if item.get("id")]
+        provider_map = self._parallel_map(self.streaming_availability, movie_ids)
+        return self._convert_movie_items(movie_items, provider_map)
+
+    def _parallel_map(
+        self,
+        fn: Callable[[int], List[StreamingProviderRequestModel]],
+        movie_ids: List[int],
+    ) -> Dict[int, List[StreamingProviderRequestModel]]:
+        """Run *fn* over *movie_ids* concurrently and return a mapping of results."""
+        result: Dict[int, List[StreamingProviderRequestModel]] = {}
+        if not movie_ids:
+            return result
+
+        with ThreadPoolExecutor(
+            max_workers=min(_MAX_PARALLEL_REQUESTS, len(movie_ids))
+        ) as pool:
+            future_map = {pool.submit(fn, m_id): m_id for m_id in movie_ids}
+            for fut in as_completed(future_map):
+                m_id = future_map[fut]
+                try:
+                    result[m_id] = fut.result()
+                except Exception as exc:
+                    logger.error(f"provider fetch failed for {m_id}: {exc}")
+                    result[m_id] = []
+        return result
 
     def _convert_movie_items(
         self,
         raw_movie_items: List[Dict[str, Any]],
+        provider_map: Optional[Dict[int, List[StreamingProviderRequestModel]]] = None,
     ) -> List[MovieCreateRequestModel]:
         """
         Converts a list of raw TMDB movie items into request models.
 
         Args:
             raw_movie_items (List[Dict[str, Any]]): Raw movie items from TMDB.
+            provider_map (Optional[Dict[int, List[StreamingProviderRequestModel]]]): Map of movie IDs to their provider lists.
 
         Returns:
             List[MovieCreateRequestModel]: Processed movie models.
@@ -210,7 +276,9 @@ class TMDBInterface:
                         for genre_id in item.get("genre_ids", [])
                     ],
                     vote_average=item.get("vote_average", 0.0),
-                    streaming_availability=self.streaming_availability(item.get("id")),
+                    streaming_availability=(
+                        provider_map.get(item.get("id"), []) if provider_map else []
+                    ),
                 )
                 processed_movies.append(movie_model)
             except Exception as processing_error:
@@ -221,20 +289,28 @@ class TMDBInterface:
         return processed_movies
 
     def movie_details(self, movie_id: int) -> Optional[MovieCreateRequestModel]:
-        """
-        Retrieves detailed information for a single movie by its TMDB ID.
-        """
+        """Return detailed information for a movie (cached)."""
+        if movie_id in self._details_cache:
+            return self._details_cache[movie_id]
+
         logger.info(f"Fetching movie details for ID: {movie_id}")
         detail_url = f"{self.base_url}/movie/{movie_id}"
-        detail_params = {"api_key": self.api_key, "language": LANGUAGE}
+        detail_params = {
+            "api_key": self.api_key,
+            "language": LANGUAGE,
+            # pull providers in same request to avoid extra round-trip
+            "append_to_response": "watch/providers",
+            "watch_region": REGION,
+        }
         detail_data = default_request(detail_url, detail_params)
 
         if not detail_data:
             logger.warning(f"No details returned for movie ID {movie_id}")
+            self._details_cache[movie_id] = None
             return None
 
         try:
-            return MovieCreateRequestModel(
+            model = MovieCreateRequestModel(
                 movie_id=detail_data.get("id"),
                 title=detail_data.get("title", ""),
                 description=detail_data.get("overview", "No description available"),
@@ -246,13 +322,41 @@ class TMDBInterface:
                     for genre in detail_data.get("genres", [])
                 ],
                 vote_average=detail_data.get("vote_average", 0.0),
-                streaming_availability=self.streaming_availability(movie_id),
+                streaming_availability=self._extract_providers(detail_data),
             )
+
+            self._details_cache[movie_id] = model
+            if len(self._details_cache) > 1024:
+                self._details_cache.pop(next(iter(self._details_cache)))
+            return model
+
         except Exception as error:
             logger.error(
                 f"Failed to build MovieCreateRequestModel for ID {movie_id}: {error}"
             )
             return None
+
+    def _extract_providers(
+        self, detail_data: Dict[str, Any]
+    ) -> List[StreamingProviderRequestModel]:
+        """Helper to extract regional flatrate providers from a detail endpoint response."""
+        providers_section = (
+            detail_data.get("watch/providers", {})
+            .get("results", {})
+            .get(REGION, {})
+            .get("flatrate", [])
+        )
+        providers: list[StreamingProviderRequestModel] = []
+        for entry in providers_section:
+            providers.append(
+                StreamingProviderRequestModel(
+                    provider_id=entry.get("provider_id"),
+                    provider_name=entry.get("provider_name"),
+                    logo_path=entry.get("logo_path"),
+                    display_priority=entry.get("display_priority"),
+                )
+            )
+        return providers
 
     def search_movies(
         self,
@@ -299,13 +403,16 @@ class TMDBInterface:
     def streaming_availability(
         self, movie_id: int
     ) -> List[StreamingProviderRequestModel]:
+        """Return flatrate streaming providers for a movie within the configured region.
+
+        Results are cached in-memory for the lifetime of the process to avoid
+        repeated API calls when the same movie is processed multiple times
+        (e.g., list view followed by detail view).
         """
-        Retrieves flatrate streaming providers for a movie within the configured region.
-        Returns a deduplicated list of provider dictionaries containing:
-          - provider_id (int)
-          - provider_name (str)
-          - logo_path (str)
-        """
+
+        if movie_id in self._availability_cache:
+            return self._availability_cache[movie_id]
+
         availability_url = f"{self.base_url}/movie/{movie_id}/watch/providers"
         availability_params = {
             "api_key": self.api_key,
@@ -319,6 +426,7 @@ class TMDBInterface:
             or REGION not in provider_data["results"]
         ):
             logger.warning(f"No providers for movie {movie_id} in region {REGION}")
+            self._availability_cache[movie_id] = []
             return []
 
         region_providers = provider_data["results"][REGION].get("flatrate", [])
@@ -336,4 +444,8 @@ class TMDBInterface:
         logger.info(
             f"Identified {len(unique_providers)} unique providers for movie {movie_id} in {REGION}"
         )
+
+        self._availability_cache[movie_id] = unique_providers
+        if len(self._availability_cache) > 4096:
+            self._availability_cache.pop(next(iter(self._availability_cache)))
         return unique_providers
