@@ -147,7 +147,7 @@ if __name__ == "__main__":
         )
         logger.info(f"group_id: {group_create_response.group_id}")
 
-    add_movie_suggestion = group_repository.add_movie_suggestion(
+    movie_suggestion = group_repository.add_movie_suggestion(
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
@@ -155,7 +155,7 @@ if __name__ == "__main__":
         )
     )
 
-    add_movie_suggestion2 = group_repository.add_movie_suggestion(
+    movie_suggestion2 = group_repository.add_movie_suggestion(
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
@@ -163,7 +163,7 @@ if __name__ == "__main__":
         )
     )
 
-    add_movie_suggestion3 = group_repository.add_movie_suggestion(
+    movie_suggestion3 = group_repository.add_movie_suggestion(
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
@@ -171,7 +171,7 @@ if __name__ == "__main__":
         )
     )
 
-    add_movie_suggestion4 = group_repository.add_movie_suggestion(
+    movie_suggestion4 = group_repository.add_movie_suggestion(
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
             group_id=group_create_response.group_id,
@@ -179,14 +179,21 @@ if __name__ == "__main__":
         )
     )
 
-    if (
-        add_movie_suggestion
-        and add_movie_suggestion2
-        and add_movie_suggestion3
-        and add_movie_suggestion4
-    ):
+    example_movie_suggestions = [
+        movie_suggestion,
+        movie_suggestion2,
+        movie_suggestion3,
+        movie_suggestion4,
+    ]
+
+    if all(example_movie_suggestions):
         logger.info(
-            f"User {login.username} has added the movies to the group {group_create_response.title}"
+            f"User {login.username} has added the movies {
+                [
+                    title
+                    for title in [movie.title for movie in example_movie_suggestions]
+                ]
+            } to the group {group_create_response.title}"
         )
 
     # groups = group_repository.groups_by_user(
@@ -214,13 +221,16 @@ if __name__ == "__main__":
 
     if voting_create_response:
         logger.info(
-            f"voting({voting_create_response.voting_id}) was created for group "
-            f"Group ({group_create_response.group_id})"
+            f"voting({voting_create_response.voting_id}) was created for "
+            f"group({voting_create_response.group_id})"
             f"startdate {voting_create_response.start_date} "
             f"and enddate: {voting_create_response.end_date} !"
+            f"Continue with adding movie nominations..."
         )
     else:
-        logger.info("getting voting failed")
+        logger.info(
+            f"creating a new voting for group({group_create_response.group_id}) failed"
+        )
 
     movie_id1 = group_repository.movie_suggestions_by_group(
         GroupMovieSuggestionsRequestModel(group_create_response.group_id)
@@ -246,15 +256,16 @@ if __name__ == "__main__":
         )
     )
 
-    if voting_nominated_movie and voting_nominated_movie2:
-        logger.info("Nomination successful!")
-
     if voting_repository.have_all_users_nominated_movie(
         voting_id=voting_create_response.voting_id
     ):
         logger.info(
             "All users have nominated for all movies in the group! Continuing with voting..."
         )
+    else:
+        logger.info("Error: not all users have nominated movies yet")
+
+    logger.info("Starting voting process...")
 
     mario_votes = []
     mario_vote_for_movie1 = VoteUserMovieRequestModel(
@@ -303,18 +314,15 @@ if __name__ == "__main__":
         and luigi_vote_for_movie1
         and luigi_vote_for_movie2
     ):
-        logger.info("Voting successful!")
+        logger.info(
+            "Voting successful! Continuing with determining the winning movie..."
+        )
 
     winning_movie = voting_repository.determine_winning_movie(
         request_model=DetermineWinningMovieRequestModel(
             voting_id=voting_create_response.voting_id
         )
     )
-
-    if winning_movie:
-        logger.info(
-            f"Winning movie has been determined! {winning_movie.title} ({winning_movie.movie_id})"
-        )
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
