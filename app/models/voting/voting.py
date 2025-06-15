@@ -61,34 +61,32 @@ class Voting(Base):
 
     group = relationship("Group", back_populates="votings")
 
-    # Beziehungen zu nominierten Filmen und Benutzern über voting_movie_nomination
     nominated_movies = relationship(
         "Movie",
         secondary=voting_movie_nomination,
         back_populates="nominating_votings",
-        viewonly=True,  # Empfohlen, wenn die Zwischentabelle zusätzliche Spalten hat, die nicht direkt verwaltet werden
+        viewonly=True,
     )
 
     nominators = relationship(
         "User",
         secondary=voting_movie_nomination,
         back_populates="movie_nominations_in_votings",
-        viewonly=True,  # Empfohlen, da user_id Teil des Schlüssels in der Zwischentabelle ist
+        viewonly=True,
     )
 
-    # Beziehungen zu Benutzern, die abgestimmt haben, und Filmen, für die abgestimmt wurde, über users_voting
     voters = relationship(
         "User",
         secondary=users_voting,
         back_populates="votes_in_votings",
-        viewonly=True,  # Empfohlen, da die Zwischentabelle 'vote' enthält
+        viewonly=True,
     )
 
     movies_voted_on = relationship(
         "Movie",
         secondary=users_voting,
         back_populates="ballots_in_votings",
-        viewonly=True,  # Empfohlen, da die Zwischentabelle 'vote' enthält
+        viewonly=True,
     )
 
 

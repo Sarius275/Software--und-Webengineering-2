@@ -114,14 +114,13 @@ class Movie(Base):
 
     nominating_votings = relationship(
         "Voting",
-        secondary="voting_movie_nomination",  # Stellen Sie sicher, dass der Tabellenname korrekt ist
+        secondary="voting_movie_nomination",
         back_populates="nominated_movies",
     )
 
-    # Votings, in denen für diesen Film abgestimmt wurde
     ballots_in_votings = relationship(
         "Voting",
-        secondary="users_voting",  # Stellen Sie sicher, dass der Tabellenname korrekt ist
+        secondary="users_voting",
         back_populates="movies_voted_on",
     )
 

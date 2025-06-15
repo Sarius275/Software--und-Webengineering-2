@@ -35,14 +35,13 @@ class User(Base):
 
     movie_nominations_in_votings = relationship(
         "Voting",
-        secondary="voting_movie_nomination",  # Stellen Sie sicher, dass der Tabellenname korrekt ist
+        secondary="voting_movie_nomination",
         back_populates="nominators",
     )
 
-    # Votings, in denen dieser Benutzer abgestimmt hat
     votes_in_votings = relationship(
         "Voting",
-        secondary="users_voting",  # Stellen Sie sicher, dass der Tabellenname korrekt ist
+        secondary="users_voting",
         back_populates="voters",
     )
 
