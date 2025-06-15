@@ -33,6 +33,19 @@ class User(Base):
         "MovieRating", back_populates="user", cascade="all, delete-orphan"
     )
 
+    movie_nominations_in_votings = relationship(
+        "Voting",
+        secondary="voting_movie_nomination",  # Stellen Sie sicher, dass der Tabellenname korrekt ist
+        back_populates="nominators",
+    )
+
+    # Votings, in denen dieser Benutzer abgestimmt hat
+    votes_in_votings = relationship(
+        "Voting",
+        secondary="users_voting",  # Stellen Sie sicher, dass der Tabellenname korrekt ist
+        back_populates="voters",
+    )
+
 
 @event.listens_for(User, "before_insert")
 def hash_password_on_insert(mapper, connection, target):

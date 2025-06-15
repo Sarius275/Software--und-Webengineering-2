@@ -72,5 +72,7 @@ def voting_repo():
     """Get the voting repository singleton instance"""
     global _voting_repository
     if _voting_repository is None:
-        _voting_repository = VotingRepository(db_connector(), group_repo())
+        _voting_repository = VotingRepository(
+            db_connector(), group_repo(), movie_repo()
+        )
     return _voting_repository

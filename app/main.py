@@ -23,8 +23,6 @@ from app.repositories import (
 from app.models.voting.requests import (
     VotingCreateRequestModel,
     NominateMovieRequestModel,
-    AllUsersVotedForAllMoviesRequestModel,
-    AllUsersNominatedMovieRequestModel,
     VoteUserMovieRequestModel,
     VotingUserMovieRequestModel,
     DetermineWinningMovieRequestModel,
@@ -251,10 +249,8 @@ if __name__ == "__main__":
     if voting_nominated_movie and voting_nominated_movie2:
         logger.info("Nomination successful!")
 
-    if voting_repository._all_users_nominated_movie(
-        request_model=AllUsersNominatedMovieRequestModel(
-            group_id=group_create_response.group_id
-        )
+    if voting_repository.have_all_users_nominated_movie(
+        voting_id=voting_create_response.voting_id
     ):
         logger.info(
             "All users have nominated for all movies in the group! Continuing with voting..."
@@ -309,23 +305,16 @@ if __name__ == "__main__":
     ):
         logger.info("Voting successful!")
 
-    if voting_repository._all_users_voted_for_all_movies(
-        AllUsersVotedForAllMoviesRequestModel(group_id=group_create_response.group_id)
-    ):
-        logger.info(
-            "All users have voted for all movies! Continuing with determining the winning movie..."
-        )
-    winning_movie_id = voting_repository.determine_winning_movie(
+    winning_movie = voting_repository.determine_winning_movie(
         request_model=DetermineWinningMovieRequestModel(
-            group_id=group_create_response.group_id
+            voting_id=voting_create_response.voting_id
         )
     )
 
-    winner_movie = movie_repository._movie(movie_id=winning_movie_id)
-
-    logger.info(
-        f"Winning movie has been determined! {winner_movie.title} ({winner_movie.id})"
-    )
+    if winning_movie:
+        logger.info(
+            f"Winning movie has been determined! {winning_movie.title} ({winning_movie.movie_id})"
+        )
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")
