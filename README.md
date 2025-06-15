@@ -261,3 +261,47 @@ DEV_MODE=True
 ```
 
 And if not set, it defaults to False.
+
+
+## Voting Specifications
+1. Nomination of Movies
+
+    Unlimited Nominations (Theoretical):
+    In theory, there is no limit to the number of movies that can be suggested within a group.
+
+    Recommended Limit:
+    For practical reasons, it is advisable to set a maximum limit—for example, 20 movies per group.
+
+    Nominations per User:
+    Each user can nominate only one movie.
+
+    Minimum and Maximum Number of Movies:
+
+        Minimum: At least 4 movies must be nominated for each round.
+
+            If there are fewer than 4 users in a group, the system will automatically add movies as suggestions to reach the minimum.
+
+        Maximum: The number of nominated movies should not exceed 7, to ensure that the voting process remains efficient, especially in larger groups.
+
+2. Voting Process
+
+    Voting Rights:
+    Each user may vote for every nominated movie.
+
+    Point Allocation:
+
+        Users assign points to each movie.
+
+        The number of points available corresponds to the number of nominated movies.
+
+        Example: If there are 3 movies, users can assign 1 point to one movie, 2 points to another, and 3 points to the third.
+
+        General Rule: Points are distributed as [1, 2, 3, ..., n], where n is the total number of nominated movies.
+
+3. Voting Anonymity and Results
+
+    Anonymity:
+    Users are not able to see how others have voted.
+
+    Results Display:
+    The results of the vote are only shown after all users have cast their votes.
