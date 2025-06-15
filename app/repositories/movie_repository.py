@@ -167,25 +167,20 @@ class MovieRepository(Repository):
         Returns:
             MovieResponseModel:
         """
-        logger.info(f"Try to search for movie with the id {request_model.movie_id}")
+        logger.info(f"Searching the movie with id {request_model.movie_id} ...")
 
         if self.is_movie_in_database(request_model.movie_id):
-            logger.info(
-                f"Search for the movie id {request_model.movie_id} was successful"
-            )
+            logger.info(f"Search successful, movie {request_model.movie_id} was found")
 
             db_movie = self._movie(request_model.movie_id)
             check_and_update = self.check_and_update(movie_id=db_movie.id)
             if check_and_update is not None:
                 return check_and_update
 
-            logger.info(
-                f"Search process completed the movie {db_movie.title} ({request_model.movie_id}) is now returned"
-            )
             return MovieResponseModel.convert(db_movie)
 
         logger.warning(
-            f"The searching failed, the movie {request_model.movie_id} was not found"
+            f"Search failed, the movie {request_model.movie_id} was not found"
         )
         return None
 
@@ -338,9 +333,7 @@ class MovieRepository(Repository):
         Returns:
             MovieResponseModel:
         """
-        logger.info(
-            f"The system checks whether the movie {movie_id} needs to be updated in the database"
-        )
+        logger.info(f"Checking for database updates of movie {movie_id} ")
 
         if self.is_movie_in_database(movie_id):
             db_movie = self._movie(movie_id)

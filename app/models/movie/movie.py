@@ -112,6 +112,18 @@ class Movie(Base):
         cascade="all, delete-orphan",
     )
 
+    nominating_votings = relationship(
+        "Voting",
+        secondary="voting_movie_nomination",
+        back_populates="nominated_movies",
+    )
+
+    ballots_in_votings = relationship(
+        "Voting",
+        secondary="users_voting",
+        back_populates="movies_voted_on",
+    )
+
 
 @event.listens_for(Movie, "before_insert")
 def generate_movie_hash_on_insert(mapper, connection, target: Movie):

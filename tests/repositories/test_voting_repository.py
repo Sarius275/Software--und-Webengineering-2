@@ -50,9 +50,9 @@ class TestVotingRepository:
 
     @pytest.fixture
     def voting_repository(
-        self, mock_db: MagicMock, mock_group_repository
+        self, mock_db: MagicMock, mock_group_repository, mock_movie_repo
     ) -> VotingRepository:
-        return VotingRepository(mock_db, mock_group_repository)
+        return VotingRepository(mock_db, mock_group_repository, mock_movie_repo)
 
     @pytest.fixture
     def voting_create_request(self) -> VotingCreateRequestModel:
@@ -122,12 +122,28 @@ class TestVotingRepository:
         test_voting_id = str(uuid.uuid4())
         mock_voting = MagicMock()
         mock_voting.voting_id = test_voting_id
+
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session = MagicMock()
             mock_session_class.return_value.__enter__.return_value = mock_session
-            mock_session.get.return_value = mock_voting
+
+            # Setup query chain mocks
+            mock_query = MagicMock()
+            mock_options = MagicMock()
+            mock_filter = MagicMock()
+
+            mock_session.query.return_value = mock_query
+            mock_query.options.return_value = mock_options
+            mock_options.filter.return_value = mock_filter
+            mock_filter.first.return_value = mock_voting
+
             result = voting_repository._voting(test_voting_id)
-            mock_session.get.assert_called_once_with(Voting, test_voting_id)
+
+            mock_session.query.assert_called_once_with(Voting)
+            mock_query.options.assert_called_once()
+            mock_options.filter.assert_called_once()
+            mock_filter.first.assert_called_once()
+
             assert result == mock_voting
 
     def test_voting_not_found(self, voting_repository: VotingRepository):
@@ -136,9 +152,23 @@ class TestVotingRepository:
         with patch("app.repositories.repository.Session") as mock_session_class:
             mock_session = MagicMock()
             mock_session_class.return_value.__enter__.return_value = mock_session
-            mock_session.get.return_value = None
+
+            mock_query = MagicMock()
+            mock_options = MagicMock()
+            mock_filter = MagicMock()
+
+            mock_session.query.return_value = mock_query
+            mock_query.options.return_value = mock_options
+            mock_options.filter.return_value = mock_filter
+            mock_filter.first.return_value = None
+
             result = voting_repository._voting(test_voting_id)
-            mock_session.get.assert_called_once_with(Voting, test_voting_id)
+
+            mock_session.query.assert_called_once_with(Voting)
+            mock_query.options.assert_called_once()
+            mock_options.filter.assert_called_once()
+            mock_filter.first.assert_called_once()
+
             assert result is None
 
     def test_delete_voting_success(
@@ -155,7 +185,9 @@ class TestVotingRepository:
                 mock_session = MagicMock()
                 mock_session_class.return_value.__enter__.return_value = mock_session
                 result = voting_repository.delete_voting(delete_request)
-                voting_repository._voting.assert_called_once_with(test_voting_id)
+                voting_repository._voting.assert_called_once_with(
+                    voting_id=test_voting_id
+                )
                 mock_session.delete.assert_called_once_with(mock_voting)
                 mock_session.commit.assert_called_once()
                 assert result is True
@@ -172,7 +204,9 @@ class TestVotingRepository:
                 mock_session = MagicMock()
                 mock_session_class.return_value.__enter__.return_value = mock_session
                 result = voting_repository.delete_voting(delete_request)
-                voting_repository._voting.assert_called_once_with(test_voting_id)
+                voting_repository._voting.assert_called_once_with(
+                    voting_id=test_voting_id
+                )
                 mock_session.delete.assert_not_called()
                 mock_session.commit.assert_not_called()
                 assert result is False
@@ -195,7 +229,9 @@ class TestVotingRepository:
                     "app.repositories.repository.__default_error_message__"
                 ) as mock_error_logger:
                     result = voting_repository.delete_voting(delete_request)
-                    voting_repository._voting.assert_called_once_with(test_voting_id)
+                    voting_repository._voting.assert_called_once_with(
+                        voting_id=test_voting_id
+                    )
                     mock_session.delete.assert_called_once_with(mock_voting)
                     mock_error_logger.assert_called_once()
                     assert result is False

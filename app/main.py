@@ -2,7 +2,12 @@ import time
 from datetime import datetime, timedelta
 
 from app import create_app
-from app.models.group.requests import GroupCreateRequestModel
+from app.models.group.requests import (
+    GroupCreateRequestModel,
+    GroupAddMovieSuggestionRequestModel,
+    GroupMovieSuggestionsRequestModel,
+    GroupAddMemberRequestModel,
+)
 from app.models.user.requests import (
     UserCreateRequestModel,
     UserLoginRequestModel,
@@ -16,7 +21,13 @@ from app.repositories import (
     voting_repo,
     movie_repo,
 )
-from app.models.voting.requests import VotingCreateRequestModel
+from app.models.voting.requests import (
+    VotingCreateRequestModel,
+    NominateMovieRequestModel,
+    VoteUserMovieRequestModel,
+    VotingUserMovieRequestModel,
+    DetermineWinningMovieRequestModel,
+)
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
 from app.utils.enums import ProfilePicture
@@ -39,12 +50,27 @@ if __name__ == "__main__":
 
     user_repository.create_user(
         request_model=UserCreateRequestModel(
-            username="test", email="test@gmail.com", password="test123"
+            username="Luigi", email="luigi@gmail.com", password="luigi123"
         )
     )
-    login = user_repository.login(
-        request_model=UserLoginRequestModel(password="test123", email="test@gmail.com")
+    user_repository.create_user(
+        request_model=UserCreateRequestModel(
+            username="Mario", email="mario@gmail.com", password="mario123"
+        )
     )
+
+    login = user_repository.login(
+        request_model=UserLoginRequestModel(
+            password="mario123", email="mario@gmail.com"
+        )
+    )
+
+    login2 = user_repository.login(
+        request_model=UserLoginRequestModel(
+            password="luigi123", email="luigi@gmail.com"
+        )
+    )
+
     if login:
         logger.info(
             f"User logged in: {login.username}, Profile Picture: {login.profile_picture}"
@@ -66,19 +92,17 @@ if __name__ == "__main__":
     else:
         logger.error("User login failed!")
 
-    # logger.info(random_movie_from_mock_data())
-    # request_model = request_model_from_random_json()
-
     movie_repository = movie_repo()
+    movie_repository.popular_movies()
+
     # response = movie_repository.search_movie_by_id(request_model=MovieRequestModel(movie_id=315635))
     # if response:
     #    logger.info(f"The movie {response.title} has the following streaming provider")
     #    for provider in response.streaming_availability:
     #        logger.info(f"- {provider.provider_name} ({provider.provider_id})")
+    #        movie_repository.popular_movies()
 
-    # movie_repository.popular_movies()
-
-    # movie_repository.create_movie(request_model=request_model)
+    # movie_repository.create_movie(request_model=movie_request_model)
 
     # search_results = movie_repository.search_movies(
     #    request_model=MovieSearchRequestModel(
@@ -92,11 +116,6 @@ if __name__ == "__main__":
 
     group_repository = group_repo()
     # group_repository.remove_movie_suggestion(request_model=GroupRemoveMovieSuggestionRequestModel(
-    #    user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
-    #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
-    #    movie_id=233063
-    # ))
-    # add_movie_suggestion = group_repository.add_movie_suggestion(request_model=GroupAddMovieSuggestionRequestModel(
     #    user_id="f2ee05b6-e769-4d90-884f-ae7ba12a2539",
     #    group_id="776549fc-df24-48f2-bb63-7b0635a73b26",
     #    movie_id=233063
@@ -129,6 +148,61 @@ if __name__ == "__main__":
         )
         logger.info(f"group_id: {group_create_response.group_id}")
 
+    group_repository.add_member(
+        GroupAddMemberRequestModel(
+            user_id=login2.user_id, group_id=group_create_response.group_id
+        )
+    )
+
+    movie_suggestion = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=552524,
+        )
+    )
+
+    movie_suggestion2 = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=575265,
+        )
+    )
+
+    movie_suggestion3 = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=1087192,
+        )
+    )
+
+    movie_suggestion4 = group_repository.add_movie_suggestion(
+        request_model=GroupAddMovieSuggestionRequestModel(
+            user_id=login.user_id,
+            group_id=group_create_response.group_id,
+            movie_id=1450599,
+        )
+    )
+
+    example_movie_suggestions = [
+        movie_suggestion,
+        movie_suggestion2,
+        movie_suggestion3,
+        movie_suggestion4,
+    ]
+
+    if all(example_movie_suggestions):
+        logger.info(
+            f"User {login.username} has added the movies {
+                [
+                    title
+                    for title in [movie.title for movie in example_movie_suggestions]
+                ]
+            } to the group {group_create_response.title}"
+        )
+
     # groups = group_repository.groups_by_user(
     #    GroupsByUserRequestModel(user_id="ff9258d7-7ae8-4ad8-acff-325cedacacbb")
     # )
@@ -154,13 +228,108 @@ if __name__ == "__main__":
 
     if voting_create_response:
         logger.info(
-            f"Group ({group_create_response.group_id}) has created a  "
-            f"voting({voting_create_response.voting_id}) "
-            f"with startdate {voting_create_response.start_date} "
+            f"voting {voting_create_response.voting_id} was created for "
+            f"group {group_create_response.group_id} "
+            f"startdate {voting_create_response.start_date} "
             f"and enddate: {voting_create_response.end_date} !"
+            f"Continue with adding movie nominations..."
         )
     else:
-        logger.info("getting voting failed")
+        logger.info(
+            f"creating a new voting for group {group_create_response.group_id} failed"
+        )
+
+    movie_id1 = group_repository.movie_suggestions_by_group(
+        GroupMovieSuggestionsRequestModel(group_create_response.group_id)
+    )[0].movie_response_model.movie_id
+
+    movie_id2 = group_repository.movie_suggestions_by_group(
+        GroupMovieSuggestionsRequestModel(group_create_response.group_id)
+    )[1].movie_response_model.movie_id
+
+    voting_nominated_movie = voting_repository.nominate_movie(
+        request_model=NominateMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login.user_id,
+            movie_id=movie_id1,
+        )
+    )
+
+    voting_nominated_movie2 = voting_repository.nominate_movie(
+        request_model=NominateMovieRequestModel(
+            voting_id=voting_create_response.voting_id,
+            user_id=login2.user_id,
+            movie_id=movie_id2,
+        )
+    )
+
+    if voting_repository.have_all_users_nominated_movie(
+        voting_id=voting_create_response.voting_id
+    ):
+        logger.info(
+            "All users have nominated for all movies in the group! Continuing with voting..."
+        )
+    else:
+        logger.error("not all users have nominated movies yet")
+
+    logger.info("Starting voting process...")
+
+    mario_votes = []
+    mario_vote_for_movie1 = VoteUserMovieRequestModel(
+        voting_id=voting_create_response.voting_id,
+        user_id=login.user_id,
+        movie_id=movie_id1,
+        vote=2,
+    )
+    mario_votes.append(mario_vote_for_movie1)
+
+    mario_vote_for_movie2 = VoteUserMovieRequestModel(
+        voting_id=voting_create_response.voting_id,
+        user_id=login.user_id,
+        movie_id=movie_id2,
+        vote=1,
+    )
+    mario_votes.append(mario_vote_for_movie2)
+
+    luigi_votes = []
+    luigi_vote_for_movie1 = VoteUserMovieRequestModel(
+        voting_id=voting_create_response.voting_id,
+        user_id=login2.user_id,
+        movie_id=movie_id1,
+        vote=2,
+    )
+    luigi_votes.append(luigi_vote_for_movie1)
+
+    luigi_vote_for_movie2 = VoteUserMovieRequestModel(
+        voting_id=voting_create_response.voting_id,
+        user_id=login2.user_id,
+        movie_id=movie_id2,
+        vote=1,
+    )
+    luigi_votes.append(luigi_vote_for_movie2)
+
+    voting_repository.add_user_voting(
+        request_model=VotingUserMovieRequestModel(votings=mario_votes)
+    )
+    voting_repository.add_user_voting(
+        request_model=VotingUserMovieRequestModel(votings=luigi_votes)
+    )
+
+    if (
+        mario_vote_for_movie1
+        and mario_vote_for_movie2
+        and luigi_vote_for_movie1
+        and luigi_vote_for_movie2
+    ):
+        logger.info(
+            "Voting successful! Continuing with determining the winning movie..."
+        )
+
+    winning_movie = voting_repository.determine_winning_movie(
+        request_model=DetermineWinningMovieRequestModel(
+            voting_id=voting_create_response.voting_id
+        )
+    )
 
     app.run(host="0.0.0.0", port=8080, debug=False)
     logger.info("Server is running...")

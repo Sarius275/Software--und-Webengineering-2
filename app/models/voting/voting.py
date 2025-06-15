@@ -61,6 +61,34 @@ class Voting(Base):
 
     group = relationship("Group", back_populates="votings")
 
+    nominated_movies = relationship(
+        "Movie",
+        secondary=voting_movie_nomination,
+        back_populates="nominating_votings",
+        viewonly=True,
+    )
+
+    nominators = relationship(
+        "User",
+        secondary=voting_movie_nomination,
+        back_populates="movie_nominations_in_votings",
+        viewonly=True,
+    )
+
+    voters = relationship(
+        "User",
+        secondary=users_voting,
+        back_populates="votes_in_votings",
+        viewonly=True,
+    )
+
+    movies_voted_on = relationship(
+        "Movie",
+        secondary=users_voting,
+        back_populates="ballots_in_votings",
+        viewonly=True,
+    )
+
 
 @event.listens_for(Voting, "before_insert")
 def generate_voting_hash_on_insert(mapper, connection, target: Voting):
