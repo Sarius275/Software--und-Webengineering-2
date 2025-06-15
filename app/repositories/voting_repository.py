@@ -163,6 +163,10 @@ class VotingRepository(Repository):
         logger.info(f"Try to get all votings by group {request_model.group_id}")
 
         group = self.group_repository._group(request_model.group_id)
+        if not group:
+            logger.warning(f"Group with ID {request_model.group_id} not found.")
+            return None
+
         all_votings = set(group.votings)
         logger.info(
             f"Group found and votings loaded, group has {len(all_votings)} votings"
@@ -187,6 +191,10 @@ class VotingRepository(Repository):
         logger.info(f"Try to get all active votings by group {request_model.group_id}")
 
         votings_by_group = self.votings_by_group(request_model)
+
+        if votings_by_group is None:
+            logger.warning(f"No votings found for group {request_model.group_id}.")
+            return None
 
         active_votings = [
             voting for voting in votings_by_group if voting.end_date >= datetime.now()
@@ -251,6 +259,9 @@ class VotingRepository(Repository):
             list[VotingResponseModel] | None: A list of voting response models for active votings or None if no votings are found.
         """
         votings_by_user = self.votings_by_user(request_model)
+        if votings_by_user is None:
+            logger.warning(f"No active votings found for user {request_model.user_id}.")
+            return None
 
         active_votings = [
             voting for voting in votings_by_user if voting.end_date >= datetime.now()
@@ -282,7 +293,7 @@ class VotingRepository(Repository):
 
         if not self._have_all_users_voted_for_all_movies(voting=voting):
             logger.warning(
-                f"Voting {request_model.voting_id} failed because not all users have voted for all movies."
+                f"Voting {request_model.voting_id} can not be completed, because not all users have voted for all movies."
             )
             return None
 
@@ -357,7 +368,7 @@ class VotingRepository(Repository):
         logger.info("Try to add all of the user's votes to the voting session")
 
         if not self._validate_base_votes(votes=request_model.votings):
-            logger.warning("While checking the votes, something unusual was discovered")
+            logger.warning("Base votes validation failed")
             return False
 
         voting_id = request_model.votings[0].voting_id
@@ -367,7 +378,7 @@ class VotingRepository(Repository):
         if not self._validate_vote_ratings(
             all_vote_ratings, sum(range(1, expected_number_of_votes + 1))
         ):
-            logger.warning("A problem occurred while checking the vote rating")
+            logger.warning("vote rating validation failed")
             return False
 
         if expected_number_of_votes != len(all_vote_ratings):
@@ -464,7 +475,7 @@ class VotingRepository(Repository):
         return True
 
     def have_all_users_nominated_movie(self, voting_id: uuid) -> bool:
-        logger.info("Check if all users have nominated a movie for voting")
+        logger.info("Checking if all users have nominated a movie for voting")
         voting = self._voting(voting_id=voting_id)
 
         if not voting:
