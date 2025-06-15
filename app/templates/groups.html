@@ -32,15 +32,19 @@
                     {% for group in groups %}
                         <article class="group-card group-card--slim">
                             <div class="group-card__poster-wrapper">
-                                <img src="{{ url_for('static', filename='images/1.webp') }}" alt="Group Image"
-                                     class="movie-card__poster">
+                                <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}">
+                                    <img src="{{ url_for('static', filename='images/1.webp') }}" alt="Group Image"
+                                         class="movie-card__poster">
+                                </a>
                             </div>
                             <div class="group-card__content">
                                 <div class="group-card__header">
-                                    <h3 class="group-card__title">{{ group.title }}</h3>
+                                    <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}" style="text-decoration: none; color: inherit;">
+                                        <h3 class="group-card__title">{{ group.title }}</h3>
+                                    </a>
                                     <div class="group-card__header-actions">
                                         <button class="button button--icon create-invite-btn" data-group-id="{{ group.group_id }}" title="Create invite link">
-                                            <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Invite" class="icon icon--md" />
+                                            <img src="{{ url_for('static', filename='icons/icon-invite.svg') }}" alt="Invite" class="icon icon--md" />
                                         </button>
 
                                         {% if current_user_id and group.creator and (current_user_id|string) == (group.creator.user_id|string) %}
@@ -78,7 +82,6 @@
                     <p style="grid-column:1/-1; text-align:center; color:var(--color-text-muted);">You are not a member of any groups yet.</p>
                 {% endif %}
 
-                <!-- Add new group -->
                 <article class="group-card group-card--add">
                     <a href="{{ url_for('group_routes.create_group') }}" class="group-card__add-button" aria-label="Start a new Group" style="width: 100%; height: 100%; display:flex; justify-content:center; align-items:center;">
                         <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Create Group" class="icon icon--lg" />
@@ -88,7 +91,6 @@
         </div>
     </section>
 
-    <!-- Invite Link Modal -->
     <div class="modal-overlay" id="invite-link-modal">
         <div class="profile-image-selector" style="max-width:480px;">
             <div class="profile-image-selector__header">

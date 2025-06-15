@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% from "components/back_button.html" import back_button with context %}
 
 {% set active_page = 'groups' %}
 
 {% block title %}Group Invite{% endblock %}
 
 {% block content %}
+{{ back_button() }}
 <section class="hero">
     <div class="container hero__container" style="max-width:640px; text-align:center;">
         {% if success %}

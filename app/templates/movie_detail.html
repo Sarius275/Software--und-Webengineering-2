@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set active_page = '' %}
 {% from "components/movie_card.html" import movie_card_display with context %}
+{% from "components/back_button.html" import back_button with context %}
 {% block title %}{{ movie.title }} - Movie Details{% endblock %}
 {% block description %}{{ movie.description|truncate(160) }}{% endblock %}
 
@@ -12,16 +13,15 @@
 {% endblock %}
 
 {% block content %}
+{{ back_button() }}
 <main class="movie-detail-page" data-movie-id="{{ movie_id }}">
     <div class="movie-detail-header">
-        <!-- Title and genres now moved to be next to poster -->
     </div>
 
     <div class="movie-detail-body">
         <div class="movie-detail-grid">
             <div class="movie-detail-left-col">
 
-                <!-- Poster and Title/Actions Section -->
                 <div class="movie-detail-hero">
                     <div class="movie-detail-poster">
                         <img
@@ -59,7 +59,7 @@
                                     class="icon icon--md"
                                 />
                             </button>
-                            <button class="button button--icon" title="Add to group">
+                            <button class="button button--icon add-to-group-btn" title="Add to group">
                                 <img
                                     src="{{ url_for('static', filename='icons/icon-plus.svg') }}"
                                     alt="Add to group"
@@ -75,7 +75,6 @@
                             </button>
                         </div>
                         
-                        <!-- Overview moved here to utilize horizontal space -->
                         <div class="movie-detail-section">
                             <h2 class="movie-detail-section__title">Overview</h2>
                             <p class="movie-detail-section__text">{{ movie.description }}</p>
@@ -91,7 +90,6 @@
                     </div>
                 </div>
 
-                <!-- Similar Movies Section -->
                 {% if similar_movies and similar_movies|length > 0 %}
                 <div class="movie-detail-section">
                     <h2 class="movie-detail-section__title">Similar Movies</h2>

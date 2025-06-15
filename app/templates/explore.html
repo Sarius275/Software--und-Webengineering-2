@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/movie_card.html" import movie_card_display with context %}
+{% from "components/back_button.html" import back_button with context %}
 
 {% set active_page = 'explore' %}
 
@@ -15,6 +16,7 @@
 
 {% block content %}
 <section class="hero">
+    {{ back_button() }}
     <div class="container hero__container">
         <h1 class="hero__title">Explore Movies</h1>
         <p class="hero__description" style="max-width: 500px;">
@@ -42,7 +44,6 @@
                     {{ movie_card_display(movie, user_is_authenticated) }}
                 {% endfor %}
             </div>
-            {# Pagination controls for search results #}
             {% if search_query %}
                 <nav class="pagination" style="margin-top: var(--spacing-xl); display:flex; justify-content:center; gap: var(--spacing-md);">
                     {% if has_prev %}

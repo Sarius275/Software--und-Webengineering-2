@@ -13,11 +13,9 @@ from app.services.movie import (
 from app.models.movie.requests import (
     MovieRatingRequestModel,
     MovieRequestModel,
-    MovieSearchRequestModel,
 )
 from app.models.movie.responses import MovieRatingResponseModel
 from loguru import logger
-from app.utils.enums import SearchType
 
 bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 
@@ -299,32 +297,9 @@ def movie_detail(movie_id):
         return abort(404, "Movie not found")
 
     similar_movies = []
-    # Similar movies algo
-    # If title contains ":", use the part before the colon, eg "The Matrix: Reloaded" -> "The Matrix"
-    # If not, use the first 3 words of the title
-    # Search for movies with a similar title
-    # Filter out the original movie and limit to 5
     if _movie_repository:
         try:
-            original_title = movie.title
-            search_query = ""
-
-            if ":" in original_title:
-                search_query = original_title.split(":", 1)[0].strip()
-
-            if not search_query or len(search_query) < 4:
-                search_query = " ".join(original_title.split()[:3])
-
-            if len(search_query) >= 4:
-                search_request = MovieSearchRequestModel(
-                    value=search_query, search_type=SearchType.TITLE, limit=6
-                )
-                search_results = _movie_repository.search_movies(search_request)
-
-                if search_results:
-                    similar_movies = [
-                        m for m in search_results if m.movie_id != movie_id
-                    ][:5]
+            similar_movies = _movie_repository.similar_movies(movie_id, limit=5) or []
         except Exception as e:
             logger.error(f"Error fetching similar movies for movie ID {movie_id}: {e}")
 

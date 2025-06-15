@@ -1,15 +1,44 @@
 {% extends "base.html" %}
+{% from "components/group_movie_card.html" import group_movie_card with context %}
+{% from "components/back_button.html" import back_button with context %}
 
 {% set active_page = 'groups' %}
 
-{% block title %}Group Details - MovieMatcher{% endblock %}
+{% block title %}{{ group.title }} - Group{% endblock %}
+
+{% block additional_scripts %}
+<script>
+    window.GROUP_ID = {{ group.group_id | tojson }};
+    window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
+    window.CURRENT_USER_ID = {{ current_user_id | tojson }};
+</script>
+<script src="{{ url_for('static', filename='scripts/group_view.js') }}" defer></script>
+{% endblock %}
 
 {% block content %}
 <section class="hero">
-  <div class="container hero__container" style="max-width:640px; text-align:center;">
-    <h1 class="hero__title">Group Details</h1>
-    <p class="hero__description">Group page under construction.</p>
-    <a href="{{ url_for('group_routes.list_groups') }}" class="button button--secondary" style="margin-top:var(--spacing-lg);">Back to Groups</a>
-  </div>
+    {{ back_button() }}
+    <div class="container hero__container" style="max-width:640px;text-align:center;">
+        <h1 class="hero__title">{{ group.title }}</h1>
+        <p class="hero__description">Movie suggestions added by group members</p>
+    </div>
+</section>
+
+<section class="group-page" style="padding-top:var(--spacing-xl);">
+    <div class="container" style="max-width:800px;">
+        <div id="suggestion-feed" style="display:flex;flex-direction:column;gap:var(--spacing-lg);">
+            {% for item in suggestions %}
+                <div class="suggestion-item" data-movie-id="{{ item.movie.movie_id }}" style="display:flex;gap:var(--spacing-md);align-items:flex-start;">
+                    <img src="{{ url_for('static', filename='images/' ~ (item.user.profile_picture or '1.webp')) }}" alt="{{ item.user.username }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                    <div style="flex:1;display:flex;flex-direction:column;gap:var(--spacing-sm);">
+                        <span style="font-size:var(--font-size-md);color:var(--color-text-primary);font-weight:500;">{{ item.user.username }}</span>
+                        {{ group_movie_card(item.movie, user_is_authenticated) }}
+                    </div>
+                </div>
+            {% else %}
+                <p style="text-align:center;color:var(--color-text-muted);">No movie suggestions yet.</p>
+            {% endfor %}
+        </div>
+    </div>
 </section>
 {% endblock %} 

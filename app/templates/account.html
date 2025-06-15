@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "components/back_button.html" import back_button with context %}
 
 {% set active_page = 'account' %}
 
@@ -10,6 +11,7 @@
 {% endblock %}
 
 {% block content %}
+{{ back_button() }}
 <section class="account-section">
     <div class="container account-container">
 
@@ -35,7 +37,6 @@
             </aside>
 
             <main class="account-main">
-                <!-- Profile Settings Card -->
                 <div id="profile" class="settings-card">
                     <div class="settings-card__header">
                         <h2 class="settings-card__title">Profile</h2>
@@ -51,7 +52,7 @@
                             <div class="user-details-group">
                                 <div class="form-group">
                                     <label class="form-label">Username</label>
-                                    <p class="form-help-text" style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">{{ user.email.split('@')[0] }}</p>
+                                    <p class="form-help-text" style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">{{ user.username }}</p>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">Email</label>
@@ -62,7 +63,6 @@
                     </div>
                 </div>
 
-                <!-- Password Settings Card -->
                 <div id="password" class="settings-card">
                     <div class="settings-card__header">
                         <h2 class="settings-card__title">Password</h2>
@@ -94,7 +94,6 @@
                     </div>
                 </div>
 
-                <!-- Danger Zone Card -->
                 <div id="danger-zone" class="settings-card">
                     <div class="settings-card__header">
                         <h2 class="settings-card__title" style="color: var(--color-danger);">Danger Zone</h2>
@@ -108,7 +107,6 @@
             </main>
         </div>
 
-        <!-- Profile Image Selector Modal (hidden by default) -->
         <div class="modal-overlay" id="profile-image-selector">
             <div class="profile-image-selector">
                 <div class="profile-image-selector__header">

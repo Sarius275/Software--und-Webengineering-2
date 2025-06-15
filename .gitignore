@@ -2,6 +2,8 @@
 describe-commit
 patches/
 *.db
+*.bak
+movie_*.json
 
 # Logs
 logs/
