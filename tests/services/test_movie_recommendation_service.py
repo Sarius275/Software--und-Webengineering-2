@@ -295,7 +295,6 @@ class TestMovieRecommendationService:
         # Mock _personalized_recommendations
         recommendation_service._personalized_recommendations = MagicMock()
 
-        # Call the method
         recommendation_service.recommendations(mock_user)
 
         mock_rating_repository.user_ratings.assert_called_once_with("user-123")

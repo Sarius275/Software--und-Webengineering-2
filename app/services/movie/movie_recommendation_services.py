@@ -124,7 +124,6 @@ class MovieRecommendationService:
                 # Get popular movies but exclude disliked ones
                 popular = self._popular_movies()
                 if popular and disliked_movies:
-                    # Korrektur: movie.movie_id statt movie.id
                     return [
                         movie
                         for movie in popular
@@ -132,7 +131,6 @@ class MovieRecommendationService:
                     ]
                 return popular
 
-            # Sammle alle bewerteten Filme, indem wir für jeden Film-ID die _movie Methode aufrufen
             all_rated_movies = []
             for movie_id in liked_movies:
                 movie = self.movie_repository._movie(movie_id)
@@ -149,7 +147,6 @@ class MovieRecommendationService:
             unique_recommended = []
             seen_ids = set()
             for movie in recommended_movies:
-                # Korrektur: movie.movie_id statt movie.id
                 if movie.movie_id not in seen_ids:
                     unique_recommended.append(movie)
                     seen_ids.add(movie.movie_id)
@@ -157,7 +154,6 @@ class MovieRecommendationService:
             # Remove disliked movies from recommendations
             if disliked_movies:
                 filtered_recommendations = [
-                    # Korrektur: movie.movie_id statt movie.id
                     movie
                     for movie in unique_recommended
                     if movie.movie_id not in disliked_movies
