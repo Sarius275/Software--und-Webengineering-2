@@ -6,6 +6,7 @@ from app.models.group.requests import (
     GroupCreateRequestModel,
     GroupAddMovieSuggestionRequestModel,
     GroupMovieSuggestionsRequestModel,
+    GroupAddMemberRequestModel,
 )
 from app.models.user.requests import (
     UserCreateRequestModel,
@@ -147,6 +148,12 @@ if __name__ == "__main__":
         )
         logger.info(f"group_id: {group_create_response.group_id}")
 
+    group_repository.add_member(
+        GroupAddMemberRequestModel(
+            user_id=login2.user_id, group_id=group_create_response.group_id
+        )
+    )
+
     movie_suggestion = group_repository.add_movie_suggestion(
         request_model=GroupAddMovieSuggestionRequestModel(
             user_id=login.user_id,
@@ -221,15 +228,15 @@ if __name__ == "__main__":
 
     if voting_create_response:
         logger.info(
-            f"voting({voting_create_response.voting_id}) was created for "
-            f"group({voting_create_response.group_id})"
+            f"voting {voting_create_response.voting_id} was created for "
+            f"group {group_create_response.group_id} "
             f"startdate {voting_create_response.start_date} "
             f"and enddate: {voting_create_response.end_date} !"
             f"Continue with adding movie nominations..."
         )
     else:
         logger.info(
-            f"creating a new voting for group({group_create_response.group_id}) failed"
+            f"creating a new voting for group {group_create_response.group_id} failed"
         )
 
     movie_id1 = group_repository.movie_suggestions_by_group(
@@ -263,7 +270,7 @@ if __name__ == "__main__":
             "All users have nominated for all movies in the group! Continuing with voting..."
         )
     else:
-        logger.info("Error: not all users have nominated movies yet")
+        logger.error("not all users have nominated movies yet")
 
     logger.info("Starting voting process...")
 
