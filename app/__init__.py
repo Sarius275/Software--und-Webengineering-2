@@ -33,6 +33,7 @@ def create_app():
         movie_routes,
         profile_routes,
         pwa_routes,
+        voting_routes,
     )
 
     app = Flask(__name__, template_folder="templates")
@@ -113,6 +114,7 @@ def create_app():
     app.register_blueprint(movie_routes.bp)
     app.register_blueprint(profile_routes.bp)
     app.register_blueprint(pwa_routes.bp)
+    app.register_blueprint(voting_routes.bp)
 
     # Context processor for injecting settings into templates
     # This is only used to add DEV_MODE to context so that

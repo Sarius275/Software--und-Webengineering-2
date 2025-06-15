@@ -17,7 +17,12 @@ from app.models.group.requests import (
     GroupRemoveMovieSuggestionRequestModel,
 )
 from app.models.user.requests import UserRequestModel
+from app.models.voting.requests import (
+    VotingsByGroupRequestModel,
+    VotingCreateRequestModel,
+)
 import uuid
+from datetime import datetime, date
 
 bp = Blueprint("group_routes", __name__, url_prefix="/groups")
 
@@ -167,11 +172,52 @@ def view_group(group_id):
 
     current_user_id = get_jwt_identity()
 
+    # --- Voting information -------------------------------------------------
+    from app.repositories import voting_repo as _voting_repo
+
+    voting_repository = _voting_repo()
+
+    active_votings: list[dict] | None = None
+    if voting_repository:
+        active_votings_raw = voting_repository.active_votings_by_group(
+            VotingsByGroupRequestModel(group_id=group_id)
+        )
+
+        if active_votings_raw:
+            active_votings = []
+            for v in active_votings_raw:
+                progress_percent, votes_cast, votes_expected = (
+                    voting_repository.voting_progress(v.voting_id)
+                )
+
+                # Check if current user has already nominated a movie for this voting
+                user_has_nominated = voting_repository.user_has_nominated_for_voting(
+                    voting_id=v.voting_id, user_id=current_user_id
+                )
+
+                active_votings.append(
+                    {
+                        "voting": v,
+                        "progress_percent": progress_percent,
+                        "votes_cast": votes_cast,
+                        "votes_expected": votes_expected,
+                        "user_has_nominated": user_has_nominated,
+                    }
+                )
+
+    # Get completed votings with winning movies
+    completed_votings = voting_repository.completed_votings_by_group(
+        VotingsByGroupRequestModel(group_id=group_id)
+    )
+
     return render_template(
         "groups/view.html",
         group=group,
         suggestions=suggestion_items,
         current_user_id=current_user_id,
+        user_is_authenticated=bool(current_user_id),
+        active_votings=active_votings,
+        completed_votings=completed_votings,
     )
 
 
@@ -591,3 +637,101 @@ def remove_movie_from_group():
         return jsonify({"error": "Unable to remove movie from group"}), 400
 
     return jsonify({"message": "Movie removed from group"}), 200
+
+
+@bp.route("/<string:group_id>/create-voting", methods=["POST"])
+@jwt_required()
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Create a new voting session for a group (creator only)",
+        "parameters": [
+            {
+                "name": "group_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "ID of the group to create voting for",
+            },
+            {
+                "name": "body",
+                "in": "body",
+                "required": True,
+                "schema": {
+                    "type": "object",
+                    "required": ["end_date"],
+                    "properties": {
+                        "end_date": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "End date for the voting (YYYY-MM-DD)",
+                        },
+                    },
+                },
+                "description": "Voting creation data",
+            },
+        ],
+        "responses": {
+            201: {"description": "Voting created successfully"},
+            400: {"description": "Invalid request data"},
+            403: {"description": "Only group creator can create votings"},
+            404: {"description": "Group not found"},
+        },
+    }
+)
+def create_voting(group_id: str):
+    """Create a new voting session for the group (creator only)."""
+    repository = group_repo()
+    current_user_id = get_jwt_identity()
+
+    # Check if group exists and user is the creator
+    group = repository.group_with_request_model(GroupRequestModel(group_id=group_id))
+    if not group:
+        return jsonify({"error": "Group not found"}), 404
+
+    if str(group.creator.user_id) != str(current_user_id):
+        return jsonify({"error": "Only the group creator can create votings"}), 403
+
+    # Parse request data
+    if not request.is_json:
+        return jsonify({"error": "JSON request body required"}), 400
+
+    data = request.get_json()
+    if not data or "end_date" not in data:
+        return jsonify({"error": "Missing 'end_date' in request body"}), 400
+
+    try:
+        end_date_str = data["end_date"]
+        end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+
+        # Validate that end date is in the future
+        if end_date <= date.today():
+            return jsonify({"error": "End date must be in the future"}), 400
+
+    except ValueError:
+        return jsonify({"error": "Invalid date format. Use YYYY-MM-DD"}), 400
+
+    # Create the voting
+    from app.repositories import voting_repo as _voting_repo
+
+    voting_repository = _voting_repo()
+
+    voting_response = voting_repository.create_voting(
+        VotingCreateRequestModel(
+            group_id=group_id,
+            start_date=date.today(),
+            end_date=end_date,
+        )
+    )
+
+    if not voting_response:
+        return jsonify({"error": "Failed to create voting"}), 400
+
+    return jsonify(
+        {
+            "message": "Voting created successfully",
+            "voting_id": voting_response.voting_id,
+            "start_date": voting_response.start_date.isoformat(),
+            "end_date": voting_response.end_date.isoformat(),
+        }
+    ), 201

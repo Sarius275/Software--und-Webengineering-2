@@ -32,12 +32,107 @@
                     <img src="{{ url_for('static', filename='images/' ~ (item.user.profile_picture or '1.webp')) }}" alt="{{ item.user.username }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
                     <div style="flex:1;display:flex;flex-direction:column;gap:var(--spacing-sm);">
                         <span style="font-size:var(--font-size-md);color:var(--color-text-primary);font-weight:500;">{{ item.user.username }}</span>
-                        {{ group_movie_card(item.movie, user_is_authenticated) }}
+                        {{ group_movie_card(item.movie, user_is_authenticated, active_votings) }}
                     </div>
                 </div>
             {% else %}
                 <p style="text-align:center;color:var(--color-text-muted);">No movie suggestions yet.</p>
             {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if current_user_id and group.creator and (current_user_id|string == group.creator.user_id|string) %}
+<section class="voting-creation-section" style="padding-top:var(--spacing-xl);">
+    <div class="container" style="max-width:640px;">
+        <h2 style="margin-bottom:var(--spacing-lg); font-size:var(--font-size-xl);">Create New Voting</h2>
+        <div class="settings-card" style="padding:var(--spacing-lg);">
+            <form id="create-voting-form" style="display:flex; flex-direction:column; gap:var(--spacing-md);">
+                <div style="display:flex; flex-direction:column; gap:var(--spacing-xs);">
+                    <label for="voting-end-date" style="font-weight:500; color:var(--color-text-primary);">End Date</label>
+                    <input type="date" id="voting-end-date" name="end_date" required 
+                           style="padding:var(--spacing-sm); border:var(--border-width) solid var(--color-border); border-radius:var(--border-radius-md); font-size:var(--font-size-md);">
+                </div>
+                <button type="submit" class="button button--primary" style="align-self:flex-start;">
+                    Create Voting
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="voting-section" style="padding-top:var(--spacing-xl);">
+    <div class="container" style="max-width:640px;">
+        <h2 style="margin-bottom:var(--spacing-lg); font-size:var(--font-size-xl);">Active Votings</h2>
+        <div style="display:flex; flex-direction:column; gap:var(--spacing-lg);">
+            {% if active_votings %}
+                {% for item in active_votings %}
+                <article class="settings-card" style="padding:var(--spacing-lg); display:flex; flex-direction:column; gap:var(--spacing-sm);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--spacing-lg); flex-wrap:wrap;">
+                        <div>
+                            <h3 style="margin:0; font-size:var(--font-size-lg);">Voting {{ loop.index }}</h3>
+                            <p style="color:var(--color-text-muted); font-size:var(--font-size-md);">
+                                {{ item.voting.start_date.strftime('%b %d, %Y') }} – {{ item.voting.end_date.strftime('%b %d, %Y') }}
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:var(--spacing-sm); align-items:center;">
+                            <a href="{{ url_for('voting_routes.voting_detail', voting_id=item.voting.voting_id) }}" class="button button--secondary">Open</a>
+                            {% if current_user_id and group.creator and (current_user_id|string == group.creator.user_id|string) %}
+                            <button class="button button--danger end-voting-btn" 
+                                data-voting-id="{{ item.voting.voting_id }}"
+                                title="End voting early">
+                                End Voting
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="group-match__progress-bar" style="height:6px; background-color:var(--color-border); border-radius:3px; overflow:hidden;">
+                        <div class="group-match__progress-fill" style="width: {{ item.progress_percent }}%; background-color:var(--color-primary); height:100%;"></div>
+                    </div>
+                    <span style="font-size:var(--font-size-xs); color:var(--color-text-placeholder);">{{ item.votes_cast }} / {{ item.votes_expected }} votes cast ({{ item.progress_percent }}%)</span>
+                </article>
+                {% endfor %}
+            {% else %}
+                <p style="text-align:center;color:var(--color-text-muted);">No active votings.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="completed-voting-section" style="padding-top:var(--spacing-xl);">
+    <div class="container" style="max-width:640px;">
+        <h2 style="margin-bottom:var(--spacing-lg); font-size:var(--font-size-xl);">Completed Votings</h2>
+        <div style="display:flex; flex-direction:column; gap:var(--spacing-lg);">
+            {% if completed_votings %}
+                {% for item in completed_votings %}
+                <article class="settings-card" style="padding:var(--spacing-lg); display:flex; flex-direction:column; gap:var(--spacing-sm);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--spacing-lg); flex-wrap:wrap;">
+                        <div style="flex:1;">
+                            <h3 style="margin:0; font-size:var(--font-size-lg);">
+                                <a href="{{ url_for('movie_routes.movie_detail', movie_id=item.winning_movie.movie_id) }}" 
+                                   style="color:var(--color-primary); text-decoration:none;">
+                                    {{ item.winning_movie.title }}
+                                </a>
+                            </h3>
+                            <p style="color:var(--color-text-muted); font-size:var(--font-size-md); margin:var(--spacing-xs) 0 0 0;">
+                                Winner • Ended {{ item.voting.end_date.strftime('%b %d, %Y') }}
+                            </p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:var(--spacing-sm);">
+                            <img src="https://image.tmdb.org/t/p/w92{{ item.winning_movie.poster_path }}" 
+                                 alt="{{ item.winning_movie.title }} poster"
+                                 style="width:40px; height:60px; border-radius:var(--border-radius-sm); object-fit:cover;"
+                                 onerror="this.src='{{ url_for('static', filename='images/poster_placeholder.svg') }}'">
+                            <a href="{{ url_for('movie_routes.movie_detail', movie_id=item.winning_movie.movie_id) }}" 
+                               class="button button--secondary">View Movie</a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            {% else %}
+                <p style="text-align:center;color:var(--color-text-muted);">No completed votings yet.</p>
+            {% endif %}
         </div>
     </div>
 </section>

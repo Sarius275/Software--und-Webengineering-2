@@ -27,6 +27,7 @@
             offset += suggestions.length;
             prependSuggestions(suggestions);
             attachRemoveEvents();
+            attachNominationEvents();
         } catch (err) {
             console.error("Error loading older suggestions:", err);
         } finally {
@@ -125,6 +126,160 @@
         });
     }
 
+    attachNominationEvents();
+
+    async function nominateMovie(votingId, movieId) {
+        try {
+            const res = await fetch("/votings/nominate-movie", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ voting_id: votingId, movie_id: movieId }),
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                showNotification("Movie nominated successfully!", "success");
+                // Reload the page to update the UI
+                window.location.reload();
+            } else {
+                showNotification(data.error || "Failed to nominate movie", "error");
+            }
+        } catch (error) {
+            console.error("Error nominating movie:", error);
+            showNotification("Network error occurred", "error");
+        }
+    }
+
+    function attachNominationEvents() {
+        // Handle nomination button clicks (opens modal)
+        document.querySelectorAll(".nominate-movie-btn").forEach((btn) => {
+            const movieId = btn.getAttribute("data-movie-id");
+            if (!movieId) return;
+            
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                const modal = document.getElementById(`voting-modal-${movieId}`);
+                if (modal) {
+                    modal.style.display = 'flex';
+                    modal.classList.add('is-visible');
+                    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+                }
+            });
+        });
+
+        // Handle voting option selection
+        document.querySelectorAll(".voting-option-btn").forEach((btn) => {
+            const votingId = btn.getAttribute("data-voting-id");
+            const movieId = btn.getAttribute("data-movie-id");
+            if (!votingId || !movieId) return;
+            
+            btn.addEventListener("click", async (e) => {
+                e.preventDefault();
+                await nominateMovie(votingId, movieId);
+                // Close modal after nomination
+                const modal = document.getElementById(`voting-modal-${movieId}`);
+                if (modal) {
+                    closeModal(modal);
+                }
+            });
+        });
+
+        // Handle modal close buttons
+        document.querySelectorAll(".voting-modal-close").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                const modal = btn.closest('.voting-selection-modal');
+                if (modal) {
+                    closeModal(modal);
+                }
+            });
+        });
+
+        // Handle clicking outside modal to close
+        document.querySelectorAll(".voting-selection-modal").forEach((modal) => {
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) {
+                    closeModal(modal);
+                }
+            });
+        });
+    }
+
+    function closeModal(modal) {
+        modal.classList.remove('is-visible');
+        document.body.style.overflow = ''; // Restore scrolling
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300); // Wait for transition to complete
+    }
+
+    // Voting creation functionality
+    const createVotingForm = document.getElementById("create-voting-form");
+    if (createVotingForm) {
+        // Set minimum date to tomorrow
+        const endDateInput = document.getElementById("voting-end-date");
+        if (endDateInput) {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            endDateInput.min = tomorrow.toISOString().split('T')[0];
+        }
+
+        createVotingForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(createVotingForm);
+            const endDate = formData.get("end_date");
+            
+            if (!endDate) {
+                showNotification("Please select an end date", "error");
+                return;
+            }
+
+            try {
+                const res = await fetch(`/groups/${window.GROUP_ID}/create-voting`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ end_date: endDate }),
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    showNotification("Voting created successfully!", "success");
+                    // Reload the page to show the new voting
+                    window.location.reload();
+                } else {
+                    showNotification(data.error || "Failed to create voting", "error");
+                }
+            } catch (error) {
+                console.error("Error creating voting:", error);
+                showNotification("Network error occurred", "error");
+            }
+        });
+    }
+
+    // Make showNotification globally available
+    window.showNotification = showNotification;
+
+
+    // Add CSS for notification animations
+    if (!document.querySelector("#notification-styles")) {
+        const style = document.createElement("style");
+        style.id = "notification-styles";
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
     window.addEventListener("scroll", () => {
         if (window.scrollY < SCROLL_THRESHOLD) {
             fetchOlder();
@@ -132,4 +287,47 @@
     });
 
     attachRemoveEvents();
+
+    // End voting functionality
+    function attachEndVotingEvents() {
+        document.querySelectorAll(".end-voting-btn").forEach((btn) => {
+            const votingId = btn.getAttribute("data-voting-id");
+            if (!votingId) return;
+            
+            btn.addEventListener("click", async (e) => {
+                e.preventDefault();
+                
+                // Confirm action
+                if (!confirm("Are you sure you want to end this voting early? This action cannot be undone.")) {
+                    return;
+                }
+                
+                try {
+                    const res = await fetch(`/votings/${votingId}/end`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin"
+                    });
+
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        showNotification("Voting ended successfully!", "success");
+                        // Reload the page to update the UI
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        showNotification(data.error || "Failed to end voting", "error");
+                    }
+                } catch (error) {
+                    console.error("Error ending voting:", error);
+                    showNotification("Network error occurred", "error");
+                }
+            });
+        });
+    }
+
+    // Initialize all event handlers
+    attachEndVotingEvents();
 })();

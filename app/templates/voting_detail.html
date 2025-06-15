@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "components/voting_movie_card.html" import voting_movie_card with context %}
+{% from "components/back_button.html" import back_button with context %}
+
+{% set active_page = '' %}
+
+{% block title %}Voting Details{% endblock %}
+
+{% block additional_scripts %}
+<script src="{{ url_for('static', filename='scripts/voting_detail.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+{{ back_button() }}
+<section class="hero">
+    <div class="container hero__container" style="max-width:640px;text-align:center;">
+        <h1 class="hero__title">Group Voting</h1>
+        <p class="hero__description">Assign points to each movie – highest number gets your top score.</p>
+    </div>
+</section>
+
+<section class="movie-section">
+    <div class="container" style="max-width:900px;">
+        {% if user_has_voted %}
+            <div style="text-align:center; background-color:var(--color-success-bg); border:1px solid var(--color-success-border); padding:var(--spacing-md); border-radius:var(--border-radius-md); margin-bottom:var(--spacing-xl);">
+                <p style="color:var(--color-text-primary); margin:0;">Your votes are saved! You can update them anytime before voting ends.</p>
+            </div>
+        {% endif %}
+        
+        <form id="voting-form" action="{{ url_for('voting_routes.submit_votes', voting_id=voting.voting_id) }}" method="post" style="display:flex; flex-direction:column; gap:var(--spacing-lg);">
+            <div class="voting-grid" style="display:grid; grid-template-columns:1fr; gap:var(--spacing-lg);">
+                {% for movie in movies %}
+                    {% set movie_id = movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id %}
+                    {{ voting_movie_card(movie, movies|length, existing_votes.get(movie_id), user_is_authenticated=True) }}
+                {% endfor %}
+            </div>
+
+            <div style="text-align:center; margin-top:var(--spacing-xl);">
+                <button type="submit" class="button button--primary" style="width:200px;">Submit Votes</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %} 

@@ -612,6 +612,63 @@ main {
     position: relative;
 }
 
+/* ---------------------------------------- */
+/* Voting Points Selector Component         */
+/* ---------------------------------------- */
+.voting-points-selector {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    flex-grow: 1;
+    width: 100%;
+}
+
+.voting-points-selector__label {
+    font-size: var(--font-size-md);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    margin: 0;
+}
+
+.voting-points-selector__select {
+    background-color: var(--color-input-bg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    color: var(--color-text-primary);
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-md);
+    transition: border-color 0.2s ease;
+    width: 100%;
+    height: 40px;
+}
+
+.voting-points-selector__select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-30);
+}
+
+.voting-points-selector__select:hover {
+    border-color: var(--color-text-placeholder);
+}
+
+/* Voting movie card specific styling */
+.voting-movie-card {
+    /* Additional styling for voting cards if needed */
+}
+
+/* Voting movie card specific styling */
+.voting-movie-card .movie-card__actions {
+    justify-content: flex-start;
+}
+
+/* Responsive voting points selector */
+@media (max-width: 767px) {
+    .voting-points-selector {
+        width: 100%;
+    }
+}
+
 .movie-card__poster-wrapper {
     flex-shrink: 0;
     width: calc(var(--movie-card-poster-width) + 2 * var(--spacing-md));
@@ -2774,4 +2831,177 @@ body.modal-open {
     opacity: 1;
     /* Tint icon to danger color for better contrast on red background */
     filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%) contrast(101%);
+}
+
+
+
+/* Nomination button styling - now uses standard button--icon styling */
+
+/* ---------------------------------------- */
+/* Voting Selection Modal                   */
+/* ---------------------------------------- */
+.voting-selection-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.voting-selection-modal.is-visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.voting-selection-content {
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius-xl);
+    padding: var(--spacing-xl);
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.voting-selection-content h3 {
+    font-size: var(--font-size-xl);
+    font-weight: 500;
+    margin: 0 0 var(--spacing-sm) 0;
+    color: var(--color-text-primary);
+}
+
+.voting-selection-content p {
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+    margin: 0 0 var(--spacing-lg) 0;
+}
+
+.voting-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+}
+
+.voting-option-btn {
+    background-color: var(--color-background);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    width: 100%;
+}
+
+.voting-option-btn:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-hover-over-highlighted);
+}
+
+.voting-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.voting-option-title {
+    font-size: var(--font-size-md);
+    font-weight: 500;
+    color: var(--color-text-primary);
+}
+
+.voting-option-date {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.voting-modal-close {
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: var(--font-size-md);
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.voting-modal-close:hover {
+    border-color: var(--color-text-placeholder);
+    background-color: var(--color-hover-over-highlighted);
+}
+
+/* Ensure nomination button uses standard styling (not primary colored) */
+.nominate-movie-btn {
+    /* Remove any custom styling - let it inherit from .button--icon */
+}
+
+/* ---------------------------------------- */
+/* Responsive Voting Modal                  */
+/* ---------------------------------------- */
+@media (max-width: 767px) {
+    .voting-selection-content {
+        max-width: 95%;
+        padding: var(--spacing-lg);
+    }
+    
+    .voting-selection-content h3 {
+        font-size: var(--font-size-lg);
+    }
+    
+    .voting-option-btn {
+        padding: var(--spacing-sm);
+    }
+    
+    .voting-option-title {
+        font-size: var(--font-size-sm);
+    }
+    
+    .voting-option-date {
+        font-size: var(--font-size-xs);
+    }
+}
+
+/* ---------------------------------------- */
+/* Danger Button Styling                    */
+/* ---------------------------------------- */
+.button--danger {
+    background-color: var(--color-danger);
+    color: white;
+    border: var(--border-width) solid var(--color-danger);
+}
+
+.button--danger:hover,
+.button--danger:focus {
+    background-color: var(--color-danger-hover, #dc2626);
+    border-color: var(--color-danger-hover, #dc2626);
+    transform: translateY(-1px);
+}
+
+.button--danger:active {
+    transform: translateY(0);
+}
+
+/* ---------------------------------------- */
+/* Completed Voting Cards                   */
+/* ---------------------------------------- */
+.completed-voting-section .settings-card {
+    transition: all 0.2s ease;
+}
+
+.completed-voting-section .settings-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }

@@ -194,13 +194,12 @@ if __name__ == "__main__":
     ]
 
     if all(example_movie_suggestions):
+        # MovieSuggestionResponseModel exposes the movie via `movie_response_model`
+        movie_titles = [
+            ms.movie_response_model.title for ms in example_movie_suggestions
+        ]
         logger.info(
-            f"User {login.username} has added the movies {
-                [
-                    title
-                    for title in [movie.title for movie in example_movie_suggestions]
-                ]
-            } to the group {group_create_response.title}"
+            f"User {login.username} has added the movies {movie_titles} to the group {group_create_response.title}"
         )
 
     # groups = group_repository.groups_by_user(
