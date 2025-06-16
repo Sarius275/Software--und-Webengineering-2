@@ -5,6 +5,8 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
 <script>
     window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
 </script>
+<script src="{{ url_for('static', filename='scripts/notifications.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/add_to_group.js') }}" defer></script>
 <script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
 {% endblock %} {% block content %}
 <section class="hero hero--home">

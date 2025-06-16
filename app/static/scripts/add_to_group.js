@@ -20,9 +20,26 @@
         overlay = document.createElement("div");
         overlay.id = "add-to-group-modal";
         overlay.className = "modal-overlay";
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        `;
 
         overlay.innerHTML = `
-            <div class="profile-image-selector" style="max-width:480px;">
+            <div class="profile-image-selector" style="max-width:480px; background-color: var(--color-surface); border-radius: var(--border-radius-xl); padding: var(--spacing-xl); border: 1px solid var(--color-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); width: 90%;">
                 <div class="profile-image-selector__header">
                     <h3 class="profile-image-selector__title">Add to Group</h3>
                     <button class="button button--icon" id="close-add-to-group-modal" style="border:none;background:transparent;">
@@ -61,15 +78,17 @@
 
     function showModal() {
         const overlay = getOrCreateModal();
-        overlay.classList.add("is-visible");
-        document.body.classList.add("modal-open");
+        overlay.style.visibility = 'visible';
+        overlay.style.opacity = '1';
+        document.body.style.overflow = 'hidden';
     }
 
     function hideModal() {
         const overlay = document.getElementById("add-to-group-modal");
         if (!overlay) return;
-        overlay.classList.remove("is-visible");
-        document.body.classList.remove("modal-open");
+        overlay.style.opacity = '0';
+        overlay.style.visibility = 'hidden';
+        document.body.style.overflow = '';
     }
 
     async function fetchGroups() {
@@ -142,7 +161,15 @@
             item.type = "button";
             item.className = "group-select-item";
             item.style.cssText =
-                "display:flex;align-items:center;width:100%;gap:var(--spacing-md);padding:var(--spacing-sm);border:1px solid var(--color-border);border-radius:var(--border-radius-md);background:none;cursor:pointer;";
+                "display:flex;align-items:center;width:100%;gap:var(--spacing-md);padding:var(--spacing-sm);border:1px solid var(--color-border);border-radius:var(--border-radius-md);background:none;cursor:pointer;transition:background-color 0.2s ease;";
+
+            // Add hover effect
+            item.addEventListener('mouseenter', () => {
+                item.style.backgroundColor = 'var(--color-hover-over-highlighted)';
+            });
+            item.addEventListener('mouseleave', () => {
+                item.style.backgroundColor = 'transparent';
+            });
 
             const avatar = document.createElement("img");
             avatar.src = `/static/images/${g.creator.profile_picture || "1.webp"}`;
@@ -163,6 +190,8 @@
 
     async function handleAddToGroupClick(evt) {
         evt.preventDefault();
+        console.log("Add to group clicked", evt.currentTarget); // Debug log
+        
         if (typeof window.USER_IS_AUTHENTICATED === "boolean" && !window.USER_IS_AUTHENTICATED) {
             if (typeof window.showNotification === "function") {
                 window.showNotification("Please log in to add movies to a group", "info");
@@ -173,6 +202,8 @@
         }
 
         const movieId = resolveMovieId(evt.currentTarget);
+        console.log("Resolved movie ID:", movieId); // Debug log
+        
         if (!movieId) {
             console.error("Could not determine movie ID");
             return;
@@ -180,14 +211,38 @@
 
         currentMovieId = movieId;
 
-        getOrCreateModal();
-        const groups = await fetchGroups();
-        populateModal(groups, movieId);
-        showModal();
+        try {
+            getOrCreateModal();
+            const groups = await fetchGroups();
+            console.log("Fetched groups:", groups); // Debug log
+            populateModal(groups, movieId);
+            showModal();
+        } catch (error) {
+            console.error("Error showing add to group modal:", error);
+        }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function attachEventListeners() {
+        console.log("Attaching add to group event listeners");
         const buttons = document.querySelectorAll(".add-to-group-btn");
-        buttons.forEach((btn) => btn.addEventListener("click", handleAddToGroupClick));
-    });
+        console.log("Found add to group buttons:", buttons.length);
+        
+        buttons.forEach((btn, index) => {
+            console.log(`Attaching listener to button ${index + 1}:`, btn);
+            // Remove existing listener to avoid duplicates
+            btn.removeEventListener("click", handleAddToGroupClick);
+            btn.addEventListener("click", handleAddToGroupClick);
+        });
+    }
+
+    // Initial attachment on DOM ready
+    if (document.readyState === 'loading') {
+        document.addEventListener("DOMContentLoaded", attachEventListeners);
+    } else {
+        // DOM is already loaded
+        attachEventListeners();
+    }
+
+    // Also expose function globally for dynamic content
+    window.attachAddToGroupListeners = attachEventListeners;
 })();

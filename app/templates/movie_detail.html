@@ -9,6 +9,8 @@
 <script>
     window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
 </script>
+
+<script src="{{ url_for('static', filename='scripts/add_to_group.js') }}" defer></script>
 <script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
 {% endblock %}
 
