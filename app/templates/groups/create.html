@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/back_button.html" import back_button with context %}
+{% from "components/action_button.html" import action_button with context %}
 
 {% set active_page = 'groups' %}
 
@@ -19,7 +20,7 @@
                 <p style="font-size:var(--font-size-lg); color:var(--color-text-secondary);">Group created successfully!</p>
                 <input type="text" readonly value="{{ invite_link }}" style="width:100%; padding:var(--spacing-sm); background:var(--color-background); border:1px solid var(--color-border); border-radius:var(--border-radius-md); color:var(--color-text-primary); font-size:var(--font-size-md);" onclick="this.select(); document.execCommand('copy');">
                 <p style="margin-top:var(--spacing-xs); font-size:var(--font-size-sm); color:var(--color-text-muted);">Click the link to copy & share.</p>
-                <a href="{{ url_for('group_routes.list_groups') }}" class="button button--secondary" style="margin-top:var(--spacing-md);">Back to Groups</a>
+                {{ action_button('Back to Groups', href=url_for('group_routes.list_groups')) }}
             </div>
         {% else %}
             <form action="{{ url_for('group_routes.create_group') }}" method="post" style="margin-top:var(--spacing-xl); display:flex; flex-direction:column; gap:var(--spacing-md);">
@@ -28,7 +29,7 @@
                 {% endif %}
                 <label for="title" style="font-size:var(--font-size-md); text-align:left;">Group Title</label>
                 <input type="text" id="title" name="title" placeholder="e.g., Sci-Fi Saturdays" maxlength="32" required class="auth-form__input" />
-                <button type="submit" class="button button--primary" style="align-self:center; width:200px;">Create Group</button>
+                {{ action_button('Create Group', variant='primary', type='submit') }}
             </form>
         {% endif %}
     </div>

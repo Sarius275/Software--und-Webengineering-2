@@ -1,0 +1,49 @@
+{% macro action_button(text, href=none, icon=none, variant='secondary', size='header', extra_classes='', onclick=none, id=none, type='button', disabled=false, data_attrs={}) %}
+{#
+  Action Button Component
+  
+  Parameters:
+  - text: Button text content
+  - href: If provided, renders as link instead of button
+  - icon: Icon filename (without path), e.g. 'icon-settings.svg'
+  - variant: 'primary', 'secondary', 'danger', 'danger-light', 'success', 'success-light'
+  - size: 'sm', 'header' (default), 'large', 'hero'
+  - extra_classes: Additional CSS classes
+  - onclick: JavaScript onclick handler
+  - id: Button ID attribute
+  - type: Button type (button, submit, etc.)
+  - disabled: Whether button is disabled
+  - data_attrs: Dictionary of data attributes
+#}
+
+{% set base_classes = 'button' %}
+{% set variant_class = 'button--' + variant %}
+{% set size_class = 'button--' + size if size != 'header' else '' %}
+{% set disabled_class = 'button--disabled' if disabled else '' %}
+{% set all_classes = [base_classes, variant_class, size_class, disabled_class, extra_classes] | select | join(' ') %}
+
+{% if href and not disabled %}
+  <a href="{{ href }}" 
+     class="{{ all_classes }}"
+     {% if id %}id="{{ id }}"{% endif %}
+     {% if onclick %}onclick="{{ onclick }}"{% endif %}
+     {% for key, value in data_attrs.items() %}data-{{ key }}="{{ value }}"{% endfor %}>
+    {% if icon %}
+      <img src="{{ url_for('static', filename='icons/' + icon) }}" alt="" class="icon icon--sm" />
+    {% endif %}
+    {{ text }}
+  </a>
+{% else %}
+  <button class="{{ all_classes }}"
+          type="{{ type }}"
+          {% if id %}id="{{ id }}"{% endif %}
+          {% if onclick %}onclick="{{ onclick }}"{% endif %}
+          {% if disabled %}disabled{% endif %}
+          {% for key, value in data_attrs.items() %}data-{{ key }}="{{ value }}"{% endfor %}>
+    {% if icon %}
+      <img src="{{ url_for('static', filename='icons/' + icon) }}" alt="" class="icon icon--sm" />
+    {% endif %}
+    {{ text }}
+  </button>
+{% endif %}
+{% endmacro %} 

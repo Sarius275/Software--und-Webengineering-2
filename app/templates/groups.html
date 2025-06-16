@@ -1,10 +1,10 @@
 {% extends "base.html" %}
+{% from "components/action_button.html" import action_button with context %}
 
 {% set active_page = 'groups' %}
 
-{% block title %}Explore Movies - MovieMatcher{% endblock %}
-{% block description %}Discover new movies, explore genres, and find your next favorite film with
-    MovieMatcher.{% endblock %}
+{% block title %}Your Groups - MovieMatcher{% endblock %}
+{% block description %}Manage your movie groups and create new ones with friends for collaborative voting.{% endblock %}
 
 {% block additional_scripts %}
 <script>
@@ -43,22 +43,22 @@
                                         <h3 class="group-card__title">{{ group.title }}</h3>
                                     </a>
                                     <div class="group-card__header-actions">
-                                        <button class="button button--icon create-invite-btn" data-group-id="{{ group.group_id }}" title="Create invite link">
-                                            <img src="{{ url_for('static', filename='icons/icon-invite.svg') }}" alt="Invite" class="icon icon--md" />
+                                        <button class="button button--icon button--sm create-invite-btn" data-group-id="{{ group.group_id }}" title="Invite members">
+                                            <img src="{{ url_for('static', filename='icons/icon-share.svg') }}" alt="Invite" class="icon icon--sm" />
                                         </button>
 
                                         {% if current_user_id and group.creator and (current_user_id|string) == (group.creator.user_id|string) %}
-                                            <a href="{{ url_for('group_routes.manage_group', group_id=group.group_id) }}" class="button button--icon" title="Group settings">
-                                                <img src="{{ url_for('static', filename='icons/icon-settings.svg') }}" alt="Settings" class="icon icon--md" />
-                                            </a>
+                                        <a href="{{ url_for('group_routes.manage_group', group_id=group.group_id) }}" class="button button--icon button--sm" title="Group settings">
+                                            <img src="{{ url_for('static', filename='icons/icon-settings.svg') }}" alt="Settings" class="icon icon--sm" />
+                                        </a>
                                         {% endif %}
 
-                                        <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}" class="button button--icon" aria-label="View group" title="View group">
-                                            <img src="{{ url_for('static', filename='icons/icon-arrow.svg') }}" alt="View" class="icon icon--md"/>
+                                        <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}" class="button button--icon button--sm" title="View group">
+                                            <img src="{{ url_for('static', filename='icons/icon-arrow.svg') }}" alt="View" class="icon icon--sm" />
                                         </a>
 
-                                        <button class="button button--icon leave-group-btn" data-group-id="{{ group.group_id }}" title="Leave group" style="border-color: var(--color-danger);">
-                                            <img src="{{ url_for('static', filename='icons/icon-leave.svg') }}" alt="Leave" class="icon icon--md"/>
+                                        <button class="button button--icon button--sm leave-group-btn" data-group-id="{{ group.group_id }}" title="Leave group" style="border-color: var(--color-danger-border); background-color: var(--color-danger-bg);">
+                                            <img src="{{ url_for('static', filename='icons/icon-leave.svg') }}" alt="Leave" class="icon icon--sm" style="filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%) contrast(101%);" />
                                         </button>
                                     </div>
                                 </div>
@@ -95,13 +95,11 @@
         <div class="profile-image-selector" style="max-width:480px;">
             <div class="profile-image-selector__header">
                 <h3 class="profile-image-selector__title">Group Invite Link</h3>
-                <button id="close-invite-modal" class="button button--icon" style="border: none; background: transparent;">
-                    <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Close" style="transform: rotate(45deg); width: 20px; height: 20px;" />
-                </button>
+                {{ action_button('Close', size='sm', icon='icon-plus.svg', id='close-invite-modal', extra_classes='modal-close', onclick='', data_attrs={'style': 'transform: rotate(45deg);'}) }}
             </div>
             <div style="display:flex; flex-direction:column; gap:var(--spacing-md);">
                 <input type="text" id="invite-link-input" readonly class="auth-form__input" value="" />
-                <button id="copy-invite-link-btn" class="button button--primary">Copy Link</button>
+                {{ action_button('Copy Link', variant='primary', id='copy-invite-link-btn') }}
             </div>
         </div>
     </div>

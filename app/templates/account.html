@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/back_button.html" import back_button with context %}
+{% from "components/action_button.html" import action_button with context %}
 
 {% set active_page = 'account' %}
 
@@ -47,16 +48,16 @@
                             <div class="avatar-upload-group">
                                 <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}"
                                     alt="Current profile avatar" class="avatar-upload__image" id="current-profile-img">
-                                <button type="button" id="change-avatar-btn" class="button button--link">Change</button>
+                                {{ action_button('Change', variant='secondary', size='sm', id='change-avatar-btn', extra_classes='button--link') }}
                             </div>
                             <div class="user-details-group">
                                 <div class="form-group">
                                     <label class="form-label">Username</label>
-                                    <p class="form-help-text" style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">{{ user.username }}</p>
+                                    <div class="form-text-display">{{ user.username }}</div>
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">Email</label>
-                                    <p class="form-help-text" style="font-size: 12px; color: var(--color-text-muted); margin-top: 4px;">{{ user.email }}</p>
+                                    <label class="form-label">Email Address</label>
+                                    <div class="form-text-display">{{ user.email }}</div>
                                 </div>
                             </div>
                         </div>
@@ -89,8 +90,8 @@
                         <div id="password-success" class="password-success" style="display: none;"></div>
                     </div>
                     <div class="settings-card__footer">
-                        <button type="button" class="button button--secondary" id="cancel-password-btn">Cancel</button>
-                        <button type="button" class="button button--primary" id="save-password-btn">Save Password</button>
+                        {{ action_button('Cancel', id='cancel-password-btn') }}
+                        {{ action_button('Save Password', variant='primary', id='save-password-btn') }}
                     </div>
                 </div>
 
@@ -101,7 +102,7 @@
                     <div class="settings-card__content">
                         <p class="settings-card__subtitle">These actions are permanent and cannot be undone.
                         </p>
-                        <a href="{{ url_for('auth_routes.logout') }}" class="button button--danger button--header" style="align-self: flex-start;">Log Out</a>
+                        {{ action_button('Log Out', href=url_for('auth_routes.logout'), variant='danger') }}
                     </div>
                 </div>
             </main>
@@ -111,9 +112,7 @@
             <div class="profile-image-selector">
                 <div class="profile-image-selector__header">
                     <h3 class="profile-image-selector__title">Choose Profile Picture</h3>
-                    <button id="close-selector-btn" class="button button--icon" style="border: none; background: transparent;">
-                        <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Close" style="transform: rotate(45deg); width: 20px; height: 20px;" />
-                    </button>
+                    {{ action_button('Close', size='sm', icon='icon-plus.svg', id='close-selector-btn', extra_classes='modal-close', data_attrs={'style': 'transform: rotate(45deg);'}) }}
                 </div>
                 <div class="profile-image-grid">
                     {% for picture in ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp', '6.webp', '7.webp',

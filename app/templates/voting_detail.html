@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/voting_movie_card.html" import voting_movie_card with context %}
 {% from "components/back_button.html" import back_button with context %}
+{% from "components/action_button.html" import action_button with context %}
 
 {% set active_page = '' %}
 
@@ -36,7 +37,7 @@
             </div>
 
             <div style="text-align:center; margin-top:var(--spacing-xl);">
-                <button type="submit" class="button button--primary" style="width:200px;">Submit Votes</button>
+                {{ action_button('Submit Votes', variant='primary', type='submit', size='large') }}
             </div>
         </form>
     </div>

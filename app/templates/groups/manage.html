@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/back_button.html" import back_button with context %}
+{% from "components/action_button.html" import action_button with context %}
 
 {% set active_page = 'groups' %}
 
@@ -12,7 +13,7 @@
     <div class="container hero__container" style="max-width:640px; text-align:center;">
         <h1 class="hero__title">Manage Group</h1>
         <p class="hero__description">Update the group title and manage members.</p>
-        <a href="{{ url_for('group_routes.list_groups') }}" class="button button--secondary" style="margin-top:var(--spacing-md);">Back to Groups</a>
+        {{ action_button('Back to Groups', href=url_for('group_routes.list_groups')) }}
     </div>
 </section>
 
@@ -29,8 +30,8 @@
                     <input type="text" id="title" name="title" value="{{ group.title }}" maxlength="32" required class="form-input" />
                 </div>
                 <div class="settings-card__footer" style="justify-content:flex-end;">
-                    <a href="{{ url_for('group_routes.list_groups') }}" class="button button--secondary" style="margin-right:var(--spacing-sm);">Cancel</a>
-                    <button type="submit" class="button button--primary">Save Changes</button>
+                    {{ action_button('Cancel', href=url_for('group_routes.list_groups')) }}
+                    {{ action_button('Save Changes', variant='primary', type='submit') }}
                 </div>
             </form>
         </div>
@@ -47,9 +48,7 @@
                             <img src="{{ url_for('static', filename='images/' ~ (member.profile_picture or '1.webp')) }}" alt="{{ member.username }}" class="member-row__avatar" />
                             <span class="member-row__name">{{ member.username }}</span>
                             <form action="{{ url_for('group_routes.remove_member', group_id=group.group_id, member_id=member.user_id) }}" method="post" style="margin:0;">
-                                <button type="submit" class="button button--icon leave-group-btn" title="Remove member">
-                                    <img src="{{ url_for('static', filename='icons/icon-leave.svg') }}" alt="Remove" class="icon icon--md" />
-                                </button>
+                                {{ action_button('Remove', variant='danger-light', size='sm', icon='icon-leave.svg', type='submit') }}
                             </form>
                         </div>
                     {% endif %}
