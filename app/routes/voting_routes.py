@@ -237,6 +237,12 @@ def nominate_movie():
             {"error": "You have already nominated a movie for this voting session"}
         ), 400
 
+    # Check if movie is already nominated by another user in this voting
+    if repository.is_movie_already_in_voting(voting_id=voting_id, movie_id=movie_id):
+        return jsonify(
+            {"error": "This movie has already been nominated in this voting session"}
+        ), 400
+
     # Nominate the movie
     success = repository.nominate_movie(
         NominateMovieRequestModel(
@@ -250,6 +256,70 @@ def nominate_movie():
         return jsonify({"error": "Failed to nominate movie"}), 400
 
     return jsonify({"message": "Movie nominated successfully"}), 200
+
+
+@bp.route("/<string:voting_id>/check-movie/<int:movie_id>", methods=["GET"])
+@jwt_required()
+@swag_from(
+    {
+        "tags": ["Votings"],
+        "summary": "Check if a movie is already nominated in a voting session",
+        "parameters": [
+            {
+                "name": "voting_id",
+                "in": "path",
+                "schema": {"type": "string"},
+                "required": True,
+                "description": "ID of the voting session",
+            },
+            {
+                "name": "movie_id",
+                "in": "path",
+                "schema": {"type": "integer"},
+                "required": True,
+                "description": "ID of the movie to check",
+            },
+        ],
+        "responses": {
+            200: {"description": "Check result returned successfully"},
+            404: {"description": "Voting session not found"},
+        },
+    }
+)
+def check_movie_in_voting(voting_id: str, movie_id: int):
+    """Check if a movie is already nominated in a voting session."""
+    repository = voting_repo()
+    current_user_id = get_jwt_identity()
+
+    # Check if voting exists
+    voting_obj = repository._voting(voting_id=voting_id)  # pylint: disable=protected-access
+    if not voting_obj:
+        return jsonify({"error": "Voting session not found"}), 404
+
+    # Check if movie is already nominated in this voting
+    is_already_nominated = repository.is_movie_already_in_voting(
+        voting_id=voting_id, movie_id=movie_id
+    )
+
+    # Check if current user has already nominated a movie for this voting
+    user_already_nominated = repository.user_has_nominated_for_voting(
+        voting_id=voting_id, user_id=current_user_id
+    )
+
+    return jsonify(
+        {
+            "movie_already_nominated": is_already_nominated,
+            "user_already_nominated": user_already_nominated,
+            "can_nominate": not is_already_nominated and not user_already_nominated,
+            "message": (
+                "This movie has already been nominated"
+                if is_already_nominated
+                else "You have already nominated a movie for this voting"
+                if user_already_nominated
+                else "Movie can be nominated"
+            ),
+        }
+    ), 200
 
 
 @bp.route("/<string:voting_id>/end", methods=["POST"])

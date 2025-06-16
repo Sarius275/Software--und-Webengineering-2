@@ -561,8 +561,74 @@
         });
     }
 
+    async function checkMovieInVoting(votingId, movieId) {
+        try {
+            const response = await fetch(`/votings/${votingId}/check-movie/${movieId}`, {
+                method: "GET",
+                credentials: "same-origin",
+            });
+
+            if (response.ok) {
+                return await response.json();
+            } else {
+                console.error("Error checking movie in voting:", response.status);
+                return null;
+            }
+        } catch (error) {
+            console.error("Error checking movie in voting:", error);
+            return null;
+        }
+    }
+
+    async function updateVotingOptions(modal, movieId) {
+        const votingOptions = modal.querySelectorAll(".voting-option-btn");
+        
+        // Check each voting option for this movie
+        for (const optionBtn of votingOptions) {
+            const votingId = optionBtn.getAttribute("data-voting-id");
+            if (!votingId) continue;
+
+            const checkResult = await checkMovieInVoting(votingId, movieId);
+            
+            if (checkResult) {
+                if (!checkResult.can_nominate) {
+                    // Disable the button and show why
+                    optionBtn.disabled = true;
+                    optionBtn.style.opacity = '0.5';
+                    optionBtn.style.cursor = 'not-allowed';
+                    optionBtn.style.backgroundColor = 'var(--color-border)';
+                    optionBtn.style.color = 'var(--color-text-muted)';
+                    
+                    // Update the button text to show why it's disabled
+                    const infoDiv = optionBtn.querySelector('.voting-option-info');
+                    if (infoDiv) {
+                        const titleSpan = infoDiv.querySelector('.voting-option-title');
+                        if (titleSpan && checkResult.movie_already_nominated) {
+                            titleSpan.textContent += ' (Already nominated)';
+                        } else if (titleSpan && checkResult.user_already_nominated) {
+                            titleSpan.textContent += ' (You already nominated)';
+                        }
+                    }
+                } else {
+                    // Ensure button is enabled
+                    optionBtn.disabled = false;
+                    optionBtn.style.opacity = '1';
+                    optionBtn.style.cursor = 'pointer';
+                }
+            }
+        }
+    }
+
     async function nominateMovie(votingId, movieId) {
         try {
+            // First check if the movie can be nominated
+            const checkResult = await checkMovieInVoting(votingId, movieId);
+            
+            if (checkResult && !checkResult.can_nominate) {
+                showNotification(checkResult.message, "error");
+                return;
+            }
+
             const response = await fetch("/votings/nominate-movie", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -590,10 +656,12 @@
             const movieId = btn.getAttribute("data-movie-id");
             if (!movieId) return;
             
-            btn.addEventListener("click", (e) => {
+            btn.addEventListener("click", async (e) => {
                 e.preventDefault();
                 const modal = document.getElementById(`voting-modal-${movieId}`);
                 if (modal) {
+                    // Check voting availability for this movie before showing modal
+                    await updateVotingOptions(modal, movieId);
                     showModal(modal);
                 }
             });

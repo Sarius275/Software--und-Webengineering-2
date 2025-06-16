@@ -179,7 +179,7 @@ class VotingRepository(Repository):
         )
 
         if not votings:
-            logger.info("No votings found for group %s", request_model.group_id)
+            logger.info(f"No votings found for group {request_model.group_id}")
             return None
 
         logger.info(f"Found {len(votings)} votings for group {request_model.group_id}")
@@ -538,6 +538,41 @@ class VotingRepository(Repository):
             .filter_by(voting_id=voting_id, user_id=user_id)
             .count()
         )
+
+    @Repository.with_session(
+        error_message="An error occurred when checking if movie is already in voting!",
+        exception_return_value=False,
+    )
+    def is_movie_already_in_voting(
+        self, voting_id: uuid, movie_id: int, session: Session
+    ) -> bool:
+        """
+        Check if a movie is already nominated in a voting session by any user.
+
+        Args:
+            voting_id (uuid): The ID of the voting session.
+            movie_id (int): The ID of the movie to check.
+            session (Session): The database session.
+
+        Returns:
+            bool: True if the movie is already nominated in this voting session, False otherwise.
+        """
+        logger.info(
+            f"Checking if movie {movie_id} is already nominated in voting {voting_id}"
+        )
+
+        nomination = (
+            session.query(voting_movie_nomination)
+            .filter_by(voting_id=voting_id, movie_id=movie_id)
+            .first()
+        )
+
+        is_nominated = nomination is not None
+        logger.info(
+            f"Movie {movie_id} {'is' if is_nominated else 'is not'} already nominated in voting {voting_id}"
+        )
+
+        return is_nominated
 
     @Repository.with_session(
         error_message="An error occurred when checking votes!",

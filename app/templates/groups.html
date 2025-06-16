@@ -95,7 +95,7 @@
         <div class="profile-image-selector" style="max-width:480px;">
             <div class="profile-image-selector__header">
                 <h3 class="profile-image-selector__title">Group Invite Link</h3>
-                {{ action_button('Close', size='sm', icon='icon-plus.svg', id='close-invite-modal', extra_classes='modal-close', onclick='', data_attrs={'style': 'transform: rotate(45deg);'}) }}
+                {{ action_button('Close', size='sm', icon='icon-close.svg', id='close-invite-modal', extra_classes='modal-close', onclick='', data_attrs={'style': 'transform: rotate(45deg);'}) }}
             </div>
             <div style="display:flex; flex-direction:column; gap:var(--spacing-md);">
                 <input type="text" id="invite-link-input" readonly class="auth-form__input" value="" />

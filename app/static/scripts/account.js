@@ -1,4 +1,12 @@
 document.addEventListener("DOMContentLoaded", function () {
+    console.log("Account.js DOM loaded"); // Debug log
+    
+    // Ensure modal is hidden initially
+    const modal = document.getElementById("profile-image-selector");
+    if (modal) {
+        modal.style.display = 'none';
+        console.log("Modal initially hidden");
+    }
     
     // --- Elements ---
     const changeAvatarBtn = document.getElementById("change-avatar-btn");
@@ -16,15 +24,36 @@ document.addEventListener("DOMContentLoaded", function () {
     const newPasswordInput = document.getElementById("new-password-input");
     const confirmPasswordInput = document.getElementById("confirm-password-input");
 
+    // Debug logging
+    console.log("Change avatar button:", changeAvatarBtn);
+    console.log("Profile selector modal:", profileSelector);
+    console.log("Close selector button:", closeSelectorBtn);
+    console.log("Image options count:", imageOptions.length);
+
 
     // --- Modal Logic ---
     function showModal() {
         console.log("Showing modal"); // Debug log
         if (profileSelector) {
+            // Add CSS class
             profileSelector.classList.add("is-visible");
+            
+            // Also ensure visibility with direct styles as fallback
+            profileSelector.style.display = 'flex';
+            profileSelector.style.position = 'fixed';
+            profileSelector.style.top = '0';
+            profileSelector.style.left = '0';
+            profileSelector.style.width = '100%';
+            profileSelector.style.height = '100%';
+            profileSelector.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+            profileSelector.style.zIndex = '1000';
+            profileSelector.style.justifyContent = 'center';
+            profileSelector.style.alignItems = 'center';
+            
             document.body.classList.add("modal-open");
             document.body.style.overflow = 'hidden';
             updateSelectedState();
+            console.log("Modal shown successfully");
         } else {
             console.error("Profile selector not found");
         }
@@ -34,21 +63,55 @@ document.addEventListener("DOMContentLoaded", function () {
         console.log("Hiding modal"); // Debug log
         if (profileSelector) {
             profileSelector.classList.remove("is-visible");
+            profileSelector.style.display = 'none';
             document.body.classList.remove("modal-open");
             document.body.style.overflow = '';
+            console.log("Modal hidden successfully");
         }
     }
 
-    if (changeAvatarBtn) {
-        console.log("Adding click listener to change avatar button");
-        changeAvatarBtn.addEventListener("click", function(e) {
-            console.log("Change avatar button clicked", e);
+    // Enhanced button attachment with multiple approaches
+    function attachChangeAvatarListener() {
+        const btn = document.getElementById("change-avatar-btn");
+        console.log("Attempting to attach listener to:", btn);
+        
+        if (btn) {
+            console.log("Adding click listener to change avatar button");
+            // Remove any existing listeners first
+            btn.removeEventListener("click", handleChangeAvatarClick);
+            btn.addEventListener("click", handleChangeAvatarClick);
+            console.log("Event listener attached successfully");
+            return true;
+        } else {
+            console.error("Change avatar button not found");
+            return false;
+        }
+    }
+    
+    function handleChangeAvatarClick(e) {
+        console.log("Change avatar button clicked!", e);
+        e.preventDefault();
+        e.stopPropagation();
+        showModal();
+    }
+    
+    // Try to attach the listener
+    if (!attachChangeAvatarListener()) {
+        // Fallback: try again after a short delay
+        setTimeout(() => {
+            console.log("Retrying button attachment...");
+            attachChangeAvatarListener();
+        }, 100);
+    }
+    
+    // Additional fallback: use event delegation
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.id === 'change-avatar-btn') {
+            console.log("Change avatar clicked via delegation");
             e.preventDefault();
             showModal();
-        });
-    } else {
-        console.error("Change avatar button not found");
-    }
+        }
+    });
     
     if (closeSelectorBtn) {
         closeSelectorBtn.addEventListener("click", function(e) {
@@ -272,4 +335,27 @@ document.addEventListener("DOMContentLoaded", function () {
     // --- Initial State ---
     updateSelectedState();
     console.log("Account.js initialization complete");
+    
+    // Global functions for debugging
+    window.testProfileModal = function() {
+        console.log("Testing profile modal...");
+        const btn = document.getElementById("change-avatar-btn");
+        const modal = document.getElementById("profile-image-selector");
+        console.log("Button:", btn);
+        console.log("Modal:", modal);
+        if (modal) {
+            showModal();
+        } else {
+            console.error("Modal not found!");
+        }
+    };
+    
+    window.debugProfileElements = function() {
+        console.log("=== Profile Elements Debug ===");
+        console.log("Change button:", document.getElementById("change-avatar-btn"));
+        console.log("Modal:", document.getElementById("profile-image-selector"));
+        console.log("Close button:", document.getElementById("close-selector-btn"));
+        console.log("Image options:", document.querySelectorAll(".profile-image-option").length);
+        console.log("Current profile img:", document.getElementById("current-profile-img"));
+    };
 });
