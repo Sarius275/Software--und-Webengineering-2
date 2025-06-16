@@ -111,7 +111,7 @@
                         <div style="flex:1;">
                             <h3 style="margin:0; font-size:var(--font-size-lg);">
                                 <a href="{{ url_for('movie_routes.movie_detail', movie_id=item.winning_movie.movie_id) }}" 
-                                   style="color:var(--color-primary); text-decoration:none;">
+                                   style="movie-card__title">
                                     {{ item.winning_movie.title }}
                                 </a>
                             </h3>
@@ -124,8 +124,6 @@
                                  alt="{{ item.winning_movie.title }} poster"
                                  style="width:40px; height:60px; border-radius:var(--border-radius-sm); object-fit:cover;"
                                  onerror="this.src='{{ url_for('static', filename='images/poster_placeholder.svg') }}'">
-                            <a href="{{ url_for('movie_routes.movie_detail', movie_id=item.winning_movie.movie_id) }}" 
-                               class="button button--secondary">View Movie</a>
                         </div>
                     </div>
                 </article>

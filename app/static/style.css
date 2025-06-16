@@ -1984,7 +1984,16 @@ label {
 
 .group-card__title {
     margin: 0;
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-title-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.15px;
+    color: var(--color-text-primary);
+}
+
+.group-card__title a {
+    color: var(--color-text-primary);
+    text-decoration: none;
 }
 
 .group-card--add {
@@ -2998,10 +3007,5 @@ body.modal-open {
 /* Completed Voting Cards                   */
 /* ---------------------------------------- */
 .completed-voting-section .settings-card {
-    transition: all 0.2s ease;
-}
-
-.completed-voting-section .settings-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    /* Animation removed */
 }
