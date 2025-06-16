@@ -216,3 +216,22 @@ def explore():
             search_query=search_query,
             page=page,
         )
+
+
+@bp.route("/how-it-works")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render how it works FAQ page",
+        "responses": {200: {"description": "How it works FAQ page content"}},
+    }
+)
+def how_it_works():
+    """
+    Handles GET requests to the how it works page.
+    Shows FAQ about how to use the MovieMatcher application.
+
+    Returns:
+        Response: Render HTML template for how it works page
+    """
+    return render_template("how_it_works.html", active_page="how_it_works")

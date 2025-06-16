@@ -121,9 +121,76 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Add real-time validation feedback
+    // Enhanced real-time validation and auto-swapping
     const selects = votingForm.querySelectorAll('.voting-points-selector__select');
+    
+    // Function to update visual indicators for all selects
+    function updateVisualIndicators() {
+        const allSelects = Array.from(selects);
+        const usedValues = new Set();
+        
+        // First pass: collect all used values
+        allSelects.forEach(select => {
+            if (select.value !== '') {
+                usedValues.add(select.value);
+            }
+        });
+        
+        // Second pass: update visual indicators
+        allSelects.forEach(select => {
+            const options = Array.from(select.options);
+            options.forEach(option => {
+                if (option.value !== '' && usedValues.has(option.value) && option.value !== select.value) {
+                    // This option is used by another movie
+                    option.style.backgroundColor = 'rgba(255, 193, 7, 0.2)';
+                    option.style.color = 'var(--color-warning)';
+                    option.style.fontWeight = '500';
+                } else {
+                    // Reset styles
+                    option.style.backgroundColor = '';
+                    option.style.color = '';
+                    option.style.fontWeight = '';
+                }
+            });
+        });
+    }
+    
+    // Function to auto-swap points when conflict occurs
+    function autoSwapPoints(changedSelect, newValue) {
+        const allSelects = Array.from(selects);
+        const conflictingSelect = allSelects.find(select => 
+            select !== changedSelect && select.value === newValue
+        );
+        
+        if (conflictingSelect) {
+            // Get the previous value of the changed select
+            const previousValue = changedSelect.getAttribute('data-previous-value') || '1';
+            
+            // Swap the values
+            conflictingSelect.value = previousValue;
+            
+            // Remove validation errors since we auto-fixed the conflict
+            conflictingSelect.style.borderColor = '';
+            changedSelect.style.borderColor = '';
+            
+            // Update visual indicators
+            updateVisualIndicators();
+            
+            // Show a subtle notification about the swap
+            // if (typeof window.showNotification === 'function') {
+            //     window.showNotification(
+            //         `Points automatically swapped between movies to avoid conflicts`, 
+            //         'info', 
+            //         2000
+            //     );
+            // }
+        }
+    }
+    
     selects.forEach(select => {
+        // Store initial value
+        select.setAttribute('data-previous-value', select.value);
+        
         select.addEventListener('change', function() {
             // Remove any existing error when user makes changes
             const existingError = document.querySelector('.voting-error');
@@ -131,19 +198,37 @@ document.addEventListener('DOMContentLoaded', function() {
                 existingError.remove();
             }
 
-            // Highlight duplicate selections
-            const allSelects = Array.from(selects);
             const currentValue = this.value;
+            const previousValue = this.getAttribute('data-previous-value');
+            
+            // Auto-swap if there's a conflict
+            if (currentValue !== '') {
+                autoSwapPoints(this, currentValue);
+            }
+            
+            // Update the stored previous value
+            this.setAttribute('data-previous-value', currentValue);
+            
+            // Update visual indicators for all selects
+            updateVisualIndicators();
+            
+            // Check for any remaining duplicates and highlight them
+            const allSelects = Array.from(selects);
+            let hasConflicts = false;
             
             allSelects.forEach(otherSelect => {
                 if (otherSelect !== this && otherSelect.value === currentValue && currentValue !== '') {
                     otherSelect.style.borderColor = 'var(--color-danger)';
                     this.style.borderColor = 'var(--color-danger)';
-                } else {
+                    hasConflicts = true;
+                } else if (!hasConflicts) {
                     otherSelect.style.borderColor = '';
                     this.style.borderColor = '';
                 }
             });
         });
     });
+    
+    // Initialize visual indicators on page load
+    updateVisualIndicators();
 }); 

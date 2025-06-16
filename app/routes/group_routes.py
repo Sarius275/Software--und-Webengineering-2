@@ -195,6 +195,9 @@ def view_group(group_id):
                     voting_id=v.voting_id, user_id=current_user_id
                 )
 
+                # Calculate days left until voting ends
+                days_left = (v.end_date - date.today()).days
+
                 active_votings.append(
                     {
                         "voting": v,
@@ -202,6 +205,9 @@ def view_group(group_id):
                         "votes_cast": votes_cast,
                         "votes_expected": votes_expected,
                         "user_has_nominated": user_has_nominated,
+                        "days_left": max(
+                            0, days_left
+                        ),  # Ensure days_left is never negative
                     }
                 )
 
