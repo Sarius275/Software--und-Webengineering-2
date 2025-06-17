@@ -215,12 +215,12 @@ main {
 }
 
 .header__logo-img {
-    height: 22px;
+    height: 16px;
     width: auto;
 }
 
 .header__logo-text {
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-l);
     font-weight: 500;
 }
 
