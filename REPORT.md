@@ -210,6 +210,10 @@ Ich habe mich gefreut, dass unser Test bestanden wurde und unsere App so Nutzerf
 Ich habe außerdem mit den anderen Zusammen die Ergebnisse ausgewertet und einen Teil der Auswertung geschrieben.  Jetzt geht es darum,
 vor der Präsentation noch einige Fehler auszubessern und einige Funktionen angenehmer für den User zu gestalten. Ein abschluss ist also in Sicht. 
 Yay!  
+
 ### Reflection Team Member: Marvin
+In diesem Sprint habe ich mich darum gekümmert, die Tabellenstruktur der MariaDB für die Streaming Provider und die Movie Genre. Dann habe ich Fabian noch unterstützt beim 
+Voting Repository. Ansonsten haben wir als Team den Usability Test geplant, durchgeführt und ausgewärtet.
+
 ### Reflection Team Member: Simon
 ### Reflection Team Member: Erik
