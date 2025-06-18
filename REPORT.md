@@ -216,4 +216,11 @@ In diesem Sprint habe ich mich darum gekümmert, die Tabellenstruktur der MariaD
 Voting Repository. Ansonsten haben wir als Team den Usability Test geplant, durchgeführt und ausgewärtet.
 
 ### Reflection Team Member: Simon
+In diesem Sprint habe ich die Explore Seite mit dem Recommendation Service verbunden. Daraufhin ist mir aufgefallen, dass die Likes nicht richtig angezeigt wurden
+und hatte dieses gefixt, bevor ich mich an die Integrationstests setzen musste, da durch meinen Merge die alten übernommen wurden und nicht die geupdateten, warum es
+kein MC gab, ist mir bis heute schleierhaft. Bevor wir zusammen den Usability Test geschrieben haben, war es meine Aufgabe mir nochmal die Vorlesung durchzugucken, welche 
+Usability Tests es gibt und diese den anderen kurz vorzustellen und im gleichen Zuge ein erstes Brainstorming machen, welcher Test sinnvoll ist. Ich bin echt stolz, dass wir
+es noch rechtzeitig geschaftt haben, alle Funktionen für den Usability Test fertig zu implementieren, denn wir hatten am Montag relativ kurz vorm Usability Test ein paar Sachen
+noch zu fixen, das hat Erik mit Bravour gemeistert, wir anderen konnten nicht groß helfen (Mussten es aber auch nicht). Ansonsten hab ich den Recommendation Service gereworked,
+da mir die alte Implementierung nicht mehr gefällt und ich dafür dann Zeit hatte. 
 ### Reflection Team Member: Erik
