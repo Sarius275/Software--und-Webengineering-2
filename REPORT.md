@@ -191,6 +191,25 @@ letztes Wochenende sehr viel um die Ohren, weswegen ich nicht mehr geschafft hab
 dass mein API-Key, den ich benutzt habe nur für Lesen ist, musste mir also den richtigen nochmal holen. Für den "Fehler" hab ich eine halbe Stunde gebraucht,
 da ich vorerst nicht verstanden hab, warum in der Pipeline kommt, dass der API_KEY invalid ist.
 
-# Reflection Team Member: Erik
+### Reflection Team Member: Erik
 
 In diesem Sprint habe ich angefangen, eines unserer Ziele zu implementieren, PWA funktioniert jetzt. Es hat zwar etwas länger gedauert, da ich kaum Ahnung davon hatte, aber mit ein paar Tutorials und etwas Code funktioniert die App jetzt auch offline (halbwegs). Ich habe außerdem einen Formatter für HTML, JS, CSS, MD, YAML usw. erstellt und die Grundstrukturen der Integrationstests aufgebaut. Das war ebenfalls sehr viel Arbeit, da ich zuvor noch nie Integrationstests geschrieben oder erstellt hatte. Zusätzlich habe ich das User-Repository mit Popularmovies und dem Repository verbunden, sodass nun die aktuellen Lieblingsfilme auf der Homepage angezeigt werden. Zusammengefasst habe ich viel geschafft, aber auch viel gelernt, da ich zahlreiche neue Dinge implementieren konnte.
+
+
+# Report for 19.06.2025
+
+### Reflection Team Member: Fabian
+In diesem Sprint habe ich das Voting aus dem letzen Sprint gefixt und mit großer Hilfe von Marvin erweitert. Das hat serh viel zeit in Anspruch genommen.
+Ich bin Marvin sehr dankbar, dass er mich hierbei auch so tatkräftig unterstützt hat. Ich glaube diesen Sprint haben wir alle
+viel mehr gemacht, als wir sollten. Unsere 20 std also lange überschritten. Es war stressig aber auch belohnend. Wir haben zusammen 
+den Usability test geschrieben, ich hab unsere Intentionen noch etwas herauskristallisiert und zum Ende hin, als sich noch einige Funktionen
+geändert haben den Test ensprechend angepasst. Wir haben einen Test vor dem Test durchgeführt, um zu gucken, ob alles klappt. Dann haben wir
+noch ein paar Fehler gefunden, die Erik schnell ausgebessert hat. Am Montag Abend haben wir unseren Test mit 5 anderen durchgeführt.
+Das hat sehr viel Spaß gemacht. Wir haben viel Feedback bekommen. Viel positives Feedback und auch viele konstruktive Kritik.
+Ich habe mich gefreut, dass unser Test bestanden wurde und unsere App so Nutzerfreundlich ist und unsere Features alle funktioniert haben.
+Ich habe außerdem mit den anderen Zusammen die Ergebnisse ausgewertet und einen Teil der Auswertung geschrieben.  Jetzt geht es darum,
+vor der Präsentation noch einige Fehler auszubessern und einige Funktionen angenehmer für den User zu gestalten. Ein abschluss ist also in Sicht. 
+Yay!  
+### Reflection Team Member: Marvin
+### Reflection Team Member: Simon
+### Reflection Team Member: Erik
