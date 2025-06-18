@@ -7,6 +7,142 @@
 {% block description %}Create a MovieMatcher account to find personalized movie picks and share with friends.{% endblock
 %}
 
+{% block additional_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm-password');
+    const emailFeedback = document.getElementById('email-feedback');
+    const passwordFeedback = document.getElementById('password-feedback');
+    const confirmPasswordFeedback = document.getElementById('confirm-password-feedback');
+
+    // Email validation
+    function validateEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+
+    // Password validation
+    function validatePassword(password) {
+        return password.length >= 8;
+    }
+
+    // Password match validation
+    function validatePasswordMatch(password, confirmPassword) {
+        return password === confirmPassword;
+    }
+
+    // Show feedback
+    function showFeedback(element, message, isValid) {
+        element.style.display = 'block';
+        element.textContent = message;
+        element.style.color = isValid ? 'var(--color-success)' : 'var(--color-danger)';
+        
+        // Update input border
+        const input = element.previousElementSibling;
+        if (input.classList.contains('password-requirements')) {
+            input = input.previousElementSibling;
+        }
+        input.style.borderColor = isValid ? 'var(--color-success)' : 'var(--color-danger)';
+    }
+
+    // Hide feedback
+    function hideFeedback(element) {
+        element.style.display = 'none';
+        // Reset input border
+        const input = element.previousElementSibling;
+        if (input.classList.contains('password-requirements')) {
+            input = input.previousElementSibling;
+        }
+        input.style.borderColor = '';
+    }
+
+    // Email input validation
+    emailInput.addEventListener('input', function() {
+        const email = this.value.trim();
+        if (email === '') {
+            hideFeedback(emailFeedback);
+            return;
+        }
+        
+        if (validateEmail(email)) {
+            showFeedback(emailFeedback, '✓ Valid email format', true);
+        } else {
+            showFeedback(emailFeedback, '✗ Please enter a valid email address', false);
+        }
+    });
+
+    // Password input validation
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        if (password === '') {
+            hideFeedback(passwordFeedback);
+            return;
+        }
+        
+        if (validatePassword(password)) {
+            showFeedback(passwordFeedback, '✓ Password meets requirements', true);
+        } else {
+            showFeedback(passwordFeedback, '✗ Password must be at least 8 characters long', false);
+        }
+
+        // Re-validate confirm password if it has content
+        if (confirmPasswordInput.value !== '') {
+            validateConfirmPassword();
+        }
+    });
+
+    // Confirm password validation
+    function validateConfirmPassword() {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        if (confirmPassword === '') {
+            hideFeedback(confirmPasswordFeedback);
+            return;
+        }
+        
+        if (validatePasswordMatch(password, confirmPassword)) {
+            showFeedback(confirmPasswordFeedback, '✓ Passwords match', true);
+        } else {
+            showFeedback(confirmPasswordFeedback, '✗ Passwords do not match', false);
+        }
+    }
+
+    confirmPasswordInput.addEventListener('input', validateConfirmPassword);
+
+    // Form submission validation
+    document.querySelector('.auth-form').addEventListener('submit', function(e) {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+
+        let isValid = true;
+
+        if (!validateEmail(email)) {
+            showFeedback(emailFeedback, '✗ Please enter a valid email address', false);
+            isValid = false;
+        }
+
+        if (!validatePassword(password)) {
+            showFeedback(passwordFeedback, '✗ Password must be at least 8 characters long', false);
+            isValid = false;
+        }
+
+        if (!validatePasswordMatch(password, confirmPassword)) {
+            showFeedback(confirmPasswordFeedback, '✗ Passwords do not match', false);
+            isValid = false;
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+{% endblock %}
+
 {% block content %}
 <section class="login-section">
     <div class="container login-container">
@@ -33,16 +169,22 @@
                     <label for="email" class="auth-form__label">Email</label>
                     <input type="email" id="email" name="email" class="auth-form__input" placeholder="Enter your email"
                         required />
+                    <div id="email-feedback" class="form-feedback" style="display: none; font-size: var(--font-size-sm); margin-top: var(--spacing-xs);"></div>
                 </div>
                 <div class="auth-form__group">
                     <label for="password" class="auth-form__label">Password</label>
                     <input type="password" id="password" name="password" class="auth-form__input"
-                        placeholder="Enter your password" required />
+                        placeholder="Enter your password" required minlength="8" />
+                    <div class="password-requirements" style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--spacing-xs);">
+                        Password must be at least 8 characters long
+                    </div>
+                    <div id="password-feedback" class="form-feedback" style="display: none; font-size: var(--font-size-sm); margin-top: var(--spacing-xs);"></div>
                 </div>
                 <div class="auth-form__group">
                     <label for="confirm-password" class="auth-form__label">Confirm Password</label>
                     <input type="password" id="confirm-password" name="confirm-password" class="auth-form__input"
                         placeholder="Confirm your password" required />
+                    <div id="confirm-password-feedback" class="form-feedback" style="display: none; font-size: var(--font-size-sm); margin-top: var(--spacing-xs);"></div>
                 </div>
                 {{ action_button('Sign Up', variant='primary', type='submit', size='large', extra_classes='auth-form__button') }}
                 <div class="auth-form__signup">

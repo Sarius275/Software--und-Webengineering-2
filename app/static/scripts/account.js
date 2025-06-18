@@ -73,7 +73,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // Enhanced button attachment with multiple approaches
     function attachChangeAvatarListener() {
         const btn = document.getElementById("change-avatar-btn");
-        console.log("Attempting to attach listener to:", btn);
+        const profileImg = document.getElementById("current-profile-img");
+        console.log("Attempting to attach listener to:", btn, profileImg);
         
         if (btn) {
             console.log("Adding click listener to change avatar button");
@@ -81,9 +82,19 @@ document.addEventListener("DOMContentLoaded", function () {
             btn.removeEventListener("click", handleChangeAvatarClick);
             btn.addEventListener("click", handleChangeAvatarClick);
             console.log("Event listener attached successfully");
-            return true;
         } else {
             console.error("Change avatar button not found");
+        }
+        
+        if (profileImg) {
+            console.log("Adding click listener to profile image");
+            // Remove any existing listeners first
+            profileImg.removeEventListener("click", handleChangeAvatarClick);
+            profileImg.addEventListener("click", handleChangeAvatarClick);
+            console.log("Profile image event listener attached successfully");
+            return true;
+        } else {
+            console.error("Profile image not found");
             return false;
         }
     }
@@ -106,8 +117,8 @@ document.addEventListener("DOMContentLoaded", function () {
     
     // Additional fallback: use event delegation
     document.addEventListener('click', function(e) {
-        if (e.target && e.target.id === 'change-avatar-btn') {
-            console.log("Change avatar clicked via delegation");
+        if (e.target && (e.target.id === 'change-avatar-btn' || e.target.id === 'current-profile-img')) {
+            console.log("Change avatar/profile image clicked via delegation");
             e.preventDefault();
             showModal();
         }

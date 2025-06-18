@@ -1,7 +1,9 @@
 {% macro group_movie_card(movie, user_is_authenticated=False, active_votings=None) %}
 {% set tmdb_image_base_url = 'https://image.tmdb.org/t/p/w500' %}
 <article class="movie-card"
-    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}">
+    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}"
+    style="cursor: pointer;" 
+    onclick="window.location.href='{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}';">
     <a href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}"
         class="movie-card__link">
         <div class="movie-card__poster-wrapper">
@@ -51,7 +53,7 @@
             <span class="genre-tag">Genre N/A</span>
             {% endif %}
         </div>
-        <div class="movie-card__actions">
+        <div class="movie-card__actions" onclick="event.stopPropagation();">
             {% if active_votings and user_is_authenticated %}
                 {% set available_votings = [] %}
                 {% for voting_item in active_votings %}
@@ -74,6 +76,9 @@
                         <div class="voting-selection-content">
                             <h3>Select Voting</h3>
                             <p>Choose which voting to nominate this movie for:</p>
+                            <div style="background-color: var(--color-text-placeholder); color: var(--color-text-primary); padding: var(--spacing-sm); border-radius: var(--border-radius-md); margin-bottom: var(--spacing-md); font-size: var(--font-size-sm);">
+                                ⚠️ <strong>Note:</strong> Nominating a movie for voting cannot be undone!
+                            </div>
                             <div class="voting-options">
                                 {% for voting_item in available_votings %}
                                 <button class="voting-option-btn" 

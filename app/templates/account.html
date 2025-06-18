@@ -47,7 +47,7 @@
                         <div class="profile-layout">
                             <div class="avatar-upload-group">
                                 <img src="{{ url_for('static', filename='images/' ~ user.profile_picture) }}"
-                                    alt="Current profile avatar" class="avatar-upload__image" id="current-profile-img">
+                                    alt="Current profile avatar" class="avatar-upload__image" id="current-profile-img" style="cursor: pointer;" title="Click to change profile picture">
                                 {{ action_button('Change', variant='secondary', size='sm', id='change-avatar-btn', extra_classes='button--link') }}
                             </div>
                             <div class="user-details-group">
