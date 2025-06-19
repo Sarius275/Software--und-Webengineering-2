@@ -7,9 +7,9 @@ document.addEventListener("DOMContentLoaded", function () {
         menuToggle.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
-            
+
             const isOpen = nav.classList.contains("is-open");
-            
+
             if (isOpen) {
                 // Close menu
                 menuToggle.classList.remove("is-active");

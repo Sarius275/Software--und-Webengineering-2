@@ -252,9 +252,17 @@ npm install
 
 ## DEV MODE
 
-Dev Mode is an environment variable set in .env file and is set to False by default. This simple setting disables the PWA functionality of the app by blocking the PWA requests and removes the PWA settings in the base header. This feature also changes the db connection from an MariaDB to a SQLite database. This allows the devs to just run the python app with eg. `flask run`or `python -m app.main` withouth having to run a mariadb container or just to run `docker compose up --build`, the app should now start instantly and implementing changes should be much faster.
+Dev Mode is an environment variable set in .env file and is set to False by
+default. This simple setting disables the PWA functionality of the app by
+blocking the PWA requests and removes the PWA settings in the base header. This
+feature also changes the db connection from an MariaDB to a SQLite database.
+This allows the devs to just run the python app with eg. `flask run`or
+`python -m app.main` withouth having to run a mariadb container or just to run
+`docker compose up --build`, the app should now start instantly and implementing
+changes should be much faster.
 
-To enable Dev Mode, set the `DEV_MODE` environment variable to `True` in the .env file.
+To enable Dev Mode, set the `DEV_MODE` environment variable to `True` in the
+.env file.
 
 ```bash
 DEV_MODE=True

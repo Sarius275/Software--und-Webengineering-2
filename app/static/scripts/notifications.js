@@ -31,14 +31,12 @@
         // Auto-dismiss
         setTimeout(() => {
             notification.classList.add("notification--hide");
-            notification.addEventListener(
-                "animationend",
-                () => notification.remove(),
-                { once: true }
-            );
+            notification.addEventListener("animationend", () => notification.remove(), {
+                once: true,
+            });
         }, duration);
     }
 
     // Expose globally
     window.showNotification = showNotification;
-})(); 
+})();

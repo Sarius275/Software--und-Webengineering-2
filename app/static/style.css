@@ -3019,31 +3019,44 @@ body.modal-open {
     animation: notify-slide-in 0.25s ease forwards;
 }
 
-.notification--success { border-left-color: var(--color-success); }
-.notification--error   { border-left-color: var(--color-danger); }
-.notification--warning { border-left-color: var(--color-text-placeholder); }
-.notification--info    { border-left-color: var(--color-primary); }
+.notification--success {
+    border-left-color: var(--color-success);
+}
+.notification--error {
+    border-left-color: var(--color-danger);
+}
+.notification--warning {
+    border-left-color: var(--color-text-placeholder);
+}
+.notification--info {
+    border-left-color: var(--color-primary);
+}
 
 .notification--hide {
     animation: notify-fade-out 0.3s ease forwards;
 }
 
 @keyframes notify-slide-in {
-    to { opacity: 1; transform: translateX(0); }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 @keyframes notify-fade-out {
-    to { opacity: 0; transform: translateX(20px); }
+    to {
+        opacity: 0;
+        transform: translateX(20px);
+    }
 }
 
 .button--dislike.button--active .icon {
     /* Increase icon visibility on active dislike, matching like behavior */
     opacity: 1;
     /* Tint icon to danger color for better contrast on red background */
-    filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%) contrast(101%);
+    filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%)
+        contrast(101%);
 }
-
-
 
 /* Nomination button styling - now uses standard button--icon styling */
 
@@ -3065,7 +3078,9 @@ body.modal-open {
     z-index: 1000;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
 }
 
 .voting-selection-modal.is-visible {
@@ -3166,26 +3181,23 @@ body.modal-open {
         max-width: 95%;
         padding: var(--spacing-lg);
     }
-    
+
     .voting-selection-content h3 {
         font-size: var(--font-size-lg);
     }
-    
+
     .voting-option-btn {
         padding: var(--spacing-sm);
     }
-    
+
     .voting-option-title {
         font-size: var(--font-size-sm);
     }
-    
+
     .voting-option-date {
         font-size: var(--font-size-xs);
     }
 }
-
-
-
 
 /* ---------------------------------------- */
 /* Group Detail Page                       */
@@ -3548,8 +3560,6 @@ body.modal-open {
     text-decoration: none;
 }
 
-
-
 .completed-voting__date {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -3609,7 +3619,9 @@ body.modal-open {
     z-index: 1000;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
 }
 
 .modal-overlay.is-visible {
@@ -3759,18 +3771,24 @@ body.modal-open {
 
 /* Skeleton Loading States */
 .skeleton {
-    background: linear-gradient(90deg, 
-        var(--color-background) 25%, 
-        var(--color-border) 50%, 
-        var(--color-background) 75%);
+    background: linear-gradient(
+        90deg,
+        var(--color-background) 25%,
+        var(--color-border) 50%,
+        var(--color-background) 75%
+    );
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.5s infinite;
     border-radius: var(--border-radius-md);
 }
 
 @keyframes skeleton-shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
 }
 
 .skeleton-voting-card {
@@ -3801,8 +3819,6 @@ body.modal-open {
     width: 60%;
 }
 
-
-
 /* Form Validation States */
 .form-group--error .form-input {
     border-color: var(--color-danger);
@@ -3824,8 +3840,6 @@ body.modal-open {
     display: block;
 }
 
-
-
 /* Responsive Modal Adjustments */
 @media (max-width: 767px) {
     .modal-content {
@@ -3833,45 +3847,45 @@ body.modal-open {
         max-width: none;
         margin: var(--spacing-md);
     }
-    
+
     .modal-content--large {
         width: 95%;
         max-height: 85vh;
     }
-    
+
     .modal-header {
         padding: var(--spacing-md) var(--spacing-lg);
     }
-    
+
     .modal-body {
         padding: var(--spacing-lg);
     }
-    
+
     .modal-title {
         font-size: var(--font-size-lg);
     }
-    
+
     .group-detail-grid {
         grid-template-columns: 1fr;
         gap: var(--spacing-lg);
     }
-    
+
     .group-detail-sidebar {
         order: -1;
     }
-    
+
     .group-section {
         margin-bottom: var(--spacing-md);
     }
-    
+
     .voting-card {
         padding: var(--spacing-md);
     }
-    
+
     .suggestion-item {
         padding: var(--spacing-sm);
     }
-    
+
     .member-item {
         padding: var(--spacing-sm);
     }
@@ -3881,26 +3895,26 @@ body.modal-open {
     .group-detail-header {
         text-align: center;
     }
-    
+
     .group-detail-hero {
         flex-direction: column;
         align-items: center;
         text-align: center;
     }
-    
+
     .group-detail-poster {
         margin-bottom: var(--spacing-md);
     }
-    
+
     .group-detail-actions {
         justify-content: center;
         flex-wrap: wrap;
     }
-    
+
     .modal-actions {
         flex-direction: column;
     }
-    
+
     .modal-actions .button {
         width: 100%;
     }

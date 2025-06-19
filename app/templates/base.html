@@ -1,125 +1,149 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"
+        />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta
+            name="description"
+            content="{% block description %}Personalized movie picks, seamless group voting, and stress-free streaming decisions.{% endblock %}"
+        />
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="description"
-        content="{% block description %}Personalized movie picks, seamless group voting, and stress-free streaming decisions.{% endblock %}" />
+        {% if not settings.DEV_MODE %}
+        <!-- PWA Meta Tags -->
+        <meta name="theme-color" content="#6d10ef" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="MovieMatcher" />
 
-    {% if not settings.DEV_MODE %}
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#6d10ef" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="MovieMatcher" />
-
-    <!-- PWA Links -->
-    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192x192.png') }}" />
-    <link rel="apple-touch-startup-image" href="{{ url_for('static', filename='icons/splash.png') }}" />
-    {% endif %}
-
-    <!-- Favicon -->
-    <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" type="image/x-icon" />
-
-    <!-- Resource Hints for Performance -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-    <link rel="dns-prefetch" href="https://image.tmdb.org" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
-
-    <!-- Google Fonts - Inter with optimized loading -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
-
-    <!-- Critical CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/pwa.css') }}" />
-
-    <title>{% block title %}MovieMatcher{% endblock %}</title>
-
-    <!-- Preload critical scripts -->
-    <link rel="preload" href="{{ url_for('static', filename='scripts/mobile_menu_toggle.js') }}" as="script" />
-    <link rel="preload" href="{{ url_for('static', filename='scripts/app.js') }}" as="script" />
-    <link rel="preload" href="{{ url_for('static', filename='scripts/notifications.js') }}" as="script" />
-</head>
-
-<body>
-    {% with active_page=active_page, user_is_authenticated=user_is_authenticated|default(false) %}
-    {% include 'components/header.html' %}
-    {% endwith %}
-
-    <main>
-        {% block content %}{% endblock %}
-    </main>
-
-    {% include 'components/footer.html' %}
-
-    <!-- Deferred Scripts -->
-    <script src="{{ url_for('static', filename='scripts/mobile_menu_toggle.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='scripts/app.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='scripts/add_to_group.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='scripts/notifications.js') }}" defer></script>
-    {% block additional_scripts %}{% endblock %}
-
-    <!-- Service Worker Registration -->
-    <script defer>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', async () => {
-                try {
-                    const registration = await navigator.serviceWorker.register('/service-worker.js');
-                    console.log('Service Worker registered successfully:', registration.scope);
-
-                    {% if not settings.DEV_MODE %}
-                    // Handle updates (only in production)
-                    registration.addEventListener('updatefound', () => {
-                        const newWorker = registration.installing;
-                        newWorker.addEventListener('statechange', () => {
-                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                // New content available, prompt user to refresh
-                                const updateMessage = 'New version available! Update now?';
-                                if (typeof window.showNotification === 'function') {
-                                    window.showNotification(updateMessage, 'info', 10000);
-                                } else if (confirm(updateMessage)) {
-                                    window.location.reload();
-                                }
-                            }
-                        });
-                    });
-                    {% endif %}
-                } catch (error) {
-                    console.error('Service Worker registration failed:', error);
-                }
-            });
-        }
-        
-        // PWA feature detection
-        window.PWA_FEATURES = {
-            dev_mode: {{ settings.DEV_MODE | tojson }},
-            service_worker: 'serviceWorker' in navigator,
-            push_notifications: 'PushManager' in window,
-            background_sync: 'SyncManager' in window,
-            badging: 'setAppBadge' in navigator,
-            web_share: 'share' in navigator,
-            standalone: window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone
-        };
-        
-        {% if settings.DEV_MODE %}
-        console.log('[PWA] Development mode - advanced PWA features disabled');
-        {% else %}
-        console.log('[PWA] Production mode - all PWA features enabled');
+        <!-- PWA Links -->
+        <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+        <link
+            rel="apple-touch-icon"
+            href="{{ url_for('static', filename='icons/icon-192x192.png') }}"
+        />
+        <link
+            rel="apple-touch-startup-image"
+            href="{{ url_for('static', filename='icons/splash.png') }}"
+        />
         {% endif %}
-        console.log('[PWA] Feature availability:', window.PWA_FEATURES);
-    </script>
 
-    <!-- Toast notification mount point -->
-    <div id="notification-container" class="notification-container"></div>
+        <!-- Favicon -->
+        <link
+            rel="icon"
+            href="{{ url_for('static', filename='icons/favicon.ico') }}"
+            type="image/x-icon"
+        />
 
-    {% block bottom_scripts %}{% endblock %}
-</body>
+        <!-- Resource Hints for Performance -->
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+        <link rel="dns-prefetch" href="https://image.tmdb.org" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
 
+        <!-- Google Fonts - Inter with optimized loading -->
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+            rel="stylesheet"
+        />
+
+        <!-- Critical CSS -->
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles/pwa.css') }}" />
+
+        <title>{% block title %}MovieMatcher{% endblock %}</title>
+
+        <!-- Preload critical scripts -->
+        <link
+            rel="preload"
+            href="{{ url_for('static', filename='scripts/mobile_menu_toggle.js') }}"
+            as="script"
+        />
+        <link rel="preload" href="{{ url_for('static', filename='scripts/app.js') }}" as="script" />
+        <link
+            rel="preload"
+            href="{{ url_for('static', filename='scripts/notifications.js') }}"
+            as="script"
+        />
+    </head>
+
+    <body>
+        {% with active_page=active_page, user_is_authenticated=user_is_authenticated|default(false)
+        %} {% include 'components/header.html' %} {% endwith %}
+
+        <main>{% block content %}{% endblock %}</main>
+
+        {% include 'components/footer.html' %}
+
+        <!-- Deferred Scripts -->
+        <script
+            src="{{ url_for('static', filename='scripts/mobile_menu_toggle.js') }}"
+            defer
+        ></script>
+        <script src="{{ url_for('static', filename='scripts/app.js') }}" defer></script>
+        <script src="{{ url_for('static', filename='scripts/add_to_group.js') }}" defer></script>
+        <script src="{{ url_for('static', filename='scripts/notifications.js') }}" defer></script>
+        {% block additional_scripts %}{% endblock %}
+
+        <!-- Service Worker Registration -->
+        <script defer>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', async () => {
+                    try {
+                        const registration = await navigator.serviceWorker.register('/service-worker.js');
+                        console.log('Service Worker registered successfully:', registration.scope);
+
+                        {% if not settings.DEV_MODE %}
+                        // Handle updates (only in production)
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // New content available, prompt user to refresh
+                                    const updateMessage = 'New version available! Update now?';
+                                    if (typeof window.showNotification === 'function') {
+                                        window.showNotification(updateMessage, 'info', 10000);
+                                    } else if (confirm(updateMessage)) {
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
+                        {% endif %}
+                    } catch (error) {
+                        console.error('Service Worker registration failed:', error);
+                    }
+                });
+            }
+
+            // PWA feature detection
+            window.PWA_FEATURES = {
+                dev_mode: {{ settings.DEV_MODE | tojson }},
+                service_worker: 'serviceWorker' in navigator,
+                push_notifications: 'PushManager' in window,
+                background_sync: 'SyncManager' in window,
+                badging: 'setAppBadge' in navigator,
+                web_share: 'share' in navigator,
+                standalone: window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone
+            };
+
+            {% if settings.DEV_MODE %}
+            console.log('[PWA] Development mode - advanced PWA features disabled');
+            {% else %}
+            console.log('[PWA] Production mode - all PWA features enabled');
+            {% endif %}
+            console.log('[PWA] Feature availability:', window.PWA_FEATURES);
+        </script>
+
+        <!-- Toast notification mount point -->
+        <div id="notification-container" class="notification-container"></div>
+
+        {% block bottom_scripts %}{% endblock %}
+    </body>
 </html>

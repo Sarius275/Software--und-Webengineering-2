@@ -68,7 +68,9 @@
         if (searchInput) {
             searchInput.addEventListener("input", () => {
                 const term = searchInput.value.trim().toLowerCase();
-                const filtered = !term ? cachedGroups : cachedGroups.filter(g => g.title.toLowerCase().includes(term));
+                const filtered = !term
+                    ? cachedGroups
+                    : cachedGroups.filter((g) => g.title.toLowerCase().includes(term));
                 populateModal(filtered, currentMovieId, true);
             });
         }
@@ -78,17 +80,17 @@
 
     function showModal() {
         const overlay = getOrCreateModal();
-        overlay.style.visibility = 'visible';
-        overlay.style.opacity = '1';
-        document.body.style.overflow = 'hidden';
+        overlay.style.visibility = "visible";
+        overlay.style.opacity = "1";
+        document.body.style.overflow = "hidden";
     }
 
     function hideModal() {
         const overlay = document.getElementById("add-to-group-modal");
         if (!overlay) return;
-        overlay.style.opacity = '0';
-        overlay.style.visibility = 'hidden';
-        document.body.style.overflow = '';
+        overlay.style.opacity = "0";
+        overlay.style.visibility = "hidden";
+        document.body.style.overflow = "";
     }
 
     async function fetchGroups() {
@@ -164,11 +166,11 @@
                 "display:flex;align-items:center;width:100%;gap:var(--spacing-md);padding:var(--spacing-sm);border:1px solid var(--color-border);border-radius:var(--border-radius-md);background:none;cursor:pointer;transition:background-color 0.2s ease;";
 
             // Add hover effect
-            item.addEventListener('mouseenter', () => {
-                item.style.backgroundColor = 'var(--color-hover-over-highlighted)';
+            item.addEventListener("mouseenter", () => {
+                item.style.backgroundColor = "var(--color-hover-over-highlighted)";
             });
-            item.addEventListener('mouseleave', () => {
-                item.style.backgroundColor = 'transparent';
+            item.addEventListener("mouseleave", () => {
+                item.style.backgroundColor = "transparent";
             });
 
             const avatar = document.createElement("img");
@@ -191,7 +193,7 @@
     async function handleAddToGroupClick(evt) {
         evt.preventDefault();
         console.log("Add to group clicked", evt.currentTarget); // Debug log
-        
+
         if (typeof window.USER_IS_AUTHENTICATED === "boolean" && !window.USER_IS_AUTHENTICATED) {
             if (typeof window.showNotification === "function") {
                 window.showNotification("Please log in to add movies to a group", "info");
@@ -203,7 +205,7 @@
 
         const movieId = resolveMovieId(evt.currentTarget);
         console.log("Resolved movie ID:", movieId); // Debug log
-        
+
         if (!movieId) {
             console.error("Could not determine movie ID");
             return;
@@ -226,7 +228,7 @@
         console.log("Attaching add to group event listeners");
         const buttons = document.querySelectorAll(".add-to-group-btn");
         console.log("Found add to group buttons:", buttons.length);
-        
+
         buttons.forEach((btn, index) => {
             console.log(`Attaching listener to button ${index + 1}:`, btn);
             // Remove existing listener to avoid duplicates
@@ -236,7 +238,7 @@
     }
 
     // Initial attachment on DOM ready
-    if (document.readyState === 'loading') {
+    if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", attachEventListeners);
     } else {
         // DOM is already loaded

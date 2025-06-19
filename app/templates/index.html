@@ -12,7 +12,9 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
 <section class="hero hero--home">
     <div class="container hero__container">
         <h1 class="hero__title">
-            <span class="hero__title-line hero__title-line--muted">Less Arguing, More Enjoying</span>
+            <span class="hero__title-line hero__title-line--muted"
+                >Less Arguing, More Enjoying</span
+            >
             <span class="hero__title-line">Movies Everyone Can Agree On, Instantly</span>
         </h1>
         <p class="hero__description">
@@ -20,8 +22,18 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
             MovieMatcher turns choosing what to watch into a breeze.
         </p>
         <div class="hero__cta-group">
-            <a href="{{ url_for('auth_routes.signup') }}" class="button button--primary button--hero hero__cta">Get Started</a>
-            <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0&autoplay=1" target="_blank" rel="noopener noreferrer" class="button button--secondary button--hero hero__cta">How It Works</a>
+            <a
+                href="{{ url_for('auth_routes.signup') }}"
+                class="button button--primary button--hero hero__cta"
+                >Get Started</a
+            >
+            <a
+                href="https://www.youtube.com/watch?v=xvFZjo5PgG0&autoplay=1"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="button button--secondary button--hero hero__cta"
+                >How It Works</a
+            >
         </div>
     </div>
 </section>
@@ -30,16 +42,10 @@ streaming decisions.{% endblock %} {% block additional_scripts %}
     <div class="container">
         <h2 class="visually-hidden">Popular Movies</h2>
         <div class="movie-grid">
-            {% if popular_movies and popular_movies|length > 0 %}
-                {% for movie in popular_movies %} 
-                    {{ movie_card_display(movie, user_is_authenticated) }}
-                {% endfor %}
-            {% else %}
-                {% from "components/movie_card_skeleton.html" import movie_card_skeleton with context %}
-                {% for i in range(12) %}
-                    {{ movie_card_skeleton() }}
-                {% endfor %}
-            {% endif %}
+            {% if popular_movies and popular_movies|length > 0 %} {% for movie in popular_movies %}
+            {{ movie_card_display(movie, user_is_authenticated) }} {% endfor %} {% else %} {% from
+            "components/movie_card_skeleton.html" import movie_card_skeleton with context %} {% for
+            i in range(12) %} {{ movie_card_skeleton() }} {% endfor %} {% endif %}
         </div>
         <div class="footer-gradient"></div>
     </div>

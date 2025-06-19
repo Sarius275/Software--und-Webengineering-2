@@ -68,7 +68,10 @@ document.addEventListener("DOMContentLoaded", () => {
             // If offline, alert
             if (!navigator.onLine) {
                 if (typeof window.showNotification === "function") {
-                    window.showNotification("You're offline. Please try again when connected.", "warning");
+                    window.showNotification(
+                        "You're offline. Please try again when connected.",
+                        "warning"
+                    );
                 } else {
                     alert("You're offline. Please try again when connected.");
                 }
@@ -152,4 +155,4 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     });
-}); 
+});

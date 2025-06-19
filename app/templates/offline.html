@@ -1,14 +1,17 @@
-{% extends "base.html" %}
-
-{% block title %}Offline - MovieMatcher{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% block title %}Offline - MovieMatcher{% endblock %} {% block content %}
 <div class="offline-container">
     <div class="offline-content">
-        <img src="{{ url_for('static', filename='icons/offline-icon.svg') }}" alt="Offline" class="offline-icon"
-            id="offline-icon">
+        <img
+            src="{{ url_for('static', filename='icons/offline-icon.svg') }}"
+            alt="Offline"
+            class="offline-icon"
+            id="offline-icon"
+        />
         <h1>You're Offline</h1>
-        <p>Sorry, it looks like you're offline. This page isn't available without an internet connection.</p>
+        <p>
+            Sorry, it looks like you're offline. This page isn't available without an internet
+            connection.
+        </p>
         <p>You can still access previously viewed movies and your favorites.</p>
 
         <div class="offline-actions">
@@ -21,20 +24,18 @@
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block additional_scripts %}
+{% endblock %} {% block additional_scripts %}
 <script>
-    document.getElementById('offline-icon').addEventListener('error', function () {
+    document.getElementById("offline-icon").addEventListener("error", function () {
         this.src = "{{ url_for('static', filename='icons/icon-192x192.png') }}";
-        this.style.width = '60px';
+        this.style.width = "60px";
     });
 
-    document.getElementById('retry-button').addEventListener('click', function () {
+    document.getElementById("retry-button").addEventListener("click", function () {
         window.location.reload();
     });
 
-    document.getElementById('back-button').addEventListener('click', function () {
+    document.getElementById("back-button").addEventListener("click", function () {
         window.history.back();
     });
 

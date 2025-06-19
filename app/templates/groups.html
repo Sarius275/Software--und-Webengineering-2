@@ -1,110 +1,212 @@
-{% extends "base.html" %}
-{% from "components/action_button.html" import action_button with context %}
-
-{% set active_page = 'groups' %}
-
-{% block title %}Your Groups - MovieMatcher{% endblock %}
-{% block description %}Manage your movie groups and create new ones with friends for collaborative voting.{% endblock %}
-
-{% block additional_scripts %}
+{% extends "base.html" %} {% from "components/action_button.html" import action_button with context
+%} {% set active_page = 'groups' %} {% block title %}Your Groups - MovieMatcher{% endblock %} {%
+block description %}Manage your movie groups and create new ones with friends for collaborative
+voting.{% endblock %} {% block additional_scripts %}
 <script>
-  window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
-  window.USER_GROUPS_PAGE = true;
+    window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
+    window.USER_GROUPS_PAGE = true;
 </script>
 <script src="{{ url_for('static', filename='scripts/groups.js') }}" defer></script>
-{% endblock %}
+{% endblock %} {% block content %}
 
-{% block content %}
+<section class="hero">
+    <div class="container hero__container">
+        <h1 class="hero__title">Your Groups</h1>
+        <p class="hero__description" style="max-width: 500px">
+            Create groups with friends to vote on movies together.
+        </p>
+    </div>
+</section>
 
-    <section class="hero">
-        <div class="container hero__container">
-            <h1 class="hero__title">Your Groups</h1>
-            <p class="hero__description" style="max-width: 500px;">
-                Create groups with friends to vote on movies together.
-            </p>
-        </div>
-    </section>
-
-    <section class="group-section">
-        <div class="container">
-            <div class="group-grid">
-                {% if groups and groups|length > 0 %}
-                    {% for group in groups %}
-                        <article class="group-card group-card--slim" 
-                                 style="cursor: pointer;" 
-                                 onclick="window.location.href='{{ url_for('group_routes.view_group', group_id=group.group_id) }}';">
-                            <div class="group-card__poster-wrapper">
-                                <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}">
-                                    <img src="{{ url_for('static', filename='images/1.webp') }}" alt="Group Image"
-                                         class="movie-card__poster">
-                                </a>
-                            </div>
-                            <div class="group-card__content">
-                                <div class="group-card__header">
-                                    <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}" style="text-decoration: none; color: inherit;">
-                                        <h3 class="group-card__title">{{ group.title }}</h3>
-                                    </a>
-                                    <div class="group-card__header-actions" onclick="event.stopPropagation();">
-                                        <button class="button button--icon button--sm create-invite-btn" data-group-id="{{ group.group_id }}" title="Invite members">
-                                            <img src="{{ url_for('static', filename='icons/icon-share.svg') }}" alt="Invite" class="icon icon--sm" />
-                                        </button>
-
-                                        {% if current_user_id and group.creator and (current_user_id|string) == (group.creator.user_id|string) %}
-                                        <a href="{{ url_for('group_routes.manage_group', group_id=group.group_id) }}" class="button button--icon button--sm" title="Group settings">
-                                            <img src="{{ url_for('static', filename='icons/icon-settings.svg') }}" alt="Settings" class="icon icon--sm" />
-                                        </a>
-                                        {% endif %}
-
-                                        <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}" class="button button--icon button--sm" title="View group">
-                                            <img src="{{ url_for('static', filename='icons/icon-arrow.svg') }}" alt="View" class="icon icon--sm" />
-                                        </a>
-
-                                        <button class="button button--icon button--sm leave-group-btn" data-group-id="{{ group.group_id }}" title="Leave group" style="border-color: var(--color-danger-border); background-color: var(--color-danger-bg);">
-                                            <img src="{{ url_for('static', filename='icons/icon-leave.svg') }}" alt="Leave" class="icon icon--sm" style="filter: invert(55%) sepia(64%) saturate(6360%) hue-rotate(336deg) brightness(101%) contrast(101%);" />
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="group-card__meta" style="display:flex; align-items:center; gap:var(--spacing-sm); margin-top:var(--spacing-xs); flex-wrap:wrap;">
-                                    <div class="group-card__members" style="display:flex; align-items:center; gap:0;">
-                                        {% for member in group.members[:5] %}
-                                            <img src="{{ url_for('static', filename='images/' ~ (member.profile_picture or '1.webp')) }}" alt="{{ member.username }}" class="group-card__member-image" style="width:32px;height:32px;border:2px solid var(--color-surface); border-radius:50%; margin-left:-10px;" />
-                                        {% endfor %}
-                                        {% if group.member_count > 5 %}
-                                            <div class="group-card__member group-card__member--more" style="margin-left:-10px;">+{{ group.member_count - 5 }}</div>
-                                        {% endif %}
-                                    </div>
-                                    <span class="movie-card__meta-item" style="font-size:var(--font-size-xs); color:var(--color-text-placeholder);">
-                                        {{ group.member_count }} members · Created by {{ group.creator.username }} · {{ group.created_at.strftime('%Y-%m-%d') }}
-                                    </span>
-                                </div>
-                            </div>
-                        </article>
-                    {% endfor %}
-                {% else %}
-                    <p style="grid-column:1/-1; text-align:center; color:var(--color-text-muted);">You are not a member of any groups yet.</p>
-                {% endif %}
-
-                <article class="group-card group-card--add">
-                    <a href="{{ url_for('group_routes.create_group') }}" class="group-card__add-button" aria-label="Start a new Group" style="width: 100%; height: 100%; display:flex; flex-direction:column; justify-content:center; align-items:center; gap: var(--spacing-sm);">
-                        <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Create Group" class="icon icon--lg" />
-                        <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary); font-weight: 500;">Create Group</span>
+<section class="group-section">
+    <div class="container">
+        <div class="group-grid">
+            {% if groups and groups|length > 0 %} {% for group in groups %}
+            <article
+                class="group-card group-card--slim"
+                style="cursor: pointer"
+                onclick="window.location.href='{{ url_for('group_routes.view_group', group_id=group.group_id) }}';"
+            >
+                <div class="group-card__poster-wrapper">
+                    <a href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}">
+                        <img
+                            src="{{ url_for('static', filename='images/1.webp') }}"
+                            alt="Group Image"
+                            class="movie-card__poster"
+                        />
                     </a>
-                </article>
-            </div>
-        </div>
-    </section>
+                </div>
+                <div class="group-card__content">
+                    <div class="group-card__header">
+                        <a
+                            href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}"
+                            style="text-decoration: none; color: inherit"
+                        >
+                            <h3 class="group-card__title">{{ group.title }}</h3>
+                        </a>
+                        <div class="group-card__header-actions" onclick="event.stopPropagation();">
+                            <button
+                                class="button button--icon button--sm create-invite-btn"
+                                data-group-id="{{ group.group_id }}"
+                                title="Invite members"
+                            >
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-share.svg') }}"
+                                    alt="Invite"
+                                    class="icon icon--sm"
+                                />
+                            </button>
 
-    <div class="modal-overlay" id="invite-link-modal">
-        <div class="profile-image-selector" style="max-width:480px;">
-            <div class="profile-image-selector__header">
-                <h3 class="profile-image-selector__title">Group Invite Link</h3>
-                {{ action_button('Close', size='sm', icon='icon-close.svg', id='close-invite-modal', extra_classes='modal-close', onclick='', data_attrs={'style': 'transform: rotate(45deg);'}) }}
-            </div>
-            <div style="display:flex; flex-direction:column; gap:var(--spacing-md);">
-                <input type="text" id="invite-link-input" readonly class="auth-form__input" value="" />
-                {{ action_button('Copy Link', variant='primary', id='copy-invite-link-btn') }}
-            </div>
+                            {% if current_user_id and group.creator and (current_user_id|string) ==
+                            (group.creator.user_id|string) %}
+                            <a
+                                href="{{ url_for('group_routes.manage_group', group_id=group.group_id) }}"
+                                class="button button--icon button--sm"
+                                title="Group settings"
+                            >
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-settings.svg') }}"
+                                    alt="Settings"
+                                    class="icon icon--sm"
+                                />
+                            </a>
+                            {% endif %}
+
+                            <a
+                                href="{{ url_for('group_routes.view_group', group_id=group.group_id) }}"
+                                class="button button--icon button--sm"
+                                title="View group"
+                            >
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-arrow.svg') }}"
+                                    alt="View"
+                                    class="icon icon--sm"
+                                />
+                            </a>
+
+                            <button
+                                class="button button--icon button--sm leave-group-btn"
+                                data-group-id="{{ group.group_id }}"
+                                title="Leave group"
+                                style="
+                                    border-color: var(--color-danger-border);
+                                    background-color: var(--color-danger-bg);
+                                "
+                            >
+                                <img
+                                    src="{{ url_for('static', filename='icons/icon-leave.svg') }}"
+                                    alt="Leave"
+                                    class="icon icon--sm"
+                                    style="
+                                        filter: invert(55%) sepia(64%) saturate(6360%)
+                                            hue-rotate(336deg) brightness(101%) contrast(101%);
+                                    "
+                                />
+                            </button>
+                        </div>
+                    </div>
+                    <div
+                        class="group-card__meta"
+                        style="
+                            display: flex;
+                            align-items: center;
+                            gap: var(--spacing-sm);
+                            margin-top: var(--spacing-xs);
+                            flex-wrap: wrap;
+                        "
+                    >
+                        <div
+                            class="group-card__members"
+                            style="display: flex; align-items: center; gap: 0"
+                        >
+                            {% for member in group.members[:5] %}
+                            <img
+                                src="{{ url_for('static', filename='images/' ~ (member.profile_picture or '1.webp')) }}"
+                                alt="{{ member.username }}"
+                                class="group-card__member-image"
+                                style="
+                                    width: 32px;
+                                    height: 32px;
+                                    border: 2px solid var(--color-surface);
+                                    border-radius: 50%;
+                                    margin-left: -10px;
+                                "
+                            />
+                            {% endfor %} {% if group.member_count > 5 %}
+                            <div
+                                class="group-card__member group-card__member--more"
+                                style="margin-left: -10px"
+                            >
+                                +{{ group.member_count - 5 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <span
+                            class="movie-card__meta-item"
+                            style="
+                                font-size: var(--font-size-xs);
+                                color: var(--color-text-placeholder);
+                            "
+                        >
+                            {{ group.member_count }} members · Created by {{ group.creator.username
+                            }} · {{ group.created_at.strftime('%Y-%m-%d') }}
+                        </span>
+                    </div>
+                </div>
+            </article>
+            {% endfor %} {% else %}
+            <p style="grid-column: 1/-1; text-align: center; color: var(--color-text-muted)">
+                You are not a member of any groups yet.
+            </p>
+            {% endif %}
+
+            <article class="group-card group-card--add">
+                <a
+                    href="{{ url_for('group_routes.create_group') }}"
+                    class="group-card__add-button"
+                    aria-label="Start a new Group"
+                    style="
+                        width: 100%;
+                        height: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        align-items: center;
+                        gap: var(--spacing-sm);
+                    "
+                >
+                    <img
+                        src="{{ url_for('static', filename='icons/icon-plus.svg') }}"
+                        alt="Create Group"
+                        class="icon icon--lg"
+                    />
+                    <span
+                        style="
+                            font-size: var(--font-size-sm);
+                            color: var(--color-text-secondary);
+                            font-weight: 500;
+                        "
+                        >Create Group</span
+                    >
+                </a>
+            </article>
         </div>
     </div>
+</section>
+
+<div class="modal-overlay" id="invite-link-modal">
+    <div class="profile-image-selector" style="max-width: 480px">
+        <div class="profile-image-selector__header">
+            <h3 class="profile-image-selector__title">Group Invite Link</h3>
+            {{ action_button('Close', size='sm', icon='icon-close.svg', id='close-invite-modal',
+            extra_classes='modal-close', onclick='', data_attrs={'style': 'transform:
+            rotate(45deg);'}) }}
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--spacing-md)">
+            <input type="text" id="invite-link-input" readonly class="auth-form__input" value="" />
+            {{ action_button('Copy Link', variant='primary', id='copy-invite-link-btn') }}
+        </div>
+    </div>
+</div>
 
 {% endblock %}
