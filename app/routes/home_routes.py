@@ -235,3 +235,41 @@ def how_it_works():
         Response: Render HTML template for how it works page
     """
     return render_template("how_it_works.html", active_page="how_it_works")
+
+
+@bp.route("/impressum")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render legal notice page (Impressum)",
+        "responses": {200: {"description": "Legal notice page content"}},
+    }
+)
+def impressum():
+    """
+    Handles GET requests to the impressum page.
+    Shows the legal notice/imprint for German legal compliance.
+
+    Returns:
+        Response: Render HTML template for impressum page
+    """
+    return render_template("impressum.html", active_page="impressum")
+
+
+@bp.route("/datenschutz")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render privacy policy page (Datenschutzerklärung)",
+        "responses": {200: {"description": "Privacy policy page content"}},
+    }
+)
+def datenschutz():
+    """
+    Handles GET requests to the privacy policy page.
+    Shows the privacy policy for GDPR compliance.
+
+    Returns:
+        Response: Render HTML template for privacy policy page
+    """
+    return render_template("datenschutz.html", active_page="datenschutz")

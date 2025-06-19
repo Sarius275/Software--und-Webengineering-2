@@ -1,4 +1,31 @@
 /* ---------------------------------------- */
+/* Local Inter Font Definitions             */
+/* ---------------------------------------- */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/inter/inter-v19-latin-regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('fonts/inter/inter-v19-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('fonts/inter/inter-v19-latin-700.woff2') format('woff2');
+}
+
+/* ---------------------------------------- */
 /* Design System / CSS Variables            */
 /* ---------------------------------------- */
 :root {
@@ -1039,9 +1066,9 @@ main {
 /* Footer                                   */
 /* ---------------------------------------- */
 .footer {
-    padding-top: var(--spacing-xl);
-    padding-bottom: var(--spacing-xl);
-    background-color: var(--color-background);
+    background-color: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding: var(--spacing-xl) 0;
     margin-top: auto;
 }
 
@@ -1050,12 +1077,31 @@ main {
 }
 
 .footer p {
-    font-size: var(--font-size-md);
     color: var(--color-text-muted);
-    line-height: 1.75;
-    letter-spacing: -0.42px;
-    max-width: 462px;
-    margin: 0 auto;
+    font-size: var(--font-size-sm);
+    margin: 0;
+}
+
+.footer__links {
+    margin-top: var(--spacing-sm);
+    display: flex;
+    gap: var(--spacing-lg);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.footer__link {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    transition: color 0.2s ease;
+}
+
+.footer__link:hover {
+    color: var(--color-text-secondary);
+    text-decoration: underline;
 }
 
 .footer-gradient {
@@ -4054,5 +4100,97 @@ body.modal-open {
 
     .faq-item.is-open .faq-answer {
         padding: var(--spacing-sm) var(--spacing-md);
+    }
+}
+
+/* ---------------------------------------- */
+/* Legal Pages (Impressum & Datenschutz) Styles */
+/* ---------------------------------------- */
+
+.legal-page-section {
+    padding: var(--spacing-xl) 0;
+}
+
+.legal-page-content {
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+}
+
+.legal-page-content h2 {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    margin: var(--spacing-xl) 0 var(--spacing-md) 0;
+    line-height: 1.3;
+}
+
+.legal-page-content h2:first-child {
+    margin-top: 0;
+}
+
+.legal-page-content h3 {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    margin: var(--spacing-lg) 0 var(--spacing-sm) 0;
+    line-height: 1.4;
+}
+
+.legal-page-content p {
+    margin: 0 0 var(--spacing-md) 0;
+}
+
+.legal-page-content p:last-child {
+    margin-bottom: 0;
+}
+
+.legal-page-content ul {
+    margin: 0 0 var(--spacing-md) 0;
+    padding-left: var(--spacing-lg);
+}
+
+.legal-page-content li {
+    margin-bottom: var(--spacing-xs);
+}
+
+.legal-page-content strong {
+    color: var(--color-text-primary);
+    font-weight: 600;
+}
+
+.legal-page-content code {
+    background-color: var(--color-surface);
+    padding: 2px 6px;
+    border-radius: var(--border-radius-sm);
+    font-family: 'Monaco', 'Consolas', monospace;
+    font-size: 0.9em;
+    color: var(--color-text-primary);
+}
+
+.legal-page-content a {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.legal-page-content a:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .legal-page-content {
+        padding: 0 var(--spacing-md);
+    }
+    
+    .legal-page-content h2 {
+        font-size: var(--font-size-md);
+        margin: var(--spacing-lg) 0 var(--spacing-sm) 0;
+    }
+
+    .legal-page-content h3 {
+        font-size: var(--font-size-base);
     }
 }

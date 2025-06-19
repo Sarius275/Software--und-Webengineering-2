@@ -1,0 +1,257 @@
+{% extends "base.html" %} {% from "components/back_button.html" import back_button with context %}
+{% set active_page = 'datenschutz' %} {% block title %}Datenschutzerklärung - MovieMatcher{%
+endblock %} {% block description %}Privacy policy and data protection information for MovieMatcher -
+GDPR compliance details.{% endblock %} {% block content %} {{ back_button() }}
+
+<section class="hero">
+    <div class="container hero__container">
+        <h1 class="hero__title">Datenschutzerklärung</h1>
+        <p class="hero__description">
+            Informationen zur Verarbeitung Ihrer personenbezogenen Daten gemäß DSGVO.
+        </p>
+    </div>
+</section>
+
+<section class="legal-page-section">
+    <div class="container">
+        <div class="legal-page-content">
+            <h2>1. Verantwortlicher</h2>
+            <p>
+                Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) und anderer
+                nationaler Datenschutzgesetze der Mitgliedsstaaten sowie sonstiger
+                datenschutzrechtlicher Bestimmungen ist:
+            </p>
+            <p>
+                Erik Julius Brauer<br />
+                Fischstraße 6 B<br />
+                23552 Lübeck<br />
+                Deutschland
+            </p>
+            <p><strong>E-Mail:</strong> erik.brauer@stud.th-luebeck.de</p>
+
+            <h2>2. Erhobene personenbezogene Daten und Verarbeitungszwecke</h2>
+            <p>
+                Wir erheben und verarbeiten folgende personenbezogene Daten, die Sie uns bei der
+                Registrierung und Nutzung unserer Dienste bereitstellen:
+            </p>
+            <ul>
+                <li><strong>E-Mail-Adresse</strong></li>
+                <li><strong>Benutzername</strong></li>
+                <li><strong>Gehashtes Passwort</strong></li>
+            </ul>
+            <p>
+                <strong>Zweck der Verarbeitung:</strong> Diese Daten werden ausschließlich zur
+                Nutzerauthentifizierung und zur Bereitstellung der Kernfunktionen unserer
+                Progressive Web App (PWA) verwendet, insbesondere zur Anmeldung und Verwaltung Ihres
+                Nutzerkontos sowie zur Personalisierung Ihrer Nutzung der Anwendung.
+            </p>
+            <p>
+                <strong>Rechtsgrundlage der Verarbeitung:</strong> Die Verarbeitung der genannten
+                Daten ist gemäß Art. 6 Abs. 1 lit. b DSGVO zur Erfüllung eines Vertrags
+                (Nutzungsvertrag für die MovieMatcher-Anwendung) oder zur Durchführung
+                vorvertraglicher Maßnahmen erforderlich. Sie ermöglicht uns, die von Ihnen
+                angeforderten Dienste zu erbringen.
+            </p>
+
+            <h2>3. Cookies und Authentifizierung</h2>
+            <p>
+                Zur Verwaltung Ihrer Nutzersitzung und zur Authentifizierung verwenden wir JSON Web
+                Tokens (JWT). Diese Token werden in technisch notwendigen Cookies oder im Local
+                Storage Ihres Browsers gespeichert.
+            </p>
+            <p>
+                <strong>Zweck der Verarbeitung:</strong> Diese Speichermechanismen und die damit
+                verbundenen Daten sind zwingend erforderlich, um die von Ihnen angeforderte
+                Funktionalität (z.B. Aufrechterhaltung des Login-Status, sichere Sitzungsverwaltung,
+                persistente Einstellungen) bereitzustellen.
+            </p>
+            <p>
+                <strong>Rechtsgrundlage der Verarbeitung:</strong> Die Verwendung dieser technisch
+                notwendigen Cookies und Speichermechanismen erfolgt auf Grundlage von § 25 Abs. 2
+                Nr. 2 Telekommunikation-Telemedien-Datenschutz-Gesetz (TTDSG), da sie unbedingt
+                erforderlich sind, damit der von Ihnen explizit gewünschte Dienst (Nutzung der PWA)
+                erbracht werden kann. Eine separate Einwilligung ist hierfür nicht erforderlich.
+                Über ihre Verwendung werden Sie in dieser Datenschutzerklärung transparent
+                informiert. Die Verarbeitung der in den Tokens enthaltenen personenbezogenen Daten
+                erfolgt gemäß Art. 6 Abs. 1 lit. b DSGVO.
+            </p>
+
+            <h2>4. Externe Dienste und Datenübermittlung</h2>
+            <p>
+                Wir setzen bestimmte externe Dienstleister und Ressourcen ein, um die Funktionalität
+                und Sicherheit unserer Anwendung zu gewährleisten:
+            </p>
+
+            <h3>Google Fonts (lokal gehostet)</h3>
+            <p>
+                Wir verwenden die Schriftart "Inter" von Google Fonts für die Darstellung unserer
+                Inhalte. Diese Schriftart wird
+                <strong>direkt von unserem eigenen Server geladen und bereitgestellt</strong>.
+                Dadurch werden beim Aufruf unserer Website keine Verbindungen zu Google-Servern
+                hergestellt und somit keine Daten, insbesondere Ihre IP-Adresse, an Google
+                übertragen.
+            </p>
+
+            <h3>TMDB (The Movie Database)</h3>
+            <p>
+                Unsere Anwendung ruft serverseitig Daten von der TMDB API ab (z.B.
+                Filminformationen). Zusätzlich werden Posterbilder clientseitig direkt von
+                <code>image.tmdb.org</code> geladen. Bei diesen clientseitigen Anfragen wird Ihre
+                IP-Adresse an TMDB übermittelt. Die Nutzung der TMDB API ist für die
+                Kernfunktionalität von MovieMatcher erforderlich.
+            </p>
+            <p>
+                <strong>Datenübermittlung in Drittländer:</strong> TMDB hat seinen Sitz in den
+                Vereinigten Staaten von Amerika (USA). Eine Datenübermittlung in die USA findet
+                statt. Die Übermittlung erfolgt auf Grundlage von Art. 49 Abs. 1 lit. b DSGVO, da
+                die Übermittlung für die Erfüllung des Vertrags mit Ihnen (Bereitstellung der
+                Filminformationen) erforderlich ist. Es können zudem Standardvertragsklauseln der
+                EU-Kommission gemäß Art. 46 Abs. 2 lit. c DSGVO als Schutzgarantie dienen.
+            </p>
+
+            <h3>Cloudflare</h3>
+            <p>
+                Wir nutzen Cloudflare, Inc. (101 Townsend St, San Francisco, CA 94107, USA) als
+                Proxy-Dienst und zum Schutz vor DDoS-Angriffen. Cloudflare fungiert als
+                Zwischenschicht zwischen Ihrem Browser und unserem Server. Hierbei können
+                Verbindungsdaten, einschließlich Ihrer IP-Adresse, von Cloudflare verarbeitet
+                werden, um die Sicherheit, Verfügbarkeit und Performance unserer Anwendung zu
+                gewährleisten.
+            </p>
+            <p>
+                <strong>Datenübermittlung in Drittländer:</strong> Cloudflare verarbeitet Daten auch
+                in den Vereinigten Staaten von Amerika (USA). Die Datenübermittlung basiert auf dem
+                EU-US Data Privacy Framework (DPF), sofern Cloudflare unter diesem Framework
+                zertifiziert ist, oder alternativ auf Standardvertragsklauseln der EU-Kommission
+                gemäß Art. 46 Abs. 2 lit. c DSGVO, die geeignete Garantien für den Schutz Ihrer
+                Daten bieten.
+            </p>
+
+            <h2>5. PWA-spezifische Speicherung und Funktionalitäten</h2>
+            <p>
+                Als Progressive Web App nutzt unsere Anwendung lokale Speichermechanismen zur
+                Verbesserung der Nutzererfahrung:
+            </p>
+            <p>
+                <strong>Browser Local Storage:</strong> Daten wie Ihre Movie-Ratings werden im Local
+                Storage Ihres Browsers gespeichert. Dies ermöglicht Offline-Funktionalitäten (z.B.
+                das Speichern von Bewertungen, die bei erneuter Online-Verbindung synchronisiert
+                werden) und eine reibungslose Nutzung der Anwendung auch ohne permanente
+                Serververbindung. Auch technische Informationen zum PWA-Status oder zum
+                Install-Prompt-Verlauf können hier gespeichert werden.
+            </p>
+            <p>
+                <strong>Service Worker Caching:</strong> Unsere Service Worker speichern statische
+                Inhalte (z.B. HTML, CSS, JavaScript) und Bilder im Browser-Cache. Dies optimiert
+                Ladezeiten und ermöglicht eine eingeschränkte Nutzung der Anwendung auch bei
+                fehlender Internetverbindung, indem bereits besuchte Inhalte schnell wieder
+                verfügbar gemacht werden.
+            </p>
+
+            <h2>6. Push-Benachrichtigungen</h2>
+            <p>
+                Die technische Infrastruktur für Push-Benachrichtigungen ist in unserer Anwendung
+                vorhanden. Derzeit werden diese jedoch <strong>nicht aktiv genutzt</strong>. Sollten
+                wir uns in Zukunft dazu entscheiden, Push-Benachrichtigungen zu implementieren, wird
+                hierfür eine separate, explizite und informierte Einwilligung Ihrerseits gemäß Art.
+                6 Abs. 1 lit. a DSGVO eingeholt. Diese Datenschutzerklärung wird in einem solchen
+                Fall entsprechend aktualisiert, um die Details der Datenverarbeitung (z.B. Erfassung
+                des Push-Tokens, Zweck der Benachrichtigungen) transparent darzulegen.
+            </p>
+
+            <h2>7. Server-Logging</h2>
+            <p>
+                Unsere Backend-Systeme verwenden Logging (mittels Loguru), um den Betrieb der
+                Anwendung zu überwachen, Fehler zu identifizieren und die Systemleistung zu
+                optimieren. Dabei werden technische Daten wie User-IDs (im Kontext von
+                Fehlermeldungen oder Debug-Informationen), Zeitstempel, IP-Adressen und
+                Zugriffsdaten erfasst. Diese Log-Daten dienen ausschließlich internen technischen
+                Zwecken und werden nicht für Analysezwecke im Sinne eines Nutzer-Trackings
+                verwendet. Die Verarbeitung erfolgt auf Basis unseres berechtigten Interesses an der
+                Gewährleistung der Betriebssicherheit und Funktionalität (Art. 6 Abs. 1 lit. f
+                DSGVO).
+            </p>
+
+            <h2>8. Speicherdauer</h2>
+            <p>
+                Ihre personenbezogenen Daten (E-Mail-Adresse, Benutzername, gehashtes Passwort)
+                werden gespeichert, solange Ihr Nutzerkonto besteht. Sie können Ihr Konto jederzeit
+                löschen lassen, wonach Ihre personenbezogenen Daten unverzüglich gelöscht werden,
+                sofern keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+            </p>
+            <p>
+                Session-basierte JWTs und damit verbundene Daten werden nach Ablauf der Sitzung
+                (z.B. durch Logout oder Schließen des Browsers) gelöscht. Persistente JWTs, falls
+                verwendet, werden gemäß ihrer definierten Gültigkeitsdauer oder bis zum Widerruf
+                gelöscht.
+            </p>
+            <p>
+                Log-Daten werden für einen maximalen Zeitraum von 30 Tagen gespeichert und
+                anschließend unwiderruflich gelöscht oder anonymisiert, sofern sie nicht für die
+                weitere Fehlerbehebung oder rechtliche Zwecke erforderlich sind.
+            </p>
+
+            <h2>9. Ihre Rechte als betroffene Person</h2>
+            <p>
+                Als Nutzer haben Sie jederzeit das Recht, von uns Auskunft über die zu Ihrer Person
+                gespeicherten personenbezogenen Daten zu verlangen (Art. 15 DSGVO). Des Weiteren
+                haben Sie das Recht auf Berichtigung (Art. 16 DSGVO) unrichtiger Daten, auf Löschung
+                (Art. 17 DSGVO) Ihrer Daten, auf Einschränkung der Verarbeitung (Art. 18 DSGVO), auf
+                Datenübertragbarkeit (Art. 20 DSGVO) sowie das Recht auf Widerspruch gegen die
+                Verarbeitung (Art. 21 DSGVO), sofern die Verarbeitung auf Art. 6 Abs. 1 lit. f DSGVO
+                beruht. Sofern eine Datenverarbeitung auf Ihrer Einwilligung beruht, haben Sie das
+                Recht, diese Einwilligung jederzeit mit Wirkung für die Zukunft zu widerrufen (Art.
+                7 Abs. 3 DSGVO).
+            </p>
+            <p>
+                Zur Geltendmachung Ihrer Rechte können Sie sich jederzeit an die unter Punkt 1
+                genannte Kontaktadresse wenden.
+            </p>
+            <p>
+                Sie haben zudem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde über die
+                Verarbeitung Ihrer personenbezogenen Daten durch uns zu beschweren (Art. 77 DSGVO).
+            </p>
+
+            <h2>10. Datensicherheit</h2>
+            <p>
+                Wir setzen umfangreiche technische und organisatorische Sicherheitsmaßnahmen ein, um
+                Ihre personenbezogenen Daten vor unberechtigtem Zugriff, Verlust, Zerstörung oder
+                Manipulation zu schützen. Dazu gehören:
+            </p>
+            <ul>
+                <li>
+                    <strong>Verschlüsselung der Datenübertragung:</strong> Die gesamte Kommunikation
+                    zwischen Ihrem Browser und unserem Server erfolgt verschlüsselt mittels TLS/SSL
+                    (HTTPS), um die Vertraulichkeit der Daten zu gewährleisten.
+                </li>
+                <li>
+                    <strong>Passwort-Hashing:</strong> Passwörter werden vor der Speicherung
+                    gehasht, sodass sie für uns nicht im Klartext lesbar sind.
+                </li>
+                <li>
+                    <strong>JWT-Sicherheit:</strong> Wir implementieren Best Practices für die
+                    Handhabung und Speicherung von JSON Web Tokens, um deren Integrität und
+                    Vertraulichkeit zu gewährleisten. (Enthält nur zufällig generierte User UUIDs)
+                </li>
+                <li>
+                    <strong>Cloudflare als Sicherheitsebene:</strong> Die Nutzung von Cloudflare
+                    dient als zusätzliche technische und organisatorische Maßnahme zum Schutz vor
+                    bösartigen Zugriffen und DDoS-Angriffen, um die Sicherheit und Stabilität
+                    unserer Dienste zu erhöhen.
+                </li>
+            </ul>
+
+            <h2>11. Änderungen dieser Datenschutzerklärung</h2>
+            <p>
+                Wir behalten uns das Recht vor, diese Datenschutzerklärung bei Bedarf anzupassen, um
+                sie stets an die aktuellen rechtlichen Anforderungen oder Änderungen unserer Dienste
+                anzupassen. Die jeweils aktuelle Version ist auf unserer Website verfügbar. Wir
+                empfehlen Ihnen, diese Datenschutzerklärung regelmäßig zu überprüfen.
+            </p>
+
+            <p>Bitte verklag mich nicht :C (Chatty)</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
