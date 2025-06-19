@@ -213,8 +213,8 @@ Yay!
 
 ### Reflection Team Member: Marvin
 
-In diesem Sprint habe ich mich darum gekümmert, die Tabellenstruktur der MariaDB für die Streaming Provider und die Movie Genre. Dann habe ich Fabian noch unterstützt beim
-Voting Repository. Ansonsten haben wir als Team den Usability Test geplant, durchgeführt und ausgewärtet.
+In diesem Sprint habe ich mich darum gekümmert, die Tabellenstruktur der MariaDB für die Streaming Provider und die Movie Genre anzupassen. Dann habe ich Fabian noch unterstützt beim
+Voting Repository. Ansonsten haben wir als Team den Usability Test geplant, durchgeführt und ausgewertet.
 
 ### Reflection Team Member: Simon
 
