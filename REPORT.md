@@ -195,32 +195,37 @@ da ich vorerst nicht verstanden hab, warum in der Pipeline kommt, dass der API_K
 
 In diesem Sprint habe ich angefangen, eines unserer Ziele zu implementieren, PWA funktioniert jetzt. Es hat zwar etwas länger gedauert, da ich kaum Ahnung davon hatte, aber mit ein paar Tutorials und etwas Code funktioniert die App jetzt auch offline (halbwegs). Ich habe außerdem einen Formatter für HTML, JS, CSS, MD, YAML usw. erstellt und die Grundstrukturen der Integrationstests aufgebaut. Das war ebenfalls sehr viel Arbeit, da ich zuvor noch nie Integrationstests geschrieben oder erstellt hatte. Zusätzlich habe ich das User-Repository mit Popularmovies und dem Repository verbunden, sodass nun die aktuellen Lieblingsfilme auf der Homepage angezeigt werden. Zusammengefasst habe ich viel geschafft, aber auch viel gelernt, da ich zahlreiche neue Dinge implementieren konnte.
 
-
 # Report for 19.06.2025
 
 ### Reflection Team Member: Fabian
+
 In diesem Sprint habe ich das Voting aus dem letzen Sprint gefixt und mit großer Hilfe von Marvin erweitert. Das hat serh viel zeit in Anspruch genommen.
 Ich bin Marvin sehr dankbar, dass er mich hierbei auch so tatkräftig unterstützt hat. Ich glaube diesen Sprint haben wir alle
-viel mehr gemacht, als wir sollten. Unsere 20 std also lange überschritten. Es war stressig aber auch belohnend. Wir haben zusammen 
+viel mehr gemacht, als wir sollten. Unsere 20 std also lange überschritten. Es war stressig aber auch belohnend. Wir haben zusammen
 den Usability test geschrieben, ich hab unsere Intentionen noch etwas herauskristallisiert und zum Ende hin, als sich noch einige Funktionen
 geändert haben den Test ensprechend angepasst. Wir haben einen Test vor dem Test durchgeführt, um zu gucken, ob alles klappt. Dann haben wir
 noch ein paar Fehler gefunden, die Erik schnell ausgebessert hat. Am Montag Abend haben wir unseren Test mit 5 anderen durchgeführt.
 Das hat sehr viel Spaß gemacht. Wir haben viel Feedback bekommen. Viel positives Feedback und auch viele konstruktive Kritik.
 Ich habe mich gefreut, dass unser Test bestanden wurde und unsere App so Nutzerfreundlich ist und unsere Features alle funktioniert haben.
 Ich habe außerdem mit den anderen Zusammen die Ergebnisse ausgewertet und einen Teil der Auswertung geschrieben.  Jetzt geht es darum,
-vor der Präsentation noch einige Fehler auszubessern und einige Funktionen angenehmer für den User zu gestalten. Ein abschluss ist also in Sicht. 
+vor der Präsentation noch einige Fehler auszubessern und einige Funktionen angenehmer für den User zu gestalten. Ein abschluss ist also in Sicht.
 Yay!  
 
 ### Reflection Team Member: Marvin
-In diesem Sprint habe ich mich darum gekümmert, die Tabellenstruktur der MariaDB für die Streaming Provider und die Movie Genre. Dann habe ich Fabian noch unterstützt beim 
+
+In diesem Sprint habe ich mich darum gekümmert, die Tabellenstruktur der MariaDB für die Streaming Provider und die Movie Genre. Dann habe ich Fabian noch unterstützt beim
 Voting Repository. Ansonsten haben wir als Team den Usability Test geplant, durchgeführt und ausgewärtet.
 
 ### Reflection Team Member: Simon
+
 In diesem Sprint habe ich die Explore Seite mit dem Recommendation Service verbunden. Daraufhin ist mir aufgefallen, dass die Likes nicht richtig angezeigt wurden
 und hatte dieses gefixt, bevor ich mich an die Integrationstests setzen musste, da durch meinen Merge die alten übernommen wurden und nicht die geupdateten, warum es
-kein MC gab, ist mir bis heute schleierhaft. Bevor wir zusammen den Usability Test geschrieben haben, war es meine Aufgabe mir nochmal die Vorlesung durchzugucken, welche 
+kein MC gab, ist mir bis heute schleierhaft. Bevor wir zusammen den Usability Test geschrieben haben, war es meine Aufgabe mir nochmal die Vorlesung durchzugucken, welche
 Usability Tests es gibt und diese den anderen kurz vorzustellen und im gleichen Zuge ein erstes Brainstorming machen, welcher Test sinnvoll ist. Ich bin echt stolz, dass wir
 es noch rechtzeitig geschaftt haben, alle Funktionen für den Usability Test fertig zu implementieren, denn wir hatten am Montag relativ kurz vorm Usability Test ein paar Sachen
 noch zu fixen, das hat Erik mit Bravour gemeistert, wir anderen konnten nicht groß helfen (Mussten es aber auch nicht). Ansonsten hab ich den Recommendation Service gereworked,
-da mir die alte Implementierung nicht mehr gefällt und ich dafür dann Zeit hatte. 
+da mir die alte Implementierung nicht mehr gefällt und ich dafür dann Zeit hatte.
+
 ### Reflection Team Member: Erik
+
+In diesem Sprint habe ich viel am Frontend gearbeitet. Ich die Gruppen implementiert, die Seite etwas neu gestaltet und noch das Voting im Frontend implementiert. Des weiterem habe ich am Similar Movies Algorithmus gearbeitet. Ich habe viel Zeit investiert, musste mit vielen Fehlern arbeiten und das Voting Frontend mit wenig Zeit implementiert. Usability Test lief sehr gut und ich hab mich gefreut, dass alle das UI gut fanden und die Funktionen alle funktionierten (gabe einge Problem beim Voting, was durch den Zeitdruck kam). Also viele kleine Fehler, UI Bugs, bessere Layouts aund etwas mehr standatisierte HTML/ CSS komponenten.
