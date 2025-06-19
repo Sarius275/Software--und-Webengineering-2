@@ -1,4 +1,4 @@
-const CACHE_VERSION = "1.0.0";
+const CACHE_VERSION = "1.0.1";
 const STATIC_CACHE = `moviematcher-static-v${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `moviematcher-dynamic-v${CACHE_VERSION}`;
 const IMAGE_CACHE = `moviematcher-images-v${CACHE_VERSION}`;
