@@ -143,7 +143,6 @@ class MovieRecommendationService:
                 if similar_movies:
                     recommended_movies.extend(similar_movies)
 
-            # Remove duplicates
             unique_recommended = []
             seen_ids = set()
             for movie in recommended_movies:
@@ -163,7 +162,6 @@ class MovieRecommendationService:
                 )
                 unique_recommended = filtered_recommendations
 
-            # Calculate scores for the recommended movies based on likes
             return self._score_by_likes_dislikes(
                 unique_recommended, liked_movies, disliked_movies
             )
@@ -230,7 +228,6 @@ class MovieRecommendationService:
                     MovieRecommendationResponseModel: The original object or a converted version
                 """
                 if hasattr(movie, "id") and not hasattr(movie, "movie_id"):
-                    # This is a Movie object that needs to be converted
                     return MovieRecommendationResponseModel(
                         movie_id=movie.id,
                         title=movie.title,
@@ -239,36 +236,39 @@ class MovieRecommendationService:
                         else [],
                         vote_average=movie.vote_average,
                     )
-                return movie  # It's already a MovieRecommendationResponseModel
+                return movie
 
             def calculate_similarity(
-                movie1: MovieRecommendationResponseModel,
-                movie2: MovieRecommendationResponseModel,
+                candidate_movie: MovieRecommendationResponseModel,
+                liked_movie: MovieRecommendationResponseModel,
             ) -> float:
                 """
                 Calculate similarity score between two movies based on genres and other factors.
                 Args:
-                    movie1: MovieRecommendationResponseModel object for the first movie
-                    movie2: MovieRecommendationResponseModel object for the second movie
+                    candidate_movie: MovieRecommendationResponseModel object for the first movie
+                    liked_movie: MovieRecommendationResponseModel object for the second movie
 
                 Returns:
                     float: Similarity score between the two movies
                 """
                 score = 0.0
                 if (
-                    hasattr(movie1, "genres")
-                    and hasattr(movie2, "genres")
-                    and movie1.genres
-                    and movie2.genres
+                    hasattr(candidate_movie, "genres")
+                    and hasattr(liked_movie, "genres")
+                    and candidate_movie.genres
+                    and liked_movie.genres
                 ):
-                    # If we have genre information, use it for similarity score
-                    movie1_genres = set(movie1.genres)
-                    movie2_genres = set(movie2.genres)
-                    genre_overlap = len(movie1_genres.intersection(movie2_genres))
-                    score += genre_overlap * 0.5  # Weight for genre overlap
+                    candid_genres = set(candidate_movie.genres)
+                    liked_genres = set(liked_movie.genres)
+                    genre_overlap = len(candid_genres.intersection(liked_genres))
+                    score += genre_overlap * 0.5
 
-                if hasattr(movie1, "vote_average") and hasattr(movie2, "vote_average"):
-                    vote_diff = abs(movie1.vote_average - movie2.vote_average)
+                if hasattr(candidate_movie, "vote_average") and hasattr(
+                    liked_movie, "vote_average"
+                ):
+                    vote_diff = abs(
+                        candidate_movie.vote_average - liked_movie.vote_average
+                    )
                     score += max(0.0, 1.0 - (vote_diff / 10.0))
 
                 return score
@@ -312,5 +312,4 @@ class MovieRecommendationService:
 
         except Exception as exception:
             logger.error(f"Error while scoring movies: {exception}")
-            # Return original movies as fallback
             return movies

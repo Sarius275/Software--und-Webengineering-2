@@ -95,7 +95,6 @@ class TestMovieRecommendationService:
             MagicMock(movie_id=3, rating=False),
         ]
 
-        # Genre objects for Movie mocks
         genre10 = MagicMock(spec=Genre)
         genre10.id = 10
         genre10.name = "Action"
@@ -108,7 +107,6 @@ class TestMovieRecommendationService:
         genre12.id = 12
         genre12.name = "Comedy"
 
-        # Create Movie objects for the repository's _movie() method
         liked_movie1 = MagicMock(spec=Movie)
         liked_movie1.id = 1
         liked_movie1.title = "Liked Movie 1"
@@ -121,7 +119,6 @@ class TestMovieRecommendationService:
         liked_movie2.genres = [genre11, genre12]
         liked_movie2.vote_average = 7.5
 
-        # Create MovieRecommendationResponseModel objects for similar_movies() method
         similar_movie1 = MovieRecommendationResponseModel(
             movie_id=4, title="Similar Movie 1", genres=[10, 12], vote_average=7.0
         )
@@ -163,7 +160,6 @@ class TestMovieRecommendationService:
         mock_user = MagicMock()
         mock_user.user_id = "user-123"
 
-        # Mock ratings with only dislikes
         mock_ratings = [
             MagicMock(movie_id=1, rating=False),
             MagicMock(movie_id=2, rating=False),
@@ -292,7 +288,6 @@ class TestMovieRecommendationService:
         mock_ratings = [MagicMock()]
         mock_rating_repository.user_ratings.return_value = mock_ratings
 
-        # Mock _personalized_recommendations
         recommendation_service._personalized_recommendations = MagicMock()
 
         recommendation_service.recommendations(mock_user)
