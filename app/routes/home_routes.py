@@ -113,7 +113,7 @@ def explore():
             search_results = _movie_repository.search_movies(search_request)
 
             if not search_results:
-                logger.info("Search returned 0 results for '%s'", search_query)
+                logger.info(f"Search returned 0 results for '{search_query}'")
                 return render_template(
                     "explore.html",
                     active_page="explore",

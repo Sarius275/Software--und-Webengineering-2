@@ -368,10 +368,8 @@ class GroupRepository(Repository):
         )
         if target_member is None:
             logger.warning(
-                "Attempted to remove user %s from group %s, but no matching "
-                "member instance was found in relationship list. Aborting leave.",
-                user.user_id,
-                group.group_id,
+                f"Attempted to remove user {user.user_id} from group {group.group_id}, but no matching "
+                "member instance was found in relationship list. Aborting leave."
             )
             return False
 
@@ -447,10 +445,8 @@ class GroupRepository(Repository):
         )
         if target_member is None:
             logger.warning(
-                "Attempted to remove user %s from group %s, but no matching "
-                "member instance was found in relationship list.",
-                user.user_id,
-                group.group_id,
+                f"Attempted to remove user {user.user_id} from group {group.group_id}, but no matching "
+                f"member instance was found in relationship list. Aborting leave."
             )
             return False
 
