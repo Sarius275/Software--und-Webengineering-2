@@ -84,13 +84,6 @@ class MovieRecommendationService:
                     )
                     return self._personalized_recommendations(user, user_ratings)
 
-            # Use genre preferences if available
-            if user and hasattr(user, "genre_preferences") and user.genre_preferences:
-                logger.info(
-                    f"Fetching recommendations for user with genre preferences: {user.genre_preferences}"
-                )
-                return self._by_genres(user.genre_preferences)
-
             # Default to popular movies
             logger.info("Fetching popular movie recommendations.")
             return self._popular_movies()
@@ -116,73 +109,65 @@ class MovieRecommendationService:
                 f"Generating personalized recommendations for user {user.user_id}"
             )
 
-            # Extract movies the user liked
+            # Extract movies the user liked and disliked
             liked_movies = [
                 rating.movie_id for rating in user_ratings if rating.rating is True
+            ]
+            disliked_movies = [
+                rating.movie_id for rating in user_ratings if rating.rating is False
             ]
 
             if not liked_movies:
                 logger.info(
-                    f"User {user.user_id} has no liked movies, using genre preferences instead"
+                    f"User {user.user_id} has no liked movies, defaulting to popular movies"
                 )
-                if hasattr(user, "genre_preferences") and user.genre_preferences:
-                    return self._by_genres(user.genre_preferences)
-                return self._popular_movies()
+                # Get popular movies but exclude disliked ones
+                popular = self._popular_movies()
+                if popular and disliked_movies:
+                    return [
+                        movie
+                        for movie in popular
+                        if movie.movie_id not in disliked_movies
+                    ]
+                return popular
 
-            # Get genres of liked movies
-            genre_ids = []
+            all_rated_movies = []
             for movie_id in liked_movies:
                 movie = self.movie_repository._movie(movie_id)
-                if movie and movie.genres:
-                    genre_ids.extend([genre.id for genre in movie.genres])
+                if movie:
+                    all_rated_movies.append(movie)
 
-            # Remove duplicates
-            genre_ids = list(set(genre_ids))
+            recommended_movies = []
+            for movie in all_rated_movies:
+                similar_movies = self.movie_repository.similar_movies(movie.id)
+                if similar_movies:
+                    recommended_movies.extend(similar_movies)
 
-            logger.info(
-                f"Found {len(genre_ids)} relevant genres from user's liked movies"
+            unique_recommended = []
+            seen_ids = set()
+            for movie in recommended_movies:
+                if movie.movie_id not in seen_ids:
+                    unique_recommended.append(movie)
+                    seen_ids.add(movie.movie_id)
+
+            # Remove disliked movies from recommendations
+            if disliked_movies:
+                filtered_recommendations = [
+                    movie
+                    for movie in unique_recommended
+                    if movie.movie_id not in disliked_movies
+                ]
+                logger.info(
+                    f"Removed {len(unique_recommended) - len(filtered_recommendations)} disliked movies from recommendations"
+                )
+                unique_recommended = filtered_recommendations
+
+            return self._score_by_likes_dislikes(
+                unique_recommended, liked_movies, disliked_movies
             )
-            return self._by_genres(genre_ids)
 
         except Exception as exception:
             logger.error(f"Error generating personalized recommendations: {exception}")
-            return None
-
-    def _by_genres(
-        self, genre_ids: list[int]
-    ) -> list[MovieRecommendationResponseModel] | None:
-        """
-        Fetches and ranks movies based on genre preferences and additional criteria.
-
-        Args:
-            genre_ids (list): List of genre IDs.
-
-        Returns:
-            list[MovieRecommendationResponseModel]: A list of ranked movies matching the genre preferences.
-        """
-        try:
-            logger.info(f"Fetching movies by genres: {genre_ids}")
-            movies = self.movie_repository.movies_by_genres(genre_ids)
-
-            def calculate_score(movie: MovieRecommendationResponseModel) -> float:
-                """Add a scoring mechanism based on genre match and vote_average
-
-                Args:
-                    movie (MovieRecommendationResponseModel): The movie object.
-
-                Returns:
-                    float: The calculated score for the movie.
-                """
-                genre_match_count = len(set(genre_ids) & set(movie.genres))
-                return (
-                    genre_match_count * 2 + movie.vote_average
-                )  # Weight genre matches 2 times higher
-
-            ranked_movies = sorted(movies, key=calculate_score, reverse=True)
-            logger.info(f"Successfully ranked {len(ranked_movies)} movies by genres.")
-            return ranked_movies
-        except Exception as exception:
-            logger.error(f"Error while fetching movies by genres: {exception}")
             return None
 
     def _popular_movies(self) -> list[MovieRecommendationResponseModel] | None:
@@ -200,3 +185,131 @@ class MovieRecommendationService:
         except Exception as exception:
             logger.error(f"Error while fetching popular movies: {exception}")
             return None
+
+    def _score_by_likes_dislikes(
+        self,
+        movies: list[MovieRecommendationResponseModel],
+        liked_movie_ids: list[int],
+        disliked_movie_ids: list[int],
+    ) -> list[MovieRecommendationResponseModel]:
+        """
+        Scores and ranks movies based on user's likes and dislikes.
+
+        Args:
+            movies: List of movies to score
+            liked_movie_ids: IDs of movies liked by the user
+            disliked_movie_ids: IDs of movies disliked by the user
+
+        Returns:
+            list[MovieRecommendationResponseModel]: A ranked list of movies
+        """
+        try:
+            logger.info(
+                f"Scoring {len(movies)} movies based on {len(liked_movie_ids)} likes and {len(disliked_movie_ids)} dislikes"
+            )
+
+            liked_movies = []
+            for movie_id in liked_movie_ids:
+                movie = self.movie_repository._movie(movie_id)
+                if movie:
+                    liked_movies.append(movie)
+
+            def ensure_movie_recommendation_model(
+                movie,
+            ) -> MovieRecommendationResponseModel:
+                """
+                Ensures that the provided object is a MovieRecommendationResponseModel.
+                If it's a Movie object, it will be converted to a MovieRecommendationResponseModel.
+
+                Args:
+                    movie: A Movie or MovieRecommendationResponseModel object
+
+                Returns:
+                    MovieRecommendationResponseModel: The original object or a converted version
+                """
+                if hasattr(movie, "id") and not hasattr(movie, "movie_id"):
+                    return MovieRecommendationResponseModel(
+                        movie_id=movie.id,
+                        title=movie.title,
+                        genres=[genre.id for genre in movie.genres]
+                        if hasattr(movie, "genres") and movie.genres
+                        else [],
+                        vote_average=movie.vote_average,
+                    )
+                return movie
+
+            def calculate_similarity(
+                candidate_movie: MovieRecommendationResponseModel,
+                liked_movie: MovieRecommendationResponseModel,
+            ) -> float:
+                """
+                Calculate similarity score between two movies based on genres and other factors.
+                Args:
+                    candidate_movie: MovieRecommendationResponseModel object for the first movie
+                    liked_movie: MovieRecommendationResponseModel object for the second movie
+
+                Returns:
+                    float: Similarity score between the two movies
+                """
+                score = 0.0
+                if (
+                    hasattr(candidate_movie, "genres")
+                    and hasattr(liked_movie, "genres")
+                    and candidate_movie.genres
+                    and liked_movie.genres
+                ):
+                    candid_genres = set(candidate_movie.genres)
+                    liked_genres = set(liked_movie.genres)
+                    genre_overlap = len(candid_genres.intersection(liked_genres))
+                    score += genre_overlap * 0.5
+
+                if hasattr(candidate_movie, "vote_average") and hasattr(
+                    liked_movie, "vote_average"
+                ):
+                    vote_diff = abs(
+                        candidate_movie.vote_average - liked_movie.vote_average
+                    )
+                    score += max(0.0, 1.0 - (vote_diff / 10.0))
+
+                return score
+
+            # For each movie to score, calculate its similarity to each liked movie
+            movie_scores = {}
+            for movie in movies:
+                if (
+                    movie.movie_id in liked_movie_ids
+                    or movie.movie_id in disliked_movie_ids
+                ):
+                    continue
+
+                movie_response = ensure_movie_recommendation_model(movie)
+                total_similarity = 0.0
+
+                for liked_movie in liked_movies:
+                    liked_movie_response = ensure_movie_recommendation_model(
+                        liked_movie
+                    )
+                    similarity = calculate_similarity(
+                        movie_response, liked_movie_response
+                    )
+                    total_similarity += similarity
+
+                if hasattr(movie, "vote_average"):
+                    movie_scores[movie.movie_id] = (
+                        movie.vote_average * 0.4 + total_similarity * 0.6
+                    )
+                else:
+                    movie_scores[movie.movie_id] = total_similarity
+
+            sorted_movies = sorted(
+                [movie for movie in movies if movie.movie_id in movie_scores],
+                key=lambda movie: movie_scores[movie.movie_id],
+                reverse=True,
+            )
+
+            logger.info(f"Successfully scored and ranked {len(sorted_movies)} movies")
+            return sorted_movies
+
+        except Exception as exception:
+            logger.error(f"Error while scoring movies: {exception}")
+            return movies
