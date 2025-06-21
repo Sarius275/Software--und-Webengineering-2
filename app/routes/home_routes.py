@@ -273,3 +273,22 @@ def datenschutz():
         Response: Render HTML template for privacy policy page
     """
     return render_template("datenschutz.html", active_page="datenschutz")
+
+
+@bp.route("/pricing")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render subscription pricing page",
+        "responses": {200: {"description": "Subscription pricing page content"}},
+    }
+)
+def pricing():
+    """
+    Handles GET requests to the pricing page.
+    Shows humorous subscription tiers for the non-commercial project.
+
+    Returns:
+        Response: Render HTML template for pricing page
+    """
+    return render_template("pricing.html", active_page="pricing")

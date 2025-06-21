@@ -41,6 +41,13 @@
                         >How it works</a
                     >
                 </li>
+                <li class="nav__item">
+                    <a
+                        href="{{ url_for('home_routes.pricing') }}"
+                        class="nav__link {% if active_page == 'pricing' %}nav__link--active{% endif %}"
+                        >Pricing</a
+                    >
+                </li>
             </ul>
 
             <div class="nav__auth">
