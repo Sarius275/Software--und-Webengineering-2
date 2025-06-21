@@ -87,7 +87,7 @@
                     required
                 >
                     {% for pt in range(1, max_points + 1) %}
-                    <option value="{{ pt }}" {% if selected_points="" ="pt" %}selected{% endif %}>
+                    <option value="{{ pt }}" {% if selected_points == pt %}selected{% endif %}>
                         {{ pt }} point{{ 's' if pt != 1 else '' }}
                     </option>
                     {% endfor %}
