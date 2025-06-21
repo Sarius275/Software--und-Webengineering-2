@@ -39,3 +39,6 @@ logs/
 # Other common ignores
 .DS_Store
 *.tmp
+
+# Exclude specific template file
+app/templates/components/voting_movie_card.html
