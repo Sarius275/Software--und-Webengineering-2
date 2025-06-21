@@ -4,13 +4,19 @@ from flask import Blueprint, render_template, request, jsonify
 from flasgger import swag_from
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+
 from app.repositories import voting_repo, movie_repo
 from app.models.voting.requests import (
     VotingUserMovieRequestModel,
     VoteUserMovieRequestModel,
     NominateMovieRequestModel,
+    UserHasNominatedRequestModel,
+    UserVotesInVotingRequestModel,
+    IsMovieAlreadyInVotingRequestModel,
+    EndEarlyMovieRequestModel,
 )
 from app.models.movie.requests import MovieRequestModel
+from loguru import logger
 
 bp = Blueprint("voting_routes", __name__, url_prefix="/votings")
 
@@ -38,39 +44,26 @@ bp = Blueprint("voting_routes", __name__, url_prefix="/votings")
 )
 def voting_detail(voting_id: str):
     repository = voting_repo()
-    # Retrieve voting ORM object (session-managed via decorator)
-    voting_obj = repository._voting(voting_id=voting_id)  # pylint: disable=protected-access
+    voting_obj = repository._voting(voting_id=voting_id)
     if not voting_obj:
+        logger.error(f"Voting session {voting_id} not found")
         return render_template("errors/404.html"), 404
 
-    # Convert ORM movies to response models to avoid detached-instance issues
     m_repo = movie_repo()
     movies = []
     for movie in voting_obj.nominated_movies:
-        mv = m_repo.search_movie_by_id(MovieRequestModel(movie_id=movie.id))
-        if mv is None:
-            # Create a minimal movie object with consistent attributes
-            class MovieFallback:
-                def __init__(self, orm_movie):
-                    self.id = orm_movie.id
-                    self.movie_id = orm_movie.id  # Ensure both attributes exist
-                    self.title = orm_movie.title
-                    self.description = getattr(
-                        orm_movie, "description", "No description available."
-                    )
-                    self.poster_path = getattr(orm_movie, "poster_path", None)
-                    self.vote_average = getattr(orm_movie, "vote_average", 0.0)
-                    self.release_date = getattr(orm_movie, "release_date", None)
-                    self.genres = getattr(orm_movie, "genres", [])
-
-            mv = MovieFallback(movie)
-        movies.append(mv)
+        movie_obj = m_repo.search_movie_by_id(MovieRequestModel(movie_id=movie.id))
+        if movie_obj is None:
+            logger.warning(
+                f"Movie with ID {movie.id} not found in the database, using fallback data."
+            )
+            movie_obj = MovieFallback(movie)
+        movies.append(movie_obj)
 
     current_user_id = get_jwt_identity()
 
-    # Retrieve existing votes for the current user (if any)
-    existing_votes_map: dict[int, int] | None = repository.user_votes_in_voting(
-        voting_id=voting_id, user_id=current_user_id
+    existing_votes_map = repository.user_votes_in_voting(
+        UserVotesInVotingRequestModel(voting_id=voting_id, user_id=current_user_id)
     )
 
     user_has_voted = existing_votes_map is not None and len(existing_votes_map) > 0
@@ -97,26 +90,28 @@ def voting_detail(voting_id: str):
     }
 )
 def submit_votes(voting_id: str):
+    """Submit votes for a voting session."""
     repository = voting_repo()
-    # Retrieve voting ORM object (session-managed via decorator)
-    voting_obj = repository._voting(voting_id=voting_id)  # pylint: disable=protected-access
+    voting_obj = repository._voting(voting_id=voting_id)
+
     if not voting_obj:
+        logger.error(f"Voting session {voting_id} not found")
         return jsonify({"error": "Voting session not found"}), 404
 
     current_user_id = get_jwt_identity()
 
-    # Expect JSON data: {"votes": {movie_id: points, ...}}
     if not request.is_json:
+        logger.error("JSON request body required")
         return jsonify({"error": "JSON request body required"}), 400
 
     data = request.get_json()
     if not data or "votes" not in data:
+        logger.error("Missing 'votes' in request body")
         return jsonify({"error": "Missing 'votes' in request body"}), 400
 
     votes_data = data["votes"]
 
-    # Debug: Log JSON data
-    print(f"JSON data received: {votes_data}")
+    logger.info(f"JSON data received: {votes_data}")
 
     votes: List[VoteUserMovieRequestModel] = []
     submitted_values = []
@@ -125,27 +120,45 @@ def submit_votes(voting_id: str):
         movie_id_str = str(movie.id)
 
         if movie_id_str not in votes_data:
-            return jsonify(
-                {
-                    "error": f"Missing vote for movie: {getattr(movie, 'title', 'Unknown')} (ID: {movie.id})"
-                }
-            ), 400
+            logger.error(
+                f"Missing vote for movie {getattr(movie, 'title', 'Unknown')} (ID: {movie.id})"
+            )
+            return (
+                jsonify(
+                    {
+                        "error": f"Missing vote for movie: {getattr(movie, 'title', 'Unknown')} (ID: {movie.id})"
+                    }
+                ),
+                400,
+            )
 
         try:
             vote_val = int(votes_data[movie_id_str])
             if vote_val < 1 or vote_val > len(voting_obj.nominated_movies):
-                return jsonify(
-                    {
-                        "error": f"Vote value must be between 1 and {len(voting_obj.nominated_movies)}"
-                    }
-                ), 400
+                logger.error(
+                    f"Invalid vote value for movie {getattr(movie, 'title', 'Unknown')}: {vote_val}"
+                )
+                return (
+                    jsonify(
+                        {
+                            "error": f"Vote value must be between 1 and {len(voting_obj.nominated_movies)}"
+                        }
+                    ),
+                    400,
+                )
             submitted_values.append(vote_val)
         except (TypeError, ValueError):
-            return jsonify(
-                {
-                    "error": f"Invalid vote value submitted for movie {getattr(movie, 'title', 'Unknown')}: {votes_data[movie_id_str]}"
-                }
-            ), 400
+            logger.error(
+                f"Invalid vote value for movie {getattr(movie, 'title', 'Unknown')}: {votes_data[movie_id_str]}"
+            )
+            return (
+                jsonify(
+                    {
+                        "error": f"Invalid vote value submitted for movie {getattr(movie, 'title', 'Unknown')}: {votes_data[movie_id_str]}"
+                    }
+                ),
+                400,
+            )
 
         votes.append(
             VoteUserMovieRequestModel(
@@ -156,16 +169,23 @@ def submit_votes(voting_id: str):
             )
         )
 
-    # Validate that all vote values are unique
     if len(set(submitted_values)) != len(submitted_values):
+        logger.error(
+            f"User {current_user_id} submitted duplicate point values for voting {voting_id}: {submitted_values}"
+        )
         return jsonify({"error": "Each movie must have a different point value"}), 400
 
-    # Submit votes
     success = repository.add_user_voting(VotingUserMovieRequestModel(votings=votes))
 
     if not success:
+        logger.error(
+            f"Failed to submit votes for voting {voting_id} by user {current_user_id}"
+        )
         return jsonify({"error": "Failed to submit votes"}), 400
 
+    logger.info(
+        f"User {current_user_id} successfully submitted votes for voting {voting_id}: {votes_data}"
+    )
     return jsonify({"message": "Votes submitted successfully"}), 200
 
 
@@ -207,43 +227,63 @@ def submit_votes(voting_id: str):
 def nominate_movie():
     """Nominate a movie for a voting session."""
     if not request.is_json:
+        logger.error("Nomination request body is not JSON")
         return jsonify({"error": "JSON request body required"}), 400
 
     data = request.get_json()
     if not data or "voting_id" not in data or "movie_id" not in data:
-        return jsonify(
-            {"error": "Missing 'voting_id' or 'movie_id' in request body"}
-        ), 400
+        logger.error(
+            "Nomination request missing 'voting_id' or 'movie_id' in request body"
+        )
+        return (
+            jsonify({"error": "Missing 'voting_id' or 'movie_id' in request body"}),
+            400,
+        )
 
     try:
         voting_id = data["voting_id"]
         movie_id = int(data["movie_id"])
         current_user_id = get_jwt_identity()
     except (ValueError, TypeError):
+        logger.error(
+            f"Invalid parameters: voting_id={data.get('voting_id')}, movie_id={data.get('movie_id')}"
+        )
         return jsonify({"error": "Invalid parameter format"}), 400
 
     repository = voting_repo()
 
-    # Check if voting exists
-    voting_obj = repository._voting(voting_id=voting_id)  # pylint: disable=protected-access
+    voting_obj = repository._voting(voting_id=voting_id)
     if not voting_obj:
+        logger.error(f"Voting session {voting_id} not found")
         return jsonify({"error": "Voting session not found"}), 404
 
-    # Check if user has already nominated a movie for this voting
     if repository.user_has_nominated_for_voting(
-        voting_id=voting_id, user_id=current_user_id
+        UserHasNominatedRequestModel(voting_id=voting_id, user_id=current_user_id)
     ):
-        return jsonify(
-            {"error": "You have already nominated a movie for this voting session"}
-        ), 400
+        logger.warning(
+            f"User {current_user_id} attempted to nominate a movie for voting {voting_id}, but has already nominated."
+        )
+        return (
+            jsonify(
+                {"error": "You have already nominated a movie for this voting session"}
+            ),
+            400,
+        )
+    if repository.is_movie_already_in_voting(
+        IsMovieAlreadyInVotingRequestModel(voting_id=voting_id, movie_id=movie_id)
+    ):
+        logger.warning(
+            f"User {current_user_id} attempted to nominate movie {movie_id} for voting {voting_id}, but it is already nominated."
+        )
+        return (
+            jsonify(
+                {
+                    "error": "This movie has already been nominated in this voting session"
+                }
+            ),
+            400,
+        )
 
-    # Check if movie is already nominated by another user in this voting
-    if repository.is_movie_already_in_voting(voting_id=voting_id, movie_id=movie_id):
-        return jsonify(
-            {"error": "This movie has already been nominated in this voting session"}
-        ), 400
-
-    # Nominate the movie
     success = repository.nominate_movie(
         NominateMovieRequestModel(
             voting_id=voting_id,
@@ -253,6 +293,9 @@ def nominate_movie():
     )
 
     if not success:
+        logger.warning(
+            f"Failed to nominate movie {movie_id} for voting {voting_id} by user {current_user_id}"
+        )
         return jsonify({"error": "Failed to nominate movie"}), 400
 
     return jsonify({"message": "Movie nominated successfully"}), 200
@@ -291,35 +334,38 @@ def check_movie_in_voting(voting_id: str, movie_id: int):
     repository = voting_repo()
     current_user_id = get_jwt_identity()
 
-    # Check if voting exists
-    voting_obj = repository._voting(voting_id=voting_id)  # pylint: disable=protected-access
+    voting_obj = repository._voting(voting_id=voting_id)
     if not voting_obj:
+        logger.warning(f"Voting session {voting_id} not found")
         return jsonify({"error": "Voting session not found"}), 404
 
-    # Check if movie is already nominated in this voting
     is_already_nominated = repository.is_movie_already_in_voting(
-        voting_id=voting_id, movie_id=movie_id
+        IsMovieAlreadyInVotingRequestModel(voting_id=voting_id, movie_id=movie_id)
     )
 
-    # Check if current user has already nominated a movie for this voting
     user_already_nominated = repository.user_has_nominated_for_voting(
-        voting_id=voting_id, user_id=current_user_id
+        UserHasNominatedRequestModel(voting_id=voting_id, user_id=current_user_id)
     )
 
-    return jsonify(
-        {
-            "movie_already_nominated": is_already_nominated,
-            "user_already_nominated": user_already_nominated,
-            "can_nominate": not is_already_nominated and not user_already_nominated,
-            "message": (
-                "This movie has already been nominated"
-                if is_already_nominated
-                else "You have already nominated a movie for this voting"
-                if user_already_nominated
-                else "Movie can be nominated"
-            ),
-        }
-    ), 200
+    return (
+        jsonify(
+            {
+                "movie_already_nominated": is_already_nominated,
+                "user_already_nominated": user_already_nominated,
+                "can_nominate": not is_already_nominated and not user_already_nominated,
+                "message": (
+                    "This movie has already been nominated"
+                    if is_already_nominated
+                    else (
+                        "You have already nominated a movie for this voting"
+                        if user_already_nominated
+                        else "Movie can be nominated"
+                    )
+                ),
+            }
+        ),
+        200,
+    )
 
 
 @bp.route("/<string:voting_id>/end", methods=["POST"])
@@ -352,21 +398,41 @@ def end_voting_early(voting_id: str):
     repository = voting_repo()
     current_user_id = get_jwt_identity()
 
-    # Get voting and check if user is group creator
-    voting_obj = repository._voting(voting_id=voting_id)  # pylint: disable=protected-access
+    voting_obj = repository._voting(voting_id=voting_id)
+
     if not voting_obj:
         return jsonify({"error": "Voting session not found"}), 404
 
-    # Check if current user is the group creator
     if voting_obj.group.creator_id != current_user_id:
         return jsonify({"error": "Only the group creator can end voting early"}), 403
 
-    # End the voting
-    success = repository.end_voting_early(voting_id=voting_id)
+    success = repository.end_voting_early(
+        EndEarlyMovieRequestModel(voting_id=voting_id)
+    )
 
     if not success:
-        return jsonify(
-            {"error": "Cannot end voting - no votes have been cast yet"}
-        ), 400
+        logger.warning(
+            f"User {current_user_id} attempted to end voting {voting_id} early, but no votes were cast."
+        )
+        return (
+            jsonify({"error": "Cannot end voting - no votes have been cast yet"}),
+            400,
+        )
+
+    logger.info(f"User {current_user_id} ended voting {voting_id} early")
 
     return jsonify({"message": "Voting ended successfully"}), 200
+
+
+class MovieFallback:
+    def __init__(self, orm_movie):
+        self.id = orm_movie.id
+        self.movie_id = orm_movie.id
+        self.title = orm_movie.title
+        self.description = getattr(
+            orm_movie, "description", "No description available."
+        )
+        self.poster_path = getattr(orm_movie, "poster_path", None)
+        self.vote_average = getattr(orm_movie, "vote_average", 0.0)
+        self.release_date = getattr(orm_movie, "release_date", None)
+        self.genres = getattr(orm_movie, "genres", [])

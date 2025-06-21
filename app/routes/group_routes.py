@@ -20,6 +20,8 @@ from app.models.user.requests import UserRequestModel
 from app.models.voting.requests import (
     VotingsByGroupRequestModel,
     VotingCreateRequestModel,
+    UserHasNominatedRequestModel,
+    VotingProgressRequestModel,
 )
 import uuid
 from datetime import datetime, date
@@ -185,22 +187,26 @@ def view_group(group_id):
 
         if active_votings_raw:
             active_votings = []
-            for v in active_votings_raw:
+            for votings in active_votings_raw:
                 progress_percent, votes_cast, votes_expected = (
-                    voting_repository.voting_progress(v.voting_id)
+                    voting_repository.voting_progress(
+                        VotingProgressRequestModel(voting_id=votings.voting_id)
+                    )
                 )
 
                 # Check if current user has already nominated a movie for this voting
                 user_has_nominated = voting_repository.user_has_nominated_for_voting(
-                    voting_id=v.voting_id, user_id=current_user_id
+                    UserHasNominatedRequestModel(
+                        voting_id=votings.voting_id, user_id=current_user_id
+                    )
                 )
 
                 # Calculate days left until voting ends
-                days_left = (v.end_date - date.today()).days
+                days_left = (votings.end_date - date.today()).days
 
                 active_votings.append(
                     {
-                        "voting": v,
+                        "voting": votings,
                         "progress_percent": progress_percent,
                         "votes_cast": votes_cast,
                         "votes_expected": votes_expected,

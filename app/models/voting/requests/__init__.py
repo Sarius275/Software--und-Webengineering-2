@@ -31,6 +31,28 @@ from app.models.voting.requests.voting_nominate_movie_request_model import (
 from app.models.voting.requests.voting_determine_winning_movie_request_model import (
     DetermineWinningMovieRequestModel,
 )
+from app.models.voting.requests.voting_end_early_request_model import (
+    EndEarlyMovieRequestModel,
+)
+from app.models.voting.requests.voting_user_has_nominated_for_voting_request_model import (
+    UserHasNominatedRequestModel,
+)
+from app.models.voting.requests.voting_user_votes_in_voting_request_model import (
+    UserVotesInVotingRequestModel,
+)
+
+from app.models.voting.requests.voting_progress_request_model import (
+    VotingProgressRequestModel,
+)
+
+from app.models.voting.requests.voting_have_all_users_nominated_movie_request_model import (
+    HaveAllUsersNominatedRequestModel,
+)
+
+
+from app.models.voting.requests.voting_is_movie_already_in_voting_request_model import (
+    IsMovieAlreadyInVotingRequestModel,
+)
 
 __all__ = [
     "VotingRequestModel",
@@ -44,4 +66,10 @@ __all__ = [
     "NominateMovieRequestModel",
     "DetermineWinningMovieRequestModel",
     "VotingUserMovieRequestModel",
+    "EndEarlyMovieRequestModel",
+    "HaveAllUsersNominatedRequestModel",
+    "UserHasNominatedRequestModel",
+    "UserVotesInVotingRequestModel",
+    "VotingProgressRequestModel",
+    "IsMovieAlreadyInVotingRequestModel",
 ]
