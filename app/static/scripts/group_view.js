@@ -7,7 +7,6 @@
     let loading = false;
     let allLoaded = false;
 
-    // Initialize the page
     document.addEventListener("DOMContentLoaded", function () {
         initializeModals();
         initializeVotingActions();
@@ -17,9 +16,7 @@
         attachRemoveEvents();
     });
 
-    // Modal management
     function initializeModals() {
-        // Create voting modal
         const createVotingBtn = document.getElementById("create-voting-btn");
         const createVotingModal = document.getElementById("create-voting-modal");
         const closeVotingModal = document.getElementById("close-voting-modal");
@@ -45,7 +42,6 @@
             createVotingForm.addEventListener("submit", handleCreateVoting);
         }
 
-        // Voting detail modal
         const votingDetailModal = document.getElementById("voting-detail-modal");
         const closeVotingDetailModal = document.getElementById("close-voting-detail-modal");
 
@@ -53,7 +49,6 @@
             closeVotingDetailModal.addEventListener("click", () => hideModal(votingDetailModal));
         }
 
-        // Invite modal
         const inviteBtn = document.getElementById("invite-group-btn");
         const inviteModal = document.getElementById("invite-modal");
         const closeInviteModal = document.getElementById("close-invite-modal");
@@ -71,7 +66,6 @@
             copyInviteBtn.addEventListener("click", copyInviteLink);
         }
 
-        // Close modals when clicking outside
         document.querySelectorAll(".modal-overlay").forEach((modal) => {
             modal.addEventListener("click", (e) => {
                 if (e.target === modal) {
@@ -108,9 +102,7 @@
         }
     }
 
-    // Voting actions
     function initializeVotingActions() {
-        // View voting buttons
         document.querySelectorAll(".view-voting-btn").forEach((btn) => {
             btn.addEventListener("click", (e) => {
                 const votingId = e.target.getAttribute("data-voting-id");
@@ -118,7 +110,6 @@
             });
         });
 
-        // End voting buttons
         document.querySelectorAll(".end-voting-btn").forEach((btn) => {
             btn.addEventListener("click", (e) => {
                 const votingId = e.target.getAttribute("data-voting-id");
@@ -128,17 +119,16 @@
     }
 
     function initializeGroupActions() {
-        // Leave group button
         const leaveGroupBtn = document.getElementById("leave-group-btn");
         if (leaveGroupBtn) {
             leaveGroupBtn.addEventListener("click", handleLeaveGroup);
         }
     }
 
-    async function handleCreateVoting(e) {
-        e.preventDefault();
+    async function handleCreateVoting(event) {
+        event.preventDefault();
 
-        const formData = new FormData(e.target);
+        const formData = new FormData(event.target);
         const endDate = formData.get("end_date");
 
         if (!endDate) {
@@ -146,10 +136,9 @@
             return;
         }
 
-        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const submitBtn = event.target.querySelector('button[type="submit"]');
         const originalText = submitBtn.textContent;
 
-        // Show loading state
         submitBtn.textContent = "Creating...";
         submitBtn.disabled = true;
 
@@ -167,11 +156,9 @@
                 showNotification("Voting created successfully!", "success");
                 hideModal(document.getElementById("create-voting-modal"));
 
-                // Refresh the voting section
                 await refreshVotingSection();
 
-                // Reset form
-                e.target.reset();
+                event.target.reset();
             } else {
                 showNotification(data.error || "Failed to create voting", "error");
             }
@@ -179,7 +166,6 @@
             console.error("Error creating voting:", error);
             showNotification("Network error occurred", "error");
         } finally {
-            // Reset button state
             submitBtn.textContent = originalText;
             submitBtn.disabled = false;
         }
@@ -190,7 +176,6 @@
         const content = document.getElementById("voting-modal-content");
         const title = document.getElementById("voting-modal-title");
 
-        // Show modal and loading state
         showModal(modal);
         content.innerHTML =
             '<div class="modal-loading"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text"></div></div>';
@@ -205,27 +190,22 @@
             if (response.ok) {
                 const html = await response.text();
 
-                // Parse the response to extract the voting content
                 const parser = new DOMParser();
                 const doc = parser.parseFromString(html, "text/html");
 
-                // Look for the main content (form and movies)
                 const votingForm = doc.querySelector("#voting-form");
                 const heroSection = doc.querySelector(".hero");
 
                 if (votingForm) {
-                    // Extract the hero content for title
                     let heroContent = "";
                     if (heroSection) {
                         heroContent =
                             '<div class="voting-modal-hero">' + heroSection.innerHTML + "</div>";
                     }
 
-                    // Set the content with both hero and form
                     content.innerHTML = heroContent + votingForm.outerHTML;
                     title.textContent = "Voting Session";
 
-                    // Initialize voting form in modal
                     initializeVotingForm();
                 } else {
                     content.innerHTML = "<p>Unable to load voting details.</p>";
@@ -248,7 +228,6 @@
         votingForm.addEventListener("submit", async function (e) {
             e.preventDefault();
 
-            // Validate unique points
             if (!validateUniquePoints(votingForm)) {
                 showNotification("Each movie must have a different point value", "error");
                 return;
@@ -260,7 +239,6 @@
             submitButton.textContent = "Submitting...";
 
             try {
-                // Collect votes
                 const selects = votingForm.querySelectorAll(".voting-points-selector__select");
                 const votes = {};
 
@@ -280,7 +258,6 @@
                     showNotification("Votes submitted successfully!", "success");
                     hideModal(document.getElementById("voting-detail-modal"));
 
-                    // Refresh voting section
                     await refreshVotingSection();
                 } else {
                     const errorData = await response.json();
@@ -295,22 +272,18 @@
             }
         });
 
-        // Enhanced real-time validation and auto-swapping for modal
         const selects = votingForm.querySelectorAll(".voting-points-selector__select");
 
-        // Function to update visual indicators for all selects in modal
         function updateModalVisualIndicators() {
             const allSelects = Array.from(selects);
             const usedValues = new Set();
 
-            // First pass: collect all used values
             allSelects.forEach((select) => {
                 if (select.value !== "") {
                     usedValues.add(select.value);
                 }
             });
 
-            // Second pass: update visual indicators
             allSelects.forEach((select) => {
                 const options = Array.from(select.options);
                 options.forEach((option) => {
@@ -319,12 +292,10 @@
                         usedValues.has(option.value) &&
                         option.value !== select.value
                     ) {
-                        // This option is used by another movie
                         option.style.backgroundColor = "rgba(255, 193, 7, 0.2)";
                         option.style.color = "var(--color-warning)";
                         option.style.fontWeight = "500";
                     } else {
-                        // Reset styles
                         option.style.backgroundColor = "";
                         option.style.color = "";
                         option.style.fontWeight = "";
@@ -333,7 +304,6 @@
             });
         }
 
-        // Function to auto-swap points when conflict occurs in modal
         function autoSwapModalPoints(changedSelect, newValue) {
             const allSelects = Array.from(selects);
             const conflictingSelect = allSelects.find(
@@ -341,20 +311,15 @@
             );
 
             if (conflictingSelect) {
-                // Get the previous value of the changed select
                 const previousValue = changedSelect.getAttribute("data-previous-value") || "1";
 
-                // Swap the values
                 conflictingSelect.value = previousValue;
 
-                // Remove validation errors since we auto-fixed the conflict
                 conflictingSelect.style.borderColor = "";
                 changedSelect.style.borderColor = "";
 
-                // Update visual indicators
                 updateModalVisualIndicators();
 
-                // Show a subtle notification about the swap
                 // showNotification(
                 //     'Points automatically swapped between movies to avoid conflicts',
                 //     'info'
@@ -363,30 +328,24 @@
         }
 
         selects.forEach((select) => {
-            // Store initial value
             select.setAttribute("data-previous-value", select.value);
 
             select.addEventListener("change", function () {
                 const currentValue = this.value;
                 const previousValue = this.getAttribute("data-previous-value");
 
-                // Auto-swap if there's a conflict
                 if (currentValue !== "") {
                     autoSwapModalPoints(this, currentValue);
                 }
 
-                // Update the stored previous value
                 this.setAttribute("data-previous-value", currentValue);
 
-                // Update visual indicators for all selects
                 updateModalVisualIndicators();
 
-                // Check for any remaining duplicates and highlight them
                 validatePointSelection(selects, this);
             });
         });
 
-        // Initialize visual indicators on modal load
         updateModalVisualIndicators();
     }
 
@@ -496,7 +455,6 @@
 
             if (response.ok) {
                 showNotification("You have left the group", "success");
-                // Redirect to groups page
                 setTimeout(() => {
                     window.location.href = "/groups";
                 }, 1000);
@@ -513,13 +471,10 @@
         const votingContent = document.getElementById("voting-content");
         const votingLoading = document.getElementById("voting-loading");
 
-        // Show loading state
         votingLoading.style.display = "block";
         votingContent.style.display = "none";
 
         try {
-            // Reload the page to get updated voting data
-            // In a more sophisticated app, this would be an API call
             setTimeout(() => {
                 window.location.reload();
             }, 1000);
@@ -531,7 +486,6 @@
     }
 
     async function loadVotingProgress() {
-        // Load progress for each voting card
         document.querySelectorAll(".voting-card").forEach(async (card) => {
             const votingId = card.getAttribute("data-voting-id");
             const progressStats = card.querySelector(".voting-progress__stats");
@@ -539,8 +493,6 @@
 
             if (progressStats && progressBar) {
                 try {
-                    // This would typically be an API call to get current progress
-                    // For now, we'll use the server-rendered data
                 } catch (error) {
                     console.error("Error loading progress:", error);
                 }
@@ -548,7 +500,6 @@
         });
     }
 
-    // Movie suggestion functions
     async function fetchOlder() {
         if (loading || allLoaded) return;
         loading = true;
@@ -683,7 +634,6 @@
     async function updateVotingOptions(modal, movieId) {
         const votingOptions = modal.querySelectorAll(".voting-option-btn");
 
-        // Check each voting option for this movie
         for (const optionBtn of votingOptions) {
             const votingId = optionBtn.getAttribute("data-voting-id");
             if (!votingId) continue;
@@ -692,14 +642,12 @@
 
             if (checkResult) {
                 if (!checkResult.can_nominate) {
-                    // Disable the button and show why
                     optionBtn.disabled = true;
                     optionBtn.style.opacity = "0.5";
                     optionBtn.style.cursor = "not-allowed";
                     optionBtn.style.backgroundColor = "var(--color-border)";
                     optionBtn.style.color = "var(--color-text-muted)";
 
-                    // Update the button text to show why it's disabled
                     const infoDiv = optionBtn.querySelector(".voting-option-info");
                     if (infoDiv) {
                         const titleSpan = infoDiv.querySelector(".voting-option-title");
@@ -710,7 +658,6 @@
                         }
                     }
                 } else {
-                    // Ensure button is enabled
                     optionBtn.disabled = false;
                     optionBtn.style.opacity = "1";
                     optionBtn.style.cursor = "pointer";
@@ -721,7 +668,6 @@
 
     async function nominateMovie(votingId, movieId) {
         try {
-            // First check if the movie can be nominated
             const checkResult = await checkMovieInVoting(votingId, movieId);
 
             if (checkResult && !checkResult.can_nominate) {
@@ -739,7 +685,6 @@
 
             if (response.ok) {
                 showNotification("Movie nominated successfully!", "success");
-                // Refresh the page to update UI
                 setTimeout(() => window.location.reload(), 1000);
             } else {
                 showNotification(data.error || "Failed to nominate movie", "error");
@@ -751,7 +696,6 @@
     }
 
     function attachNominationEvents() {
-        // Handle nomination button clicks (opens modal)
         document.querySelectorAll(".nominate-movie-btn").forEach((btn) => {
             const movieId = btn.getAttribute("data-movie-id");
             if (!movieId) return;
@@ -760,14 +704,12 @@
                 e.preventDefault();
                 const modal = document.getElementById(`voting-modal-${movieId}`);
                 if (modal) {
-                    // Check voting availability for this movie before showing modal
                     await updateVotingOptions(modal, movieId);
                     showModal(modal);
                 }
             });
         });
 
-        // Handle voting option selection
         document.querySelectorAll(".voting-option-btn").forEach((btn) => {
             const votingId = btn.getAttribute("data-voting-id");
             const movieId = btn.getAttribute("data-movie-id");
@@ -784,7 +726,6 @@
             });
         });
 
-        // Handle modal close buttons
         document.querySelectorAll(".voting-modal-close").forEach((btn) => {
             btn.addEventListener("click", (e) => {
                 e.preventDefault();
@@ -796,7 +737,6 @@
         });
     }
 
-    // Scroll handling for infinite loading
     const SCROLL_THRESHOLD = 150;
     window.addEventListener("scroll", () => {
         if (window.scrollY < SCROLL_THRESHOLD) {
@@ -804,7 +744,6 @@
         }
     });
 
-    // Make showNotification globally available if not already
     if (typeof window.showNotification !== "function") {
         window.showNotification = function (message, type = "info") {
             console.log(`${type.toUpperCase()}: ${message}`);

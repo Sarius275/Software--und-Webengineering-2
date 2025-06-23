@@ -1,5 +1,4 @@
 (() => {
-    // Cached groups for filtering & current selection context
     let cachedGroups = [];
     let currentMovieId = null;
 
@@ -58,12 +57,11 @@
 
         document.body.appendChild(overlay);
 
-        overlay.addEventListener("click", (evt) => {
-            if (evt.target === overlay) hideModal();
+        overlay.addEventListener("click", (event) => {
+            if (event.target === overlay) hideModal();
         });
         overlay.querySelector("#close-add-to-group-modal").addEventListener("click", hideModal);
 
-        // Live search filtering
         const searchInput = overlay.querySelector("#group-search-input");
         if (searchInput) {
             searchInput.addEventListener("input", () => {
@@ -165,7 +163,6 @@
             item.style.cssText =
                 "display:flex;align-items:center;width:100%;gap:var(--spacing-md);padding:var(--spacing-sm);border:1px solid var(--color-border);border-radius:var(--border-radius-md);background:none;cursor:pointer;transition:background-color 0.2s ease;";
 
-            // Add hover effect
             item.addEventListener("mouseenter", () => {
                 item.style.backgroundColor = "var(--color-hover-over-highlighted)";
             });
@@ -190,9 +187,9 @@
         });
     }
 
-    async function handleAddToGroupClick(evt) {
-        evt.preventDefault();
-        console.log("Add to group clicked", evt.currentTarget); // Debug log
+    async function handleAddToGroupClick(event) {
+        event.preventDefault();
+        console.log("Add to group clicked", event.currentTarget);
 
         if (typeof window.USER_IS_AUTHENTICATED === "boolean" && !window.USER_IS_AUTHENTICATED) {
             if (typeof window.showNotification === "function") {
@@ -203,8 +200,8 @@
             return;
         }
 
-        const movieId = resolveMovieId(evt.currentTarget);
-        console.log("Resolved movie ID:", movieId); // Debug log
+        const movieId = resolveMovieId(event.currentTarget);
+        console.log("Resolved movie ID:", movieId);
 
         if (!movieId) {
             console.error("Could not determine movie ID");
@@ -216,7 +213,7 @@
         try {
             getOrCreateModal();
             const groups = await fetchGroups();
-            console.log("Fetched groups:", groups); // Debug log
+            console.log("Fetched groups:", groups);
             populateModal(groups, movieId);
             showModal();
         } catch (error) {
@@ -231,20 +228,16 @@
 
         buttons.forEach((btn, index) => {
             console.log(`Attaching listener to button ${index + 1}:`, btn);
-            // Remove existing listener to avoid duplicates
             btn.removeEventListener("click", handleAddToGroupClick);
             btn.addEventListener("click", handleAddToGroupClick);
         });
     }
 
-    // Initial attachment on DOM ready
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", attachEventListeners);
     } else {
-        // DOM is already loaded
         attachEventListeners();
     }
 
-    // Also expose function globally for dynamic content
     window.attachAddToGroupListeners = attachEventListeners;
 })();

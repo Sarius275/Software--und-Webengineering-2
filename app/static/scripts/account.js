@@ -1,14 +1,12 @@
 document.addEventListener("DOMContentLoaded", function () {
-    console.log("Account.js DOM loaded"); // Debug log
+    console.log("Account.js DOM loaded");
 
-    // Ensure modal is hidden initially
     const modal = document.getElementById("profile-image-selector");
     if (modal) {
         modal.style.display = "none";
         console.log("Modal initially hidden");
     }
 
-    // --- Elements ---
     const changeAvatarBtn = document.getElementById("change-avatar-btn");
     const profileSelector = document.getElementById("profile-image-selector");
     const closeSelectorBtn = document.getElementById("close-selector-btn");
@@ -24,20 +22,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const newPasswordInput = document.getElementById("new-password-input");
     const confirmPasswordInput = document.getElementById("confirm-password-input");
 
-    // Debug logging
     console.log("Change avatar button:", changeAvatarBtn);
     console.log("Profile selector modal:", profileSelector);
     console.log("Close selector button:", closeSelectorBtn);
     console.log("Image options count:", imageOptions.length);
 
-    // --- Modal Logic ---
     function showModal() {
-        console.log("Showing modal"); // Debug log
+        console.log("Showing modal");
         if (profileSelector) {
-            // Add CSS class
             profileSelector.classList.add("is-visible");
 
-            // Also ensure visibility with direct styles as fallback
             profileSelector.style.display = "flex";
             profileSelector.style.position = "fixed";
             profileSelector.style.top = "0";
@@ -59,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function hideModal() {
-        console.log("Hiding modal"); // Debug log
+        console.log("Hiding modal");
         if (profileSelector) {
             profileSelector.classList.remove("is-visible");
             profileSelector.style.display = "none";
@@ -69,7 +63,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Enhanced button attachment with multiple approaches
     function attachChangeAvatarListener() {
         const btn = document.getElementById("change-avatar-btn");
         const profileImg = document.getElementById("current-profile-img");
@@ -77,7 +70,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (btn) {
             console.log("Adding click listener to change avatar button");
-            // Remove any existing listeners first
             btn.removeEventListener("click", handleChangeAvatarClick);
             btn.addEventListener("click", handleChangeAvatarClick);
             console.log("Event listener attached successfully");
@@ -87,7 +79,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (profileImg) {
             console.log("Adding click listener to profile image");
-            // Remove any existing listeners first
             profileImg.removeEventListener("click", handleChangeAvatarClick);
             profileImg.addEventListener("click", handleChangeAvatarClick);
             console.log("Profile image event listener attached successfully");
@@ -98,45 +89,41 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function handleChangeAvatarClick(e) {
-        console.log("Change avatar button clicked!", e);
-        e.preventDefault();
-        e.stopPropagation();
+    function handleChangeAvatarClick(event) {
+        console.log("Change avatar button clicked!", event);
+        event.preventDefault();
+        event.stopPropagation();
         showModal();
     }
 
-    // Try to attach the listener
     if (!attachChangeAvatarListener()) {
-        // Fallback: try again after a short delay
         setTimeout(() => {
             console.log("Retrying button attachment...");
             attachChangeAvatarListener();
         }, 100);
     }
 
-    // Additional fallback: use event delegation
-    document.addEventListener("click", function (e) {
+    document.addEventListener("click", function (event) {
         if (
-            e.target &&
-            (e.target.id === "change-avatar-btn" || e.target.id === "current-profile-img")
+            event.target &&
+            (event.target.id === "change-avatar-btn" || event.target.id === "current-profile-img")
         ) {
             console.log("Change avatar/profile image clicked via delegation");
-            e.preventDefault();
+            event.preventDefault();
             showModal();
         }
     });
 
     if (closeSelectorBtn) {
-        closeSelectorBtn.addEventListener("click", function (e) {
+        closeSelectorBtn.addEventListener("click", function (event) {
             console.log("Close selector button clicked");
-            e.preventDefault();
+            event.preventDefault();
             hideModal();
         });
     } else {
         console.error("Close selector button not found");
     }
 
-    // Close modal if clicking outside of the content
     if (profileSelector) {
         profileSelector.addEventListener("click", function (event) {
             if (event.target === profileSelector) {
@@ -145,7 +132,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // --- Avatar / Profile Picture Logic ---
     function getCurrentImageName() {
         if (!currentProfileImg) return null;
         const src = currentProfileImg.src;
@@ -154,7 +140,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateSelectedState() {
         const currentImage = getCurrentImageName();
-        console.log("Current image:", currentImage); // Debug log
+        console.log("Current image:", currentImage);
         imageOptions.forEach((option) => {
             if (option.getAttribute("data-image") === currentImage) {
                 option.classList.add("profile-image-option--selected");
@@ -170,7 +156,6 @@ document.addEventListener("DOMContentLoaded", function () {
             const selectedImage = option.getAttribute("data-image");
             const newImageSrc = option.querySelector(".profile-image-option__img").src;
 
-            // Update both avatar images on the page
             if (currentProfileImg) {
                 currentProfileImg.src = newImageSrc;
             }
@@ -187,7 +172,6 @@ document.addEventListener("DOMContentLoaded", function () {
     function updateProfilePicture(profilePicture) {
         console.log("Updating profile picture to:", profilePicture);
 
-        // Check if offline
         if (!navigator.onLine) {
             if (typeof window.showNotification === "function") {
                 window.showNotification(
@@ -221,7 +205,6 @@ document.addEventListener("DOMContentLoaded", function () {
                     headerAvatar.src = `/static/images/${profilePicture}`;
                 }
 
-                // Show success notification
                 if (typeof window.showNotification === "function") {
                     window.showNotification("Profile picture updated successfully!", "success");
                 }
@@ -235,15 +218,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     alert(errorMessage);
                 }
 
-                // Revert the image changes on error
                 if (currentProfileImg && sidebarAvatar) {
                     const originalImage = getCurrentImageName();
-                    // You might want to store the original image somewhere to revert
                 }
             });
     }
 
-    // --- Password Update Logic ---
     function showPasswordError(message) {
         if (passwordSuccess) passwordSuccess.style.display = "none";
         if (passwordError) {
@@ -295,7 +275,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // Proceed with update
             updatePassword(currentPassword, newPassword);
         });
     }
@@ -330,12 +309,11 @@ document.addEventListener("DOMContentLoaded", function () {
             });
     }
 
-    // --- Sidebar Navigation ---
     const sidebarLinks = document.querySelectorAll(".account-sidebar__link");
 
     sidebarLinks.forEach((link) => {
-        link.addEventListener("click", function (e) {
-            e.preventDefault();
+        link.addEventListener("click", function (event) {
+            event.preventDefault();
 
             sidebarLinks.forEach((l) => l.classList.remove("account-sidebar__link--active"));
             this.classList.add("account-sidebar__link--active");
@@ -345,18 +323,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (targetElement) {
                 window.scrollTo({
-                    top: targetElement.offsetTop - 80, // Adjust for sticky header
+                    top: targetElement.offsetTop - 80,
                     behavior: "smooth",
                 });
             }
         });
     });
 
-    // --- Initial State ---
     updateSelectedState();
     console.log("Account.js initialization complete");
 
-    // Global functions for debugging
     window.testProfileModal = function () {
         console.log("Testing profile modal...");
         const btn = document.getElementById("change-avatar-btn");

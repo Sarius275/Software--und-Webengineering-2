@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     const voteButtons = document.querySelectorAll(".button--vote");
 
-    // Fetch current ratings for all movies on the page only when authenticated
     if (typeof window.USER_IS_AUTHENTICATED === "boolean" && window.USER_IS_AUTHENTICATED) {
         fetchCurrentRatings();
     }
@@ -13,14 +12,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // Try to find movie ID from movie card first, then from movie detail page
             const movieCard = this.closest(".movie-card");
             let movieId = null;
 
             if (movieCard) {
                 movieId = movieCard.getAttribute("data-movie-id");
             } else {
-                // Check if we're on a movie detail page
                 const movieDetailPage = document.querySelector("[data-movie-id]");
                 if (movieDetailPage) {
                     movieId = movieDetailPage.getAttribute("data-movie-id");
@@ -34,27 +31,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            // The rating value: true for like, false for dislike
             const rating = action === "like";
 
-            // If button is already active, we're toggling it off
             const wasActive = this.classList.contains("button--active");
 
-            // Deactivate all vote buttons in this context (card or page)
             const container = movieCard || document;
             const allVoteButtons = container.querySelectorAll(".button--vote");
             allVoteButtons.forEach(function (btn) {
                 btn.classList.remove("button--active");
             });
 
-            // If the button wasn't active before, activate it
-            // (If it was active, we leave it deactivated - toggling the rating off)
             if (!wasActive) {
                 this.classList.add("button--active");
                 submitRating(movieId, rating);
             } else {
-                // This would be a "remove rating" feature, which isn't in the current API
-                // For now, we'll just log it
                 console.log(`Rating removed for movie ${movieId}`);
             }
         });
@@ -67,7 +57,6 @@ document.addEventListener("DOMContentLoaded", function () {
      * @param {boolean} rating - true for like, false for dislike
      */
     function submitRating(movieId, rating) {
-        // Check if offline and handle accordingly
         if (!navigator.onLine) {
             if (typeof window.submitOfflineRating === "function") {
                 window.submitOfflineRating(movieId, rating);
@@ -97,7 +86,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .then((response) => {
                 if (!response.ok) {
                     if (response.status === 401) {
-                        // User isn't logged in, redirect to login page
                         window.location.href = "/login";
                         return;
                     }
@@ -114,7 +102,6 @@ document.addEventListener("DOMContentLoaded", function () {
             .catch((error) => {
                 console.error("Error rating movie:", error);
 
-                // Handle network errors gracefully
                 if (!navigator.onLine) {
                     if (typeof window.submitOfflineRating === "function") {
                         window.submitOfflineRating(movieId, rating);
@@ -137,7 +124,6 @@ document.addEventListener("DOMContentLoaded", function () {
      * Fetch current user ratings for all movies on the page
      */
     function fetchCurrentRatings() {
-        // Get both movie cards and movie detail page
         const movieCards = document.querySelectorAll(".movie-card[data-movie-id]");
         const movieDetailPage = document.querySelector(".movie-detail-page[data-movie-id]");
 
@@ -162,7 +148,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .then((data) => {
                     if (data.user_rating !== null) {
-                        // User has rated this movie
                         const buttonType = data.user_rating.rating ? "like" : "dislike";
                         const button = container.querySelector(
                             `.button--vote[data-action="${buttonType}"]`

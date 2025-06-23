@@ -1,23 +1,19 @@
 document.addEventListener("DOMContentLoaded", () => {
     console.log("MovieMatcher PWA loaded");
 
-    // Check if running as PWA
     if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
         console.log("Running in standalone mode");
         document.body.classList.add("standalone");
     }
 
-    // Initialize PWA features
     updateNetworkStatus();
     setupInstallListeners();
     setupOfflineSupport();
 
-    // Network status listeners
     window.addEventListener("online", updateNetworkStatus);
     window.addEventListener("offline", updateNetworkStatus);
 
-    // Periodic network check
-    setInterval(updateNetworkStatus, 30000); // Check every 30 seconds
+    setInterval(updateNetworkStatus, 30000);
 });
 
 function updateNetworkStatus() {
@@ -33,7 +29,6 @@ function updateNetworkStatus() {
         localStorage.setItem("wasOffline", "false");
         document.body.classList.remove("offline");
 
-        // Trigger background sync when back online
         if ("serviceWorker" in navigator && "SyncManager" in window) {
             navigator.serviceWorker.ready
                 .then((registration) => {
@@ -46,51 +41,20 @@ function updateNetworkStatus() {
     }
 }
 
-function showNotification(message, type = "info", duration = 5000) {
-    // let notification = document.querySelector('.app-notification');
-    // if (!notification) {
-    //     notification = document.createElement('div');
-    //     notification.className = 'app-notification';
-    //     document.body.appendChild(notification);
-    // }
-    // // Remove previous type classes
-    // notification.className = 'app-notification';
-    // // Add type-specific class
-    // if (type !== 'info') {
-    //     notification.classList.add(`app-notification--${type}`);
-    // }
-    // notification.textContent = message;
-    // notification.classList.add('show');
-    // // Clear any existing timeout
-    // if (notification.timeoutId) {
-    //     clearTimeout(notification.timeoutId);
-    // }
-    // notification.timeoutId = setTimeout(() => {
-    //     notification.classList.remove('show');
-    //     setTimeout(() => {
-    //         if (document.body.contains(notification)) {
-    //             document.body.removeChild(notification);
-    //         }
-    //     }, 300);
-    // }, duration);
-}
-
 function setupInstallListeners() {
     let deferredPrompt;
 
     window.addEventListener("beforeinstallprompt", (e) => {
         console.log("Install prompt triggered");
-        e.preventDefault(); // Prevent default mini-infobar
+        e.preventDefault();
         deferredPrompt = e;
 
-        // Show custom install prompt if not dismissed recently
         const lastDismissed = localStorage.getItem("installPromptDismissed");
         const daysSinceDismiss = lastDismissed
             ? (Date.now() - parseInt(lastDismissed)) / (1000 * 60 * 60 * 24)
             : 999;
 
         if (daysSinceDismiss > 7) {
-            // Show again after 7 days
             showInstallPrompt();
         }
     });
@@ -126,7 +90,6 @@ function setupInstallListeners() {
             hideInstallPrompt(installPrompt);
         });
 
-        // Auto-dismiss after 10 seconds
         setTimeout(() => {
             if (document.body.contains(installPrompt)) {
                 hideInstallPrompt(installPrompt);
@@ -147,7 +110,6 @@ function setupInstallListeners() {
         console.log("PWA was installed");
         showNotification("MovieMatcher has been installed successfully!", "success");
 
-        // Track installation
         if (typeof gtag !== "undefined") {
             gtag("event", "app_installed", {
                 event_category: "PWA",
@@ -158,12 +120,10 @@ function setupInstallListeners() {
 }
 
 function setupOfflineSupport() {
-    // Enhanced offline vote handling
     if (typeof window.submitOfflineRating === "undefined") {
         window.submitOfflineRating = function (movieId, rating) {
             const pendingRatings = JSON.parse(localStorage.getItem("pendingRatings") || "[]");
 
-            // Check if rating already exists for this movie
             const existingIndex = pendingRatings.findIndex((r) => r.movieId === movieId);
 
             if (existingIndex >= 0) {
@@ -180,7 +140,6 @@ function setupOfflineSupport() {
             localStorage.setItem("pendingRatings", JSON.stringify(pendingRatings));
             showNotification("Rating saved offline. Will sync when back online.", "info");
 
-            // Register for background sync
             if ("serviceWorker" in navigator && "SyncManager" in window) {
                 navigator.serviceWorker.ready
                     .then((registration) => {
@@ -224,12 +183,10 @@ function addToFavorites(movieId) {
 
 function searchMoviesOffline(query) {
     console.log("Performing offline search for:", query);
-    // Return cached search results if available
     const cachedResults = localStorage.getItem(`search_${query.toLowerCase()}`);
     return cachedResults ? JSON.parse(cachedResults) : [];
 }
 
-// Utility function to check PWA features
 function checkPWAFeatures() {
     const features = {
         serviceWorker: "serviceWorker" in navigator,

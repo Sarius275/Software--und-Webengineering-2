@@ -1,15 +1,11 @@
-// Handle invite link generation on Groups page
-
 document.addEventListener("DOMContentLoaded", () => {
     if (!window.USER_GROUPS_PAGE) return;
 
-    // --- Elements ---
     const inviteModal = document.getElementById("invite-link-modal");
     const inviteInput = document.getElementById("invite-link-input");
     const copyInviteBtn = document.getElementById("copy-invite-link-btn");
     const closeInviteBtn = document.getElementById("close-invite-modal");
 
-    // --- Modal Logic ---
     function showInviteModal(link) {
         if (!inviteModal) return;
         inviteInput.value = link;
@@ -28,7 +24,6 @@ document.addEventListener("DOMContentLoaded", () => {
         closeInviteBtn.addEventListener("click", hideInviteModal);
     }
 
-    // Close when clicking outside content
     if (inviteModal) {
         inviteModal.addEventListener("click", (event) => {
             if (event.target === inviteModal) {
@@ -37,7 +32,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Copy button action
     if (copyInviteBtn) {
         copyInviteBtn.addEventListener("click", async () => {
             try {
@@ -47,8 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 } else {
                     alert("Invite link copied: " + inviteInput.value);
                 }
-            } catch (err) {
-                console.error(err);
+            } catch (error) {
+                console.error(error);
                 if (typeof window.showNotification === "function") {
                     window.showNotification("Failed to copy invite link", "error");
                 } else {
@@ -58,14 +52,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- Generate Invite Logic ---
     const buttons = document.querySelectorAll(".create-invite-btn");
     buttons.forEach((btn) => {
         btn.addEventListener("click", async () => {
             const groupId = btn.dataset.groupId;
             if (!groupId) return;
 
-            // If offline, alert
             if (!navigator.onLine) {
                 if (typeof window.showNotification === "function") {
                     window.showNotification(
@@ -91,15 +83,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 const data = await response.json();
                 const link = data.invite_link;
 
-                // Show modal with link and auto-copy
                 await navigator.clipboard.writeText(link);
                 showInviteModal(link);
 
                 if (typeof window.showNotification === "function") {
                     window.showNotification("Invite link copied to clipboard", "success");
                 }
-            } catch (err) {
-                console.error(err);
+            } catch (error) {
+                console.error(error);
                 if (typeof window.showNotification === "function") {
                     window.showNotification("Error generating invite link", "error");
                 } else {
@@ -109,7 +100,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // --- Leave Group Logic ---
     const leaveButtons = document.querySelectorAll(".leave-group-btn");
     leaveButtons.forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -135,18 +125,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     window.showNotification("You have left the group", "success");
                 }
 
-                // Remove card from DOM
                 const card = btn.closest(".group-card");
                 if (card) {
                     card.remove();
                 }
 
-                // If no group cards left, show empty message or reload
                 if (document.querySelectorAll(".group-card.group-card--slim").length === 0) {
                     window.location.reload();
                 }
-            } catch (err) {
-                console.error(err);
+            } catch (error) {
+                console.error(error);
                 if (typeof window.showNotification === "function") {
                     window.showNotification("Error leaving group", "error");
                 } else {
