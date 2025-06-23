@@ -1,5 +1,52 @@
 # SWE II MovieMatcher
 
+## Quick Start for lecturers
+
+Copy the .env.example file to .env and fill in the values. (Wont really work without an TMDB API key)
+
+```bash
+cp .env.example .env
+```
+
+Or use just the minimal .env file. (As a few)
+
+```bash
+TMDB_API_KEY=082...
+TMDB_LANGUAGE=de
+DB_ROOT_PASSWORD=db_root_password
+DB_DATABASE=moviematcher
+DB_USER=user
+DB_PASSWORD=db_password
+DB_HOST=mariadb:3306
+JWT_SECRET_KEY=jwt_secret_key
+DEV_MODE=False
+APP_SECRET_KEY=app_secret_key
+```
+
+Start the app.
+
+```bash
+docker compose up --build
+```
+
+Go on [http://127.0.0.1:8080/](http://127.0.0.1:8080/)
+
+To start in dev mode (no Docker/ MariaDB required) just set `DEV_MODE=True` in the .env file and run:
+
+1. Install requirements via `uv sync` or `pip install -r requirements.txt`
+
+```bash
+flask run
+```
+
+or if you have uv installed:
+
+```bash
+ python -m app.main
+```
+
+Go on [http://127.0.0.1:5000/](http://127.0.0.1:5000/)
+
 ## .env variables
 
 ### TMDB
