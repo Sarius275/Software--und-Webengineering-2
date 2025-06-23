@@ -145,6 +145,11 @@ def update_password() -> tuple[Response, int]:
                 {"error": "Current password and new password are required"}
             ), 400
 
+        if len(new_password) < 8:
+            return jsonify(
+                {"error": "New password must be at least 8 characters long"}
+            ), 400
+
         user_id = uuid.UUID(get_jwt_identity())
         change_request = UserChangePasswordRequestModel(
             user_id=user_id, old_password=current_password, new_password=new_password

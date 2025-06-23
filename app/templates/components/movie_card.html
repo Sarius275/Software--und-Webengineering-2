@@ -1,7 +1,9 @@
 {% macro movie_card_display(movie, user_is_authenticated=False) %}
 {% set tmdb_image_base_url = 'https://image.tmdb.org/t/p/w500' %}
 <article class="movie-card"
-    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}">
+    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}"
+    style="cursor: pointer;" 
+    onclick="window.location.href='{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}';">
     <a href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}"
         class="movie-card__link">
         <div class="movie-card__poster-wrapper">
@@ -82,7 +84,7 @@
         </div>
         {% endif %}
 
-        <div class="movie-card__actions">
+        <div class="movie-card__actions" onclick="event.stopPropagation();">
             <div class="button-group">
                 <button
                     class="button button--icon button--vote button--like {{ 'button--disabled' if not user_is_authenticated else '' }}"

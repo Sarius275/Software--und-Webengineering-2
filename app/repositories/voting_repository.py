@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
@@ -18,7 +18,14 @@ from app.models.voting.requests import (
     NominateMovieRequestModel,
     DetermineWinningMovieRequestModel,
     VotingUserMovieRequestModel,
+    EndEarlyMovieRequestModel,
+    VotingProgressRequestModel,
+    HaveAllUsersNominatedRequestModel,
+    IsMovieAlreadyInVotingRequestModel,
+    UserHasNominatedRequestModel,
+    UserVotesInVotingRequestModel,
 )
+
 
 from app.models.voting.responses import VotingResponseModel
 from app.models.voting.voting import Voting, users_voting, voting_movie_nomination
@@ -28,7 +35,7 @@ from app.repositories.movie_repository import MovieRepository
 
 
 class VotingRepository(Repository):
-    """Class to manage the users in the database"""
+    """Class to manage votings in the database"""
 
     _instance = None
 
@@ -83,10 +90,10 @@ class VotingRepository(Repository):
 
         session.add(voting)
         session.commit()
-
         logger.info(
             f"Voting with end date {request_model.end_date} successfully created!"
         )
+
         return VotingResponseModel.convert(voting)
 
     @Repository.with_session(error_message="An error occurred when getting the voting!")
@@ -114,19 +121,12 @@ class VotingRepository(Repository):
         )
 
     def voting_with_request_model(
-        self, request_model: VotingRequestModel, session: Session
-    ) -> Voting | None:
-        """
-        Retrieve a voting record using a request model.
-
-        Args:
-            request_model (VotingRequestModel): The request model containing the voting ID.
-            session (Session): The database session.
-
-        Returns:
-            Voting | None: The voting record or None if not found.
-        """
-        return self._voting(voting_id=request_model.voting_id)
+        self, request_model: VotingRequestModel
+    ) -> VotingResponseModel | None:
+        """Get voting with request model"""
+        return VotingResponseModel.convert(
+            self._voting(voting_id=request_model.voting_id)
+        )
 
     @Repository.with_session(
         error_message="An error occurred when deleting the voting!",
@@ -157,22 +157,33 @@ class VotingRepository(Repository):
         logger.info(f"Voting with ID {request_model.voting_id} deleted successfully.")
         return True
 
+    @Repository.with_session(
+        error_message="An error occurred while retrieving votings by group",
+    )
     def votings_by_group(
-        self, request_model: VotingsByGroupRequestModel
+        self, request_model: VotingsByGroupRequestModel, session: Session
     ) -> list[VotingResponseModel] | None:
+        """Return all votings for a given group.
+
+        The implementation queries the *Voting* table directly instead of
+        traversing the relationship from *Group* to avoid detached-instance
+        issues when the surrounding session ends.
+        """
+
         logger.info(f"Try to get all votings by group {request_model.group_id}")
 
-        group = self.group_repository._group(request_model.group_id)
-        if not group:
-            logger.warning(f"Group with ID {request_model.group_id} not found.")
-            return None
-
-        all_votings = set(group.votings)
-        logger.info(
-            f"Group found and votings loaded, group has {len(all_votings)} votings"
+        votings = (
+            session.query(Voting)
+            .filter(Voting.group_id == str(request_model.group_id))
+            .all()
         )
 
-        return [VotingResponseModel.convert(voting) for voting in all_votings]
+        if not votings:
+            logger.info(f"No votings found for group {request_model.group_id}")
+            return None
+
+        logger.info(f"Found {len(votings)} votings for group {request_model.group_id}")
+        return [VotingResponseModel.convert(v) for v in votings]
 
     def active_votings_by_group(
         self, request_model: VotingsByGroupRequestModel
@@ -197,7 +208,7 @@ class VotingRepository(Repository):
             return None
 
         active_votings = [
-            voting for voting in votings_by_group if voting.end_date >= datetime.now()
+            voting for voting in votings_by_group if voting.end_date > date.today()
         ]
         logger.info(f"Active votings found: {str(len(active_votings))}")
         return active_votings
@@ -264,7 +275,7 @@ class VotingRepository(Repository):
             return None
 
         active_votings = [
-            voting for voting in votings_by_user if voting.end_date >= datetime.now()
+            voting for voting in votings_by_user if voting.end_date > date.today()
         ]
 
         logger.info(
@@ -282,7 +293,7 @@ class VotingRepository(Repository):
             request_model (DetermineWinningMovieRequestModel): The request model containing the group ID.
 
         Returns:
-            int | None: The ID of the winning movie or None if no movies are found.
+            MovieResponseModel | None: The winning movie or None if no movies are found.
         """
 
         voting = self._voting(voting_id=request_model.voting_id)
@@ -291,10 +302,15 @@ class VotingRepository(Repository):
             logger.warning(f"Voting with ID {request_model.voting_id} not found.")
             return None
 
-        if not self._have_all_users_voted_for_all_movies(voting=voting):
+        if not voting.nominated_movies:
             logger.warning(
-                f"Voting {request_model.voting_id} can not be completed, because not all users have voted for all movies."
+                f"No nominated movies found for voting {request_model.voting_id}"
             )
+            return None
+
+        votes_count = self._count_total_votes_for_voting(voting_id=voting.voting_id)
+        if votes_count == 0:
+            logger.warning(f"No votes cast yet for voting {request_model.voting_id}")
             return None
 
         movie_votes = {
@@ -304,16 +320,26 @@ class VotingRepository(Repository):
             for movie in voting.nominated_movies
         }
 
+        # Find the movie with the highest votes
+        winning_movie_id = max(movie_votes, key=movie_votes.get)
         winning_movie = self.movie_repository.search_movie_by_id(
-            request_model=MovieRequestModel(
-                movie_id=max(movie_votes, key=movie_votes.get)
-            )
+            request_model=MovieRequestModel(movie_id=winning_movie_id)
         )
 
-        logger.info(
-            f"Winning movie for group {voting.group.title} is {winning_movie.title} with {movie_votes[winning_movie.movie_id]} votes."
-        )
+        if winning_movie:
+            logger.info(
+                f"Winning movie for voting {request_model.voting_id} is {winning_movie.title} with {movie_votes[winning_movie_id]} votes."
+            )
+
         return winning_movie
+
+    @Repository.with_session(
+        error_message="An error occurred when counting votes for voting",
+        exception_return_value=0,
+    )
+    def _count_total_votes_for_voting(self, voting_id: uuid, session: Session) -> int:
+        """Count total number of votes cast for a voting session."""
+        return session.query(users_voting).filter_by(voting_id=voting_id).count()
 
     @Repository.with_session(error_message="An error occurred when nominating a movie!")
     def nominate_movie(
@@ -397,7 +423,8 @@ class VotingRepository(Repository):
         error_message="Error when trying to get the number of expected votes",
         exception_return_value=-1,
     )
-    def _expected_number_of_votes(self, voting_id: id, session: Session) -> int:
+    def _expected_number_of_votes(self, voting_id: uuid, session: Session) -> int:
+        """Get expected number of votes for a voting"""
         return (
             session.query(voting_movie_nomination)
             .filter_by(voting_id=voting_id)
@@ -474,25 +501,107 @@ class VotingRepository(Repository):
         )
         return True
 
-    def have_all_users_nominated_movie(self, voting_id: uuid) -> bool:
+    def have_all_users_nominated_movie(
+        self, request_model: HaveAllUsersNominatedRequestModel
+    ) -> bool:
+        """
+        Check if all users have nominated a movie for voting.
+
+        Args:
+            request_model (HaveAllUsersNominatedRequestModel): The request model containing the voting ID.
+
+        Returns:
+            bool: True if all users have nominated a movie, False otherwise.
+        """
         logger.info("Checking if all users have nominated a movie for voting")
-        voting = self._voting(voting_id=voting_id)
+        voting = self._voting(voting_id=request_model.voting_id)
 
         if not voting:
-            logger.warning(f"Voting with ID {voting_id} not found.")
+            logger.warning(f"Voting with ID {request_model.voting_id} not found.")
             return False
 
         return len(voting.nominators) == len(voting.group.members) + 1
 
-    @Repository.with_session(error_message="")
+    def user_has_nominated_for_voting(
+        self, request_model: UserHasNominatedRequestModel
+    ) -> bool:
+        """
+        Check if a user has already nominated a movie for a specific voting session.
+
+        Args:
+            voting_id (uuid): The ID of the voting session.
+            user_id (uuid): The ID of the user to check.
+
+        Returns:
+            bool: True if the user has already nominated a movie, False otherwise.
+        """
+        logger.info(
+            f"Checking if user {request_model.user_id} has nominated for voting {request_model.voting_id}"
+        )
+        count = self._count_user_nominations_by_voting(
+            voting_id=request_model.voting_id, user_id=request_model.user_id
+        )
+        return count > 0
+
+    @Repository.with_session(
+        error_message="An error occurred when counting user nominations!"
+    )
     def _count_user_nominations_by_voting(
         self, voting_id: uuid, user_id: uuid, session: Session
     ) -> int:
+        """
+        Count the number of nominations made by a user in a specific voting session.
+
+        Args:
+            voting_id (uuid): The ID of the voting session.
+            user_id (uuid): The ID of the user to check.
+            session (Session): The database session.
+
+        Returns:
+            int: The number of nominations made by the user in the voting session.
+        """
         return (
             session.query(voting_movie_nomination)
             .filter_by(voting_id=voting_id, user_id=user_id)
             .count()
         )
+
+    @Repository.with_session(
+        error_message="An error occurred when checking if movie is already in voting!",
+        exception_return_value=False,
+    )
+    def is_movie_already_in_voting(
+        self, request_model: IsMovieAlreadyInVotingRequestModel, session: Session
+    ) -> bool:
+        """
+        Check if a movie is already nominated in a voting session by any user.
+
+        Args:
+            voting_id (uuid): The ID of the voting session.
+            movie_id (int): The ID of the movie to check.
+            session (Session): The database session.
+
+        Returns:
+            bool: True if the movie is already nominated in this voting session, False otherwise.
+        """
+        logger.info(
+            f"Checking if movie {request_model.movie_id} is already nominated in voting {request_model.voting_id}"
+        )
+
+        nomination = (
+            session.query(voting_movie_nomination)
+            .filter_by(
+                voting_id=request_model.voting_id, movie_id=request_model.movie_id
+            )
+            .first()
+        )
+
+        is_nominated = nomination is not None
+        logger.info(
+            f"Movie {request_model.movie_id} {'is' if is_nominated else 'is not'} already nominated in voting {request_model.voting_id}"
+        )
+
+        return is_nominated
 
     @Repository.with_session(
         error_message="An error occurred when checking votes!",
@@ -535,3 +644,179 @@ class VotingRepository(Repository):
             .scalar()
         )
         return total_votes if total_votes is not None else 0
+
+    @Repository.with_session(
+        error_message="An error occurred while calculating voting progress",
+        exception_return_value=(0, 0, 0),
+    )
+    def voting_progress(
+        self,
+        request_model: VotingProgressRequestModel,
+        session: Session,
+    ) -> tuple[int, int, int]:
+        """
+        Return progress information for a specific voting
+
+        Args:
+            request_model (VotingProgressRequestModel): The request model containing the voting ID.
+            session (Session): The database session.
+
+        Returns:
+            tuple[int, int, int]: A tuple containing: (percent_complete, votes_cast, votes_expected)
+        """
+        voting = self._voting(voting_id=request_model.voting_id)
+        if not voting:
+            logger.warning(
+                f"Voting {request_model.voting_id} not found when calculating progress"
+            )
+            return 0, 0, 0
+
+        number_movies = len(voting.nominated_movies)
+        member_ids = {member.user_id for member in voting.group.members}
+
+        # handels duplicates (dont know)
+        if hasattr(voting.group, "creator_id") and voting.group.creator_id:
+            member_ids.add(voting.group.creator_id)
+
+        number_members = len(member_ids)
+        votes_expected = number_movies * number_members
+
+        votes_cast = (
+            session.query(users_voting)
+            .filter_by(voting_id=request_model.voting_id)
+            .count()
+        )
+
+        percent_complete = (
+            int((votes_cast / votes_expected) * 100) if votes_expected else 0
+        )
+
+        logger.info(
+            f"Voting progress for {request_model.voting_id}: {votes_cast}/{votes_expected} votes ({percent_complete}%) - {number_members} members, {number_movies} movies"
+        )
+
+        return percent_complete, votes_cast, votes_expected
+
+    @Repository.with_session(
+        error_message="An error occurred while retrieving user votes for voting",
+        exception_return_value=None,
+    )
+    def user_votes_in_voting(
+        self,
+        request_model: UserVotesInVotingRequestModel,
+        session: Session,
+    ) -> dict[int, int] | None:
+        """
+        Return the votes of a specific user within a voting
+        Args:
+            request_model (UserVotesInVotingRequestModel): The request model containing the voting ID and user ID.
+            session (Session): The database session.
+
+        Returns:
+            dict[int, int] | None: Mapping ``movie_id -> vote`` or *None* if no
+            votes are recorded yet.
+        """
+        rows = (
+            session.query(users_voting)
+            .filter_by(voting_id=request_model.voting_id, user_id=request_model.user_id)
+            .all()
+        )
+
+        if not rows:
+            return None
+
+        return {row.movie_id: row.vote for row in rows}
+
+    @Repository.with_session(
+        error_message="An error occurred when ending voting early",
+        exception_return_value=False,
+    )
+    def end_voting_early(
+        self, request_model: EndEarlyMovieRequestModel, session: Session
+    ) -> bool:
+        """
+        End a voting session early by setting the end date to today.
+
+        Args:
+            voting_id (uuid): The ID of the voting to end.
+            session (Session): The database session.
+
+        Returns:
+            bool: True if the voting was successfully ended, False otherwise.
+        """
+        logger.info(f"Attempting to end voting {request_model.voting_id} early")
+
+        voting = (
+            session.query(Voting)
+            .filter(Voting.voting_id == str(request_model.voting_id))
+            .first()
+        )
+
+        if not voting:
+            logger.error(f"Voting with ID {request_model.voting_id} not found")
+            return False
+
+        votes_count = (
+            session.query(users_voting)
+            .filter_by(voting_id=request_model.voting_id)
+            .count()
+        )
+
+        if votes_count == 0:
+            logger.error(
+                f"Cannot end voting {request_model.voting_id} - no votes have been cast"
+            )
+            return False
+
+        logger.info(
+            f"Current voting end date: {voting.end_date}, setting to today: {date.today()}"
+        )
+
+        voting.end_date = date.today()
+        session.add(voting)
+        session.commit()
+
+        logger.info(
+            f"Voting {request_model.voting_id} ended early successfully - new end date: {voting.end_date}"
+        )
+        return True
+
+    def completed_votings_by_group(
+        self, request_model: VotingsByGroupRequestModel
+    ) -> list[dict] | None:
+        """
+        Retrieve all completed votings for a group with their winning movies.
+
+        Args:
+            request_model (VotingsByGroupRequestModel): The request model containing the group ID.
+
+        Returns:
+            list[dict] | None: A list of dictionaries containing voting and winning movie info.
+        """
+        logger.info(f"Getting completed votings for group {request_model.group_id}")
+
+        votings_by_group = self.votings_by_group(request_model)
+        if not votings_by_group:
+            return None
+
+        # end date is in the past or today
+        completed_votings = [
+            voting for voting in votings_by_group if voting.end_date <= date.today()
+        ]
+
+        if not completed_votings:
+            return None
+
+        result = []
+        for voting in completed_votings:
+            winning_movie = self.determine_winning_movie(
+                DetermineWinningMovieRequestModel(voting_id=voting.voting_id)
+            )
+
+            if winning_movie:
+                result.append({"voting": voting, "winning_movie": winning_movie})
+
+        logger.info(
+            f"Found {len(result)} completed votings for group {request_model.group_id}"
+        )
+        return result if result else None

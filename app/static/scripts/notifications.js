@@ -2,7 +2,7 @@
     "use strict";
 
     /**
-     * Display a toast-style notification using the project's design system colours.
+     * Display a toast-style notification using the project's design system colors.
      * Falls back silently if the document isn't ready.
      *
      * @param {string} message – Text to display inside the notification.
@@ -12,7 +12,6 @@
     function showNotification(message, type = "info", duration = 4000) {
         if (!message) return;
 
-        // Ensure container exists
         let container = document.getElementById("notification-container");
         if (!container) {
             container = document.createElement("div");
@@ -21,24 +20,19 @@
             document.body.appendChild(container);
         }
 
-        // Create notification element
         const notification = document.createElement("div");
         notification.className = `notification notification--${type}`;
         notification.setAttribute("role", "alert");
         notification.textContent = message;
         container.appendChild(notification);
 
-        // Auto-dismiss
         setTimeout(() => {
             notification.classList.add("notification--hide");
-            notification.addEventListener(
-                "animationend",
-                () => notification.remove(),
-                { once: true }
-            );
+            notification.addEventListener("animationend", () => notification.remove(), {
+                once: true,
+            });
         }, duration);
     }
 
-    // Expose globally
     window.showNotification = showNotification;
-})(); 
+})();

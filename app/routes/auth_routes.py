@@ -1,5 +1,5 @@
 import os
-
+import re
 from flasgger import swag_from
 from flask import (
     Blueprint,
@@ -94,7 +94,6 @@ def login() -> Union[str, Response]:
         email = request.form.get("email")
         password = request.form.get("password")
 
-        # Validate inputs
         if not email or not password:
             return render_template(
                 "login.html",
@@ -166,7 +165,6 @@ def signup() -> Union[str, Response]:
         password = request.form.get("password")
         confirm_password = request.form.get("confirm-password")
 
-        # Validate inputs as the signup repo has no validation
         if not username or not email or not password or not confirm_password:
             return render_template(
                 "signup.html", active_page="signup", error="All fields are required"
@@ -175,6 +173,21 @@ def signup() -> Union[str, Response]:
         if password != confirm_password:
             return render_template(
                 "signup.html", active_page="signup", error="Passwords do not match"
+            )
+
+        if len(password) < 8:
+            return render_template(
+                "signup.html",
+                active_page="signup",
+                error="Password must be at least 8 characters long",
+            )
+
+        email_regex = r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
+        if not re.match(email_regex, email):
+            return render_template(
+                "signup.html",
+                active_page="signup",
+                error="Please enter a valid email address",
             )
 
         if user_repository.is_email_already_used(email):

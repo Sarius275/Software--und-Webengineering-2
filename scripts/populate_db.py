@@ -53,7 +53,7 @@ DEFAULT_LIMIT = 10_000
 def _load_candidates(input_file: Path) -> List[dict[str, Any]]:
     """Read a *JSON Lines* file into memory and return list of dicts."""
     if not input_file.exists():
-        logger.error("Input file %s not found", input_file)
+        logger.error(f"Input file {input_file} not found")
         sys.exit(1)
 
     candidates: list[dict[str, Any]] = []
@@ -66,7 +66,7 @@ def _load_candidates(input_file: Path) -> List[dict[str, Any]]:
                 obj = json.loads(line)
                 candidates.append(obj)
             except json.JSONDecodeError as exc:
-                logger.warning("Skipping malformed JSON line: %s", exc)
+                logger.warning(f"Skipping malformed JSON line: {exc}")
                 continue
     return candidates
 
@@ -107,7 +107,7 @@ def main() -> None:
     with app.app_context():
         candidates = _load_candidates(args.input_file)
         if not candidates:
-            logger.warning("No valid movie records found in %s", args.input_file)
+            logger.warning(f"No valid movie records found in {args.input_file}")
             return
 
         # Sort by popularity (desc)

@@ -1,46 +1,61 @@
-{% extends "base.html" %}
-
-{% set active_page = 'login' %}
-
-{% block title %}Login - MovieMatcher{% endblock %}
-{% block description %}Login to your MovieMatcher account to find personalized movie picks.{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {% from "components/action_button.html" import action_button with context
+%} {% set active_page = 'login' %} {% block title %}Login - MovieMatcher{% endblock %} {% block
+description %}Login to your MovieMatcher account to find personalized movie picks.{% endblock %} {%
+block content %}
 <section class="login-section">
     <div class="container login-container">
         <div class="auth-logo">
-            <img src="{{ url_for('static', filename='icons/logo-moviematcher.svg') }}" alt="MovieMatcher Logo"
-                class="auth-logo__img" />
+            <img
+                src="{{ url_for('static', filename='icons/logo-moviematcher.svg') }}"
+                alt="MovieMatcher Logo"
+                class="auth-logo__img"
+            />
             <span class="auth-logo__text">MovieMatcher</span>
         </div>
 
         <div class="auth-card">
             {% if error %}
-            <div class="auth-error">
-                {{ error }}
-            </div>
+            <div class="auth-error">{{ error }}</div>
             {% endif %}
-            
+
             <form action="/login" method="post" class="auth-form">
                 <div class="auth-form__group">
                     <label for="email" class="auth-form__label">Email</label>
-                    <input type="email" id="email" name="email" class="auth-form__input" placeholder="Enter your email"
-                        required />
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="auth-form__input"
+                        placeholder="Enter your email"
+                        required
+                    />
                 </div>
                 <div class="auth-form__group">
                     <label for="password" class="auth-form__label">Password</label>
-                    <input type="password" id="password" name="password" class="auth-form__input"
-                        placeholder="Enter your password" required />
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="auth-form__input"
+                        placeholder="Enter your password"
+                        required
+                    />
                 </div>
                 <div class="auth-form__link auth-form__link--left">
-                    <a href="https://www.youtube.com/watch?v=xvFZjo5PgG0" target="_blank" class="auth-form__forgot-password">Forgot Password?</a>
+                    <a
+                        href="https://www.youtube.com/watch?v=xvFZjo5PgG0"
+                        target="_blank"
+                        class="auth-form__forgot-password"
+                        >Forgot Password?</a
+                    >
                 </div>
-                <button type="submit" class="button button--primary auth-form__button">
-                    Login
-                </button>
+                {{ action_button('Login', variant='primary', type='submit', size='large',
+                extra_classes='auth-form__button') }}
                 <div class="auth-form__signup">
                     Don't have an Account?
-                    <a href="{{ url_for('auth_routes.signup') }}" class="auth-form__signup-link">Sign Up</a>
+                    <a href="{{ url_for('auth_routes.signup') }}" class="auth-form__signup-link"
+                        >Sign Up</a
+                    >
                 </div>
             </form>
         </div>

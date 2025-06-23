@@ -741,14 +741,14 @@ class MovieRepository(Repository):
 
         target = self._movie(movie_id)
         if target is None:
-            logger.warning("Target movie %s not found for similarity search", movie_id)
+            logger.warning(f"Target movie {movie_id} not found for similarity search")
             return None
 
         target_genres = {g.id for g in target.genres}
         target_year = target.release_date.year if target.release_date else 0
 
         if not target_genres:
-            logger.info("Movie %s has no genres – returning popular fallback", movie_id)
+            logger.info(f"Movie {movie_id} has no genres – returning popular fallback")
             return self.popular_movies()[:limit]
 
         candidates = (
@@ -799,14 +799,14 @@ class MovieRepository(Repository):
             scored.append((final_score, cand))
 
         if not scored:
-            logger.info("No similar movies found for %s", movie_id)
+            logger.info(f"No similar movies found for {movie_id}")
             return []
 
         scored.sort(reverse=True, key=lambda t: t[0])
 
         top_movies = [MovieResponseModel.convert(m) for _, m in scored[:limit]]
         logger.info(
-            "Similarity search for %s returned %d titles", movie_id, len(top_movies)
+            f"Similarity search for {movie_id} returned {len(top_movies)} titles"
         )
         return top_movies
 

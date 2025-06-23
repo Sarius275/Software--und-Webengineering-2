@@ -1,44 +1,366 @@
-{% extends "base.html" %}
-{% from "components/group_movie_card.html" import group_movie_card with context %}
-{% from "components/back_button.html" import back_button with context %}
-
-{% set active_page = 'groups' %}
-
-{% block title %}{{ group.title }} - Group{% endblock %}
-
-{% block additional_scripts %}
+{% extends "base.html" %} {% from "components/group_movie_card.html" import group_movie_card with
+context %} {% from "components/back_button.html" import back_button with context %} {% from
+"components/movie_card_skeleton.html" import movie_card_skeleton with context %} {% from
+"components/action_button.html" import action_button with context %} {% set active_page = 'groups'
+%} {% block title %}{{ group.title }} - Group{% endblock %} {% block additional_scripts %}
 <script>
     window.GROUP_ID = {{ group.group_id | tojson }};
     window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
     window.CURRENT_USER_ID = {{ current_user_id | tojson }};
+    window.IS_GROUP_CREATOR = {{ (current_user_id and group.creator and (current_user_id|string == group.creator.user_id|string)) | tojson }};
 </script>
+<script src="{{ url_for('static', filename='scripts/notifications.js') }}" defer></script>
 <script src="{{ url_for('static', filename='scripts/group_view.js') }}" defer></script>
-{% endblock %}
+<script src="{{ url_for('static', filename='scripts/add_to_group.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
+{% endblock %} {% block content %} {{ back_button() }}
 
-{% block content %}
-<section class="hero">
-    {{ back_button() }}
-    <div class="container hero__container" style="max-width:640px;text-align:center;">
-        <h1 class="hero__title">{{ group.title }}</h1>
-        <p class="hero__description">Movie suggestions added by group members</p>
-    </div>
-</section>
-
-<section class="group-page" style="padding-top:var(--spacing-xl);">
-    <div class="container" style="max-width:800px;">
-        <div id="suggestion-feed" style="display:flex;flex-direction:column;gap:var(--spacing-lg);">
-            {% for item in suggestions %}
-                <div class="suggestion-item" data-movie-id="{{ item.movie.movie_id }}" style="display:flex;gap:var(--spacing-md);align-items:flex-start;">
-                    <img src="{{ url_for('static', filename='images/' ~ (item.user.profile_picture or '1.webp')) }}" alt="{{ item.user.username }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
-                    <div style="flex:1;display:flex;flex-direction:column;gap:var(--spacing-sm);">
-                        <span style="font-size:var(--font-size-md);color:var(--color-text-primary);font-weight:500;">{{ item.user.username }}</span>
-                        {{ group_movie_card(item.movie, user_is_authenticated) }}
+<section class="group-detail-section">
+    <div class="container">
+        <!-- Group Header -->
+        <div class="group-detail-header">
+            <div class="group-detail-hero">
+                <div class="group-detail-poster">
+                    <img
+                        src="{{ url_for('static', filename='images/' ~ (group.creator.profile_picture or '1.webp')) }}"
+                        alt="{{ group.title }}"
+                        class="group-detail-poster__img"
+                    />
+                </div>
+                <div class="group-detail-info">
+                    <h1 class="group-detail-info__title">{{ group.title }}</h1>
+                    <div class="group-detail-info__meta">
+                        <span class="group-detail-meta-item">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-user.svg') }}"
+                                alt=""
+                                class="icon"
+                            />
+                            Created by {{ group.creator.username }}
+                        </span>
+                        <span class="group-detail-meta-item">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-calendar.svg') }}"
+                                alt=""
+                                class="icon"
+                            />
+                            {{ group.created_at.strftime('%B %d, %Y') }}
+                        </span>
+                        <span class="group-detail-meta-item">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-users.svg') }}"
+                                alt=""
+                                class="icon"
+                            />
+                            {{ group.members|length }} member{{ 's' if group.members|length != 1
+                            else '' }}
+                        </span>
+                    </div>
+                    <div class="group-detail-actions">
+                        {% if current_user_id and group.creator and (current_user_id|string ==
+                        group.creator.user_id|string) %} {{ action_button('Manage Group',
+                        href=url_for('group_routes.manage_group', group_id=group.group_id),
+                        icon='icon-settings.svg') }} {{ action_button('Invite Members',
+                        id='invite-group-btn', icon='icon-share.svg') }} {% endif %} {% if
+                        current_user_id and group.creator and (current_user_id|string !=
+                        group.creator.user_id|string) %} {{ action_button('Leave Group',
+                        id='leave-group-btn', variant='danger', icon='icon-leave.svg',
+                        data_attrs={'group-id': group.group_id}) }} {% endif %}
                     </div>
                 </div>
-            {% else %}
-                <p style="text-align:center;color:var(--color-text-muted);">No movie suggestions yet.</p>
-            {% endfor %}
+            </div>
+        </div>
+
+        <div class="group-detail-body">
+            <div class="group-detail-grid">
+                <!-- Main Content -->
+                <div class="group-detail-left-col">
+                    <!-- Voting Section -->
+                    <div class="group-section">
+                        <div class="group-section__header">
+                            <h2 class="group-section__title">Active Votings</h2>
+                            {% if current_user_id and group.creator and (current_user_id|string ==
+                            group.creator.user_id|string) %} {{ action_button('New Voting',
+                            id='create-voting-btn', variant='primary', icon='icon-plus.svg') }} {%
+                            endif %}
+                        </div>
+                        <div class="voting-section" id="voting-section">
+                            <div class="voting-loading" id="voting-loading" style="display: none">
+                                <div class="skeleton-card">
+                                    <div class="skeleton skeleton-title"></div>
+                                    <div class="skeleton skeleton-text"></div>
+                                    <div class="skeleton skeleton-text"></div>
+                                </div>
+                            </div>
+                            <div id="voting-content">
+                                {% if active_votings %} {% for voting_item in active_votings %}
+                                <div
+                                    class="voting-card"
+                                    data-voting-id="{{ voting_item.voting.voting_id }}"
+                                >
+                                    <div class="voting-card__header">
+                                        <h3 class="voting-card__title">Voting Session</h3>
+                                        <span
+                                            class="voting-card__status voting-card__status--active"
+                                            >Active</span
+                                        >
+                                    </div>
+                                    <div class="voting-card__content">
+                                        <div class="voting-card__meta">
+                                            <span class="voting-meta-item">
+                                                <img
+                                                    src="{{ url_for('static', filename='icons/icon-calendar.svg') }}"
+                                                    alt=""
+                                                    class="icon"
+                                                />
+                                                Ends {{ voting_item.voting.end_date.strftime('%B %d,
+                                                %Y') }}
+                                            </span>
+                                            <span class="voting-meta-item">
+                                                <img
+                                                    src="{{ url_for('static', filename='icons/icon-clock.svg') }}"
+                                                    alt=""
+                                                    class="icon"
+                                                />
+                                                {{ voting_item.days_left }} day{{ 's' if
+                                                voting_item.days_left != 1 else '' }} left
+                                            </span>
+                                        </div>
+                                        <div class="voting-progress">
+                                            <div class="voting-progress__info">
+                                                <span class="voting-progress__label">Progress</span>
+                                                <span class="voting-progress__stats">
+                                                    {{ voting_item.votes_cast }} / {{
+                                                    voting_item.votes_expected }} votes
+                                                </span>
+                                            </div>
+                                            <div class="voting-progress__bar">
+                                                <div
+                                                    class="voting-progress__fill"
+                                                    style="width: {{ voting_item.progress_percent }}%"
+                                                ></div>
+                                            </div>
+                                        </div>
+                                        <div class="voting-card__actions">
+                                            {{ action_button('View Voting',
+                                            extra_classes='view-voting-btn', variant='primary',
+                                            data_attrs={'voting-id': voting_item.voting.voting_id})
+                                            }} {% if current_user_id and group.creator and
+                                            (current_user_id|string == group.creator.user_id|string)
+                                            %} {{ action_button('End Early',
+                                            extra_classes='end-voting-btn', variant='danger-light',
+                                            data_attrs={'voting-id': voting_item.voting.voting_id})
+                                            }} {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %} {% else %}
+                                <div class="empty-state">
+                                    <img
+                                        src="{{ url_for('static', filename='icons/icon-vote.svg') }}"
+                                        alt=""
+                                        class="empty-state__icon"
+                                    />
+                                    <h3 class="empty-state__title">No Active Votings</h3>
+                                    <p class="empty-state__text">
+                                        {% if current_user_id and group.creator and
+                                        (current_user_id|string == group.creator.user_id|string) %}
+                                        Create a voting session to let members vote on movie
+                                        suggestions. {% else %} No voting sessions are currently
+                                        active. {% endif %}
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Movie Suggestions Section -->
+                    <div class="group-section">
+                        <div class="group-section__header">
+                            <h2 class="group-section__title">Movie Suggestions</h2>
+                            <span class="group-section__count" id="suggestions-count">
+                                {{ suggestions|length }} suggestion{{ 's' if suggestions|length != 1
+                                else '' }}
+                            </span>
+                        </div>
+                        <div
+                            class="suggestions-loading"
+                            id="suggestions-loading"
+                            style="display: none"
+                        >
+                            {% for i in range(3) %} {{ movie_card_skeleton() }} {% endfor %}
+                        </div>
+                        <div class="suggestions-list" id="suggestion-feed">
+                            {% for item in suggestions %}
+                            <div class="suggestion-item" data-movie-id="{{ item.movie.movie_id }}">
+                                <div class="suggestion-item__user">
+                                    <img
+                                        src="{{ url_for('static', filename='images/' ~ (item.user.profile_picture or '1.webp')) }}"
+                                        alt="{{ item.user.username }}"
+                                        class="suggestion-item__avatar"
+                                    />
+                                    <span class="suggestion-item__username"
+                                        >{{ item.user.username }}</span
+                                    >
+                                </div>
+                                <div class="suggestion-item__movie">
+                                    {{ group_movie_card(item.movie, user_is_authenticated,
+                                    active_votings) }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if not suggestions %}
+                        <div class="empty-state">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-film.svg') }}"
+                                alt=""
+                                class="empty-state__icon"
+                            />
+                            <h3 class="empty-state__title">No Movie Suggestions</h3>
+                            <p class="empty-state__text">
+                                Add some movies to get the conversation started!
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="group-detail-sidebar">
+                    <!-- Members Section -->
+                    <div class="info-card">
+                        <h3 class="info-card__title">Members</h3>
+                        <div class="info-card__content">
+                            <div class="members-list">
+                                {% for member in group.members %}
+                                <div class="member-item">
+                                    <img
+                                        src="{{ url_for('static', filename='images/' ~ (member.profile_picture or '1.webp')) }}"
+                                        alt="{{ member.username }}"
+                                        class="member-item__avatar"
+                                    />
+                                    <div class="member-item__info">
+                                        <span class="member-item__name">{{ member.username }}</span>
+                                        {% if member.user_id == group.creator.user_id %}
+                                        <span class="member-item__role">Creator</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Completed Votings -->
+                    {% if completed_votings %}
+                    <div class="info-card">
+                        <h3 class="info-card__title">Recent Voting Winners</h3>
+                        <div class="info-card__content">
+                            <div class="completed-votings-list">
+                                {% for voting in completed_votings[:3] %}
+                                <div class="completed-voting-item">
+                                    <div class="completed-voting__info">
+                                        {% if voting.winning_movie %}
+                                        <a
+                                            href="{{ url_for('movie_routes.movie_detail', movie_id=voting.winning_movie.movie_id) }}"
+                                            class="completed-voting__title"
+                                        >
+                                            {{ voting.winning_movie.title }}
+                                        </a>
+                                        {% else %}
+                                        <span class="completed-voting__title">No Winner</span>
+                                        {% endif %}
+                                        <span class="completed-voting__date"
+                                            >{{ voting.voting.end_date.strftime('%b %d') }}</span
+                                        >
+                                    </div>
+                                    <img
+                                        src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                        alt="Completed"
+                                        class="completed-voting__check-icon"
+                                    />
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </div>
 </section>
-{% endblock %} 
+
+<!-- Create Voting Modal -->
+<div class="modal-overlay" id="create-voting-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">New Voting</h3>
+            {{ action_button('Close', size='sm', icon='icon-close.svg', id='close-voting-modal',
+            extra_classes='modal-close', data_attrs={'style': 'transform: rotate(45deg);'}) }}
+        </div>
+        <div class="modal-body">
+            <form id="create-voting-form" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label" for="voting-end-date">End Date</label>
+                    <input
+                        type="date"
+                        id="voting-end-date"
+                        name="end_date"
+                        class="form-input"
+                        required
+                    />
+                    <p class="form-help">Choose when this voting session should end.</p>
+                </div>
+                <div class="modal-actions">
+                    {{ action_button('Cancel', id='cancel-voting', type='button') }} {{
+                    action_button('New Voting', variant='primary', type='submit') }}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Voting Detail Modal -->
+<div class="modal-overlay modal-overlay--large" id="voting-detail-modal">
+    <div class="modal-content modal-content--large">
+        <div class="modal-header">
+            <h3 class="modal-title" id="voting-modal-title">Voting Session</h3>
+            {{ action_button('Close', size='sm', icon='icon-close.svg',
+            id='close-voting-detail-modal', extra_classes='modal-close', data_attrs={'style':
+            'transform: rotate(45deg);'}) }}
+        </div>
+        <div class="modal-body" id="voting-modal-content">
+            <!-- Content will be loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Invite Modal -->
+<div class="modal-overlay" id="invite-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Invite Members</h3>
+            {{ action_button('Close', size='sm', icon='icon-close.svg', id='close-invite-modal',
+            extra_classes='modal-close', data_attrs={'style': 'transform: rotate(45deg);'}) }}
+        </div>
+        <div class="modal-body">
+            <p class="modal-description">
+                Share this link with friends to invite them to the group:
+            </p>
+            <div class="invite-link-container">
+                <input
+                    type="text"
+                    id="invite-link-input"
+                    class="form-input invite-link-input"
+                    readonly
+                />
+                {{ action_button('Copy', id='copy-invite-btn', variant='primary',
+                icon='icon-copy.svg') }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

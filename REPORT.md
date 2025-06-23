@@ -1,4 +1,3 @@
-
 # Report for 02.01.2025
 
 ### Reflection Team Member 1
@@ -13,7 +12,7 @@ In diesem Sprint habe ich...
 
 In diesem Sprint habe ich...
 
-### Reflection Team Member 4  
+### Reflection Team Member 4
 
 In diesem Sprint habe ich...
 

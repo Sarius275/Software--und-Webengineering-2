@@ -1,0 +1,364 @@
+{% extends "base.html" %} {% from "components/back_button.html" import back_button with context %}
+{% set active_page = 'pricing' %} {% block title %}Pricing - MovieMatcher{% endblock %} {% block
+description %}Choose your MovieMatcher subscription plan with our revolutionary exercise-based
+pricing model.{% endblock %} {% block content %} {{ back_button() }}
+
+<section class="hero">
+    <div class="container hero__container">
+        <h1 class="hero__title">
+            <span class="hero__title-line">Choose Your</span>
+            <span class="hero__title-line hero__title-line--muted">Workout Plan</span>
+        </h1>
+        <p class="hero__description">
+            Revolutionary exercise-based pricing! Pay with push-ups, not your wallet. Because we
+            believe in strong movies for strong people. 💪
+        </p>
+    </div>
+</section>
+
+<section class="pricing-section">
+    <div class="container">
+        <div class="pricing-grid">
+            <!-- Free Tier -->
+            <div class="pricing-card pricing-card--free">
+                <div class="pricing-card__header">
+                    <h3 class="pricing-card__title">Couch Potato</h3>
+                    <div class="pricing-card__price">
+                        <span class="pricing-card__amount">0</span>
+                        <span class="pricing-card__currency">burpees</span>
+                        <span class="pricing-card__period">/forever</span>
+                    </div>
+                    <p class="pricing-card__description">
+                        Perfect for those who prefer Netflix and actual chill
+                    </p>
+                </div>
+
+                <div class="pricing-card__features">
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Basic Movie Recommendations</p>
+                            <p class="pricing-feature__subtitle">
+                                The same 5 movies everyone watches
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Group Voting</p>
+                            <p class="pricing-feature__subtitle">
+                                Democracy at its finest (or worst)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Unlimited Arguing</p>
+                            <p class="pricing-feature__subtitle">Debate movie choices forever</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pricing-card__cta">
+                    <button
+                        class="button button--secondary button--large pricing-card__button"
+                        onclick="showComingSoon()"
+                    >
+                        Stay Lazy
+                    </button>
+                </div>
+
+                <div class="pricing-card__guarantee">
+                    <img
+                        src="{{ url_for('static', filename='icons/icon-shield.svg') }}"
+                        alt="Shield"
+                        class="icon icon--sm"
+                    />
+                    <span>No exercise required</span>
+                </div>
+            </div>
+
+            <!-- Premium Tier -->
+            <div class="pricing-card pricing-card--premium">
+                <div class="pricing-card__badge">
+                    <span>MOST POPULAR</span>
+                </div>
+
+                <div class="pricing-card__header">
+                    <h3 class="pricing-card__title">Weekend Warrior</h3>
+                    <div class="pricing-card__price">
+                        <span class="pricing-card__amount">30</span>
+                        <span class="pricing-card__currency">push-ups</span>
+                        <span class="pricing-card__period">/month</span>
+                    </div>
+                    <p class="pricing-card__description">
+                        For those who exercise occasionally and feel good about it
+                    </p>
+                </div>
+
+                <div class="pricing-card__features">
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Premium Movie Suggestions</p>
+                            <p class="pricing-feature__subtitle">
+                                Movies that are actually good (maybe)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Advanced Group Analytics</p>
+                            <p class="pricing-feature__subtitle">
+                                See who has terrible taste in movies
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Custom Movie Lists</p>
+                            <p class="pricing-feature__subtitle">
+                                Curate your questionable preferences
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Email Support</p>
+                            <p class="pricing-feature__subtitle">We'll read it eventually</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pricing-card__cta">
+                    <button
+                        class="button button--primary button--large pricing-card__button"
+                        onclick="showComingSoon()"
+                    >
+                        <span>Get Swole</span>
+                        <img
+                            src="{{ url_for('static', filename='icons/icon-arrow.svg') }}"
+                            alt="→"
+                            class="icon icon--sm"
+                        />
+                    </button>
+                </div>
+
+                <div class="pricing-card__guarantee">
+                    <img
+                        src="{{ url_for('static', filename='icons/icon-shield.svg') }}"
+                        alt="Shield"
+                        class="icon icon--sm"
+                    />
+                    <span>30-day push-up back guarantee</span>
+                </div>
+            </div>
+
+            <!-- Professional Tier -->
+            <div class="pricing-card pricing-card--professional">
+                <div class="pricing-card__header">
+                    <h3 class="pricing-card__title">Gym Destroyer</h3>
+                    <div class="pricing-card__price">
+                        <span class="pricing-card__amount">5-min</span>
+                        <span class="pricing-card__currency">plank</span>
+                        <span class="pricing-card__period">/day</span>
+                    </div>
+                    <p class="pricing-card__description">
+                        For fitness enthusiasts who take movie nights seriously
+                    </p>
+                </div>
+
+                <div class="pricing-card__features">
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">AI-Powered Recommendations</p>
+                            <p class="pricing-feature__subtitle">An intern with a movie database</p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Unlimited Everything</p>
+                            <p class="pricing-feature__subtitle">
+                                Groups, votes, regrets - all unlimited
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">Custom Workout Integration</p>
+                            <p class="pricing-feature__subtitle">
+                                Exercise while you wait for votes
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">24/7 Motivational Support</p>
+                            <p class="pricing-feature__subtitle">"You can do it!" bot responses</p>
+                        </div>
+                    </div>
+
+                    <div class="pricing-feature">
+                        <div class="pricing-feature__icon">
+                            <img
+                                src="{{ url_for('static', filename='icons/icon-check.svg') }}"
+                                alt="✓"
+                                class="icon icon--sm"
+                            />
+                        </div>
+                        <div class="pricing-feature__content">
+                            <p class="pricing-feature__title">VIP Movie Premieres</p>
+                            <p class="pricing-feature__subtitle">First to see terrible sequels</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pricing-card__cta">
+                    <button
+                        class="button button--success button--large pricing-card__button"
+                        onclick="showComingSoon()"
+                    >
+                        <span>Become Legend</span>
+                        <img
+                            src="{{ url_for('static', filename='icons/icon-arrow.svg') }}"
+                            alt="→"
+                            class="icon icon--sm"
+                        />
+                    </button>
+                </div>
+
+                <div class="pricing-card__guarantee">
+                    <img
+                        src="{{ url_for('static', filename='icons/icon-shield.svg') }}"
+                        alt="Shield"
+                        class="icon icon--sm"
+                    />
+                    <span>Lifetime core strength guarantee</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="pricing-faq">
+            <h2 class="pricing-faq__title">Frequently Asked Questions</h2>
+            <div class="pricing-faq__content">
+                <div class="pricing-faq__item">
+                    <h3>How do I pay with push-ups?</h3>
+                    <p>
+                        Simply record a video of yourself doing the required exercise and email it
+                        to <code>thisisjusta@joke.com</code>. Our team of fitness experts (our CEO's
+                        gym buddy) will verify your form.
+                    </p>
+                </div>
+                <div class="pricing-faq__item">
+                    <h3>Can I pay in other exercises?</h3>
+                    <p>
+                        We accept all forms of suffering: burpees, mountain climbers, or even
+                        watching rom-coms. Exchange rates apply.
+                    </p>
+                </div>
+                <div class="pricing-faq__item">
+                    <h3>What if I can't do a 5-minute plank?</h3>
+                    <p>
+                        We'll accept 50 jumping jacks as equivalent torture. Or just watching any
+                        movie by Michael Bay.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function showComingSoon() {
+        if (typeof window.showNotification === "function") {
+            window.showNotification("Coming soon! Start doing those push-ups! 💪", "info", 5000);
+        } else {
+            alert("Coming soon! Start doing those push-ups! 💪");
+        }
+    }
+</script>
+
+{% endblock %}

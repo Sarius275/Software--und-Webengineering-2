@@ -1,168 +1,166 @@
 stages:
-  - setup
-  - lint
-  - test
-  - integration-test
-  - build
-  - package
-  - docs
-  - deploy
-  - clean
+    - setup
+    - lint
+    - test
+    - integration-test
+    - build
+    - package
+    - docs
+    - deploy
+    - clean
 
 # Setup stage
 setup-environment:
-  image: python:3.13-alpine
-  stage: setup
-  cache:
-    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
-    paths:
-      - .uv_cache/
-  before_script:
-    - export UV_CACHE_DIR=".uv_cache"
-  script:
-    - apk add --no-cache mariadb-connector-c-dev build-base
-    - pip install uv
-    - uv pip install --system -e .
-  artifacts:
-    paths:
-      - .venv/
-    expire_in: 1 hour
+    image: python:3.13-alpine
+    stage: setup
+    cache:
+        key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+        paths:
+            - .uv_cache/
+    before_script:
+        - export UV_CACHE_DIR=".uv_cache"
+    script:
+        - apk add --no-cache mariadb-connector-c-dev build-base
+        - pip install uv
+        - uv pip install --system -e .
+    artifacts:
+        paths:
+            - .venv/
+        expire_in: 1 hour
 
 # Lint stage
 ruff-lint:
-  image: ghcr.io/astral-sh/ruff:0.11.5-alpine
-  stage: lint
-  script:
-    - ruff check .
-  allow_failure: false
+    image: ghcr.io/astral-sh/ruff:0.11.5-alpine
+    stage: lint
+    script:
+        - ruff check .
+    allow_failure: false
 
 ruff-format:
-  image: ghcr.io/astral-sh/ruff:0.11.5-alpine
-  stage: lint
-  script:
-    - ruff format --check .
-  allow_failure: false
+    image: ghcr.io/astral-sh/ruff:0.11.5-alpine
+    stage: lint
+    script:
+        - ruff format --check .
+    allow_failure: false
 
 .test-base:
-  image: python:3.13-alpine
-  stage: test
-  cache:
-    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
-    paths:
-      - .uv_cache/
-    policy: pull # Only pull for test jobs, setup job populates it
-  before_script:
-    - export UV_CACHE_DIR=".uv_cache"
-    - apk add --no-cache mariadb-connector-c-dev build-base
-    - pip install uv
-    - uv pip install --system pytest pytest-cov
-    - uv pip install --system -e .
-  allow_failure: false
+    image: python:3.13-alpine
+    stage: test
+    cache:
+        key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+        paths:
+            - .uv_cache/
+        policy: pull # Only pull for test jobs, setup job populates it
+    before_script:
+        - export UV_CACHE_DIR=".uv_cache"
+        - apk add --no-cache mariadb-connector-c-dev build-base
+        - pip install uv
+        - uv pip install --system pytest pytest-cov
+        - uv pip install --system -e .
+    allow_failure: false
 
 # Test stage
 user-repository-tests:
-  extends: .test-base
-  script:
-    - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
-  allow_failure: false
+    extends: .test-base
+    script:
+        - python -m pytest tests/repositories/test_user_repository.py -v --cov=app/repositories/user_repository.py
+    allow_failure: false
 
 movie-repository-tests:
-  extends: .test-base
-  script:
-    - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
-  allow_failure: false
+    extends: .test-base
+    script:
+        - python -m pytest tests/repositories/test_movie_repository.py -v --cov=app/repositories/movie_repository.py
+    allow_failure: false
 
 group-repository-tests:
-  extends: .test-base
-  script:
-    - python -m pytest tests/repositories/test_group_repository.py -v --cov=app/repositories/group_repository.py
-  allow_failure: false
+    extends: .test-base
+    script:
+        - python -m pytest tests/repositories/test_group_repository.py -v --cov=app/repositories/group_repository.py
+    allow_failure: false
 
 voting-repository-tests:
-  extends: .test-base
-  script:
-    - python -m pytest tests/repositories/test_voting_repository.py -v --cov=app/repositories/voting_repository.py
-  allow_failure: false
-
+    extends: .test-base
+    script:
+        - python -m pytest tests/repositories/test_voting_repository.py -v --cov=app/repositories/voting_repository.py
+    allow_failure: false
 
 services-tests:
-  extends: .test-base
-  script:
-    - python -m pytest tests/services/ -v --cov=app/services
-  allow_failure: false
+    extends: .test-base
+    script:
+        - python -m pytest tests/services/ -v --cov=app/services
+    allow_failure: false
 
 config-tests:
-  extends: .test-base
-  script:
-    - python -m pytest tests/test_config.py -v --cov=app/config
-  allow_failure: false
+    extends: .test-base
+    script:
+        - python -m pytest tests/test_config.py -v --cov=app/config
+    allow_failure: false
 
 movie-rating-repository-tests:
-  extends: .test-base
-  script:
-    - python -m pytest tests/repositories/test_movie_rating_repository.py -v --cov=app/repositories/movie_rating_repository.py
-  allow_failure: false
-
+    extends: .test-base
+    script:
+        - python -m pytest tests/repositories/test_movie_rating_repository.py -v --cov=app/repositories/movie_rating_repository.py
+    allow_failure: false
 
 .integration-test-base:
-  image: python:3.13-alpine
-  stage: integration-test
-  cache:
-    key: "${CI_COMMIT_REF_SLUG}-uv-cache"
-    paths:
-      - .uv_cache/
-    policy: pull # Only pull for test jobs, setup job populates it
-  services:
-    - name: mariadb:latest
-      alias: mariadb-ci
-      command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
-  variables:
-    DB_HOST: "mariadb-ci"
-    DB_USER: "${DB_USER}"
-    DB_PASSWORD: "${DB_PASSWORD}"
-    DB_DATABASE: "${DB_DATABASE}"
-    MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
-    MARIADB_DATABASE: "${DB_DATABASE}"
-    MARIADB_USER: "${DB_USER}"
-    MARIADB_PASSWORD: "${DB_PASSWORD}"
-    JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
-  before_script:
-    - export UV_CACHE_DIR=".uv_cache"
-    - apk add --no-cache mariadb-connector-c-dev build-base mariadb-client
-    - pip install uv
-    - uv pip install --system pytest pytest-cov requests-mock
-    - uv pip install --system -e .
-    # Robust wait for MariaDB
-    - |
-      echo "Waiting for MariaDB to be ready..."
-      max_attempts=30
-      attempt=0
-      while ! mysqladmin ping -h"$DB_HOST" -u"$DB_USER" -p"$DB_PASSWORD" --silent; do
-        attempt=$((attempt+1))
-        if [ $attempt -gt $max_attempts ]; then
-          echo "MariaDB did not become ready in time"
-          exit 1
-        fi
-        echo "Waiting for MariaDB... ($attempt/$max_attempts)"
-        sleep 2
-      done
-      echo "MariaDB is ready!"
-    # Initialize database and create tables like in main.py
-    - python -c "from app.repositories import db_connector; connector = db_connector(); connector.connect(); connector.create_tables(); print('Database tables creation attempted.')"
-  allow_failure: false
+    image: python:3.13-alpine
+    stage: integration-test
+    cache:
+        key: "${CI_COMMIT_REF_SLUG}-uv-cache"
+        paths:
+            - .uv_cache/
+        policy: pull # Only pull for test jobs, setup job populates it
+    services:
+        - name: mariadb:latest
+          alias: mariadb-ci
+          command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    variables:
+        DB_HOST: "mariadb-ci"
+        DB_USER: "${DB_USER}"
+        DB_PASSWORD: "${DB_PASSWORD}"
+        DB_DATABASE: "${DB_DATABASE}"
+        MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
+        MARIADB_DATABASE: "${DB_DATABASE}"
+        MARIADB_USER: "${DB_USER}"
+        MARIADB_PASSWORD: "${DB_PASSWORD}"
+        JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
+    before_script:
+        - export UV_CACHE_DIR=".uv_cache"
+        - apk add --no-cache mariadb-connector-c-dev build-base mariadb-client
+        - pip install uv
+        - uv pip install --system pytest pytest-cov requests-mock
+        - uv pip install --system -e .
+        # Robust wait for MariaDB
+        - |
+            echo "Waiting for MariaDB to be ready..."
+            max_attempts=30
+            attempt=0
+            while ! mysqladmin ping -h"$DB_HOST" -u"$DB_USER" -p"$DB_PASSWORD" --silent; do
+              attempt=$((attempt+1))
+              if [ $attempt -gt $max_attempts ]; then
+                echo "MariaDB did not become ready in time"
+                exit 1
+              fi
+              echo "Waiting for MariaDB... ($attempt/$max_attempts)"
+              sleep 2
+            done
+            echo "MariaDB is ready!"
+        # Initialize database and create tables like in main.py
+        - python -c "from app.repositories import db_connector; connector = db_connector(); connector.connect(); connector.create_tables(); print('Database tables creation attempted.')"
+    allow_failure: false
 
 user-repository-integration-tests:
-  extends: .integration-test-base
-  script:
-    - python -m pytest tests/integration/test_user_repo_integration.py -v
-  needs: 
-    - job: setup-environment
-      artifacts: true
-    - user-repository-tests
-    - movie-repository-tests
-    - group-repository-tests
-    - services-tests
-    - config-tests
+    extends: .integration-test-base
+    script:
+        - python -m pytest tests/integration/test_user_repo_integration.py -v
+    needs:
+        - job: setup-environment
+          artifacts: true
+        - user-repository-tests
+        - movie-repository-tests
+        - group-repository-tests
+        - services-tests
+        - config-tests
 
 movie-repository-integration-tests:
     extends: .integration-test-base
@@ -178,112 +176,112 @@ movie-repository-integration-tests:
         - config-tests
 
 movie-rating-repository-integration-tests:
-  extends: .integration-test-base
-  script:
-    - python -m pytest tests/integration/test_movie_rating_repo_integration.py -v
-  needs:
-    - job: setup-environment
-      artifacts: true
-    - user-repository-tests
-    - movie-repository-tests
-    - group-repository-tests
-    - services-tests
-    - config-tests
+    extends: .integration-test-base
+    script:
+        - python -m pytest tests/integration/test_movie_rating_repo_integration.py -v
+    needs:
+        - job: setup-environment
+          artifacts: true
+        - user-repository-tests
+        - movie-repository-tests
+        - group-repository-tests
+        - services-tests
+        - config-tests
 
 tmdb-integration-tests:
-  extends: .integration-test-base
-  script:
-    - python -m pytest tests/integration/test_tmdb_interface_integration.py -v
-  needs:
-    - job: setup-environment
-      artifacts: true
-    - user-repository-tests
-    - movie-repository-tests
-    - group-repository-tests
-    - services-tests
-    - config-tests
+    extends: .integration-test-base
+    script:
+        - python -m pytest tests/integration/test_tmdb_interface_integration.py -v
+    needs:
+        - job: setup-environment
+          artifacts: true
+        - user-repository-tests
+        - movie-repository-tests
+        - group-repository-tests
+        - services-tests
+        - config-tests
 
 # Build stage
 build-application:
-  image: python:3.13-alpine
-  stage: build
-  needs:
-    - job: setup-environment
-      artifacts: true
-    - user-repository-tests
-    - movie-repository-tests
-    - group-repository-tests
-    - services-tests
-    - config-tests
-    - user-repository-integration-tests
-    - movie-repository-integration-tests
-    # - api-integration-tests
-  script:
-    - python -m compileall app/
-  artifacts:
-    paths:
-      - app/__pycache__/
-    expire_in: 1 day
+    image: python:3.13-alpine
+    stage: build
+    needs:
+        - job: setup-environment
+          artifacts: true
+        - user-repository-tests
+        - movie-repository-tests
+        - group-repository-tests
+        - services-tests
+        - config-tests
+        - user-repository-integration-tests
+        - movie-repository-integration-tests
+        # - api-integration-tests
+    script:
+        - python -m compileall app/
+    artifacts:
+        paths:
+            - app/__pycache__/
+        expire_in: 1 day
 
 # Package stage
 create-package:
-  image: python:3.13-alpine
-  stage: package
-  needs:
-    - build-application
-  script:
-    - pip install build
-    - python -m build
-  artifacts:
-    paths:
-      - dist/
-    expire_in: 1 week
+    image: python:3.13-alpine
+    stage: package
+    needs:
+        - build-application
+    script:
+        - pip install build
+        - python -m build
+    artifacts:
+        paths:
+            - dist/
+        expire_in: 1 week
 
 generate-docs:
-  image: python:3.13-alpine
-  stage: docs
-  needs:
-    - create-package
-  variables:
-    FLASK_ENV: "development"
-  before_script:
-    - apk add --no-cache mariadb-connector-c-dev build-base
-    - apk add --no-cache build-base
-    - pip install uv
-    - uv pip install --system flasgger
-    - uv pip install --system -r requirements.txt
-  script:
-    - python generate_docs.py
+    image: python:3.13-alpine
+    stage: docs
+    needs:
+        - create-package
+    variables:
+        FLASK_ENV: "development"
+    before_script:
+        - apk add --no-cache mariadb-connector-c-dev build-base
+        - apk add --no-cache build-base
+        - pip install uv
+        - uv pip install --system flasgger
+        - uv pip install --system -r requirements.txt
+    script:
+        - python generate_docs.py
 
-  artifacts:
-    paths:
-      - public
-  except:
-    - main
+    artifacts:
+        paths:
+            - public
+    except:
+        - main
 
 # Deploy stage
 pages:
-  image: alpine
-  stage: deploy
-  needs:
-    - generate-docs
-  script:
-    - echo "Deploying to GitLab Pages"
-  artifacts:
-    paths:
-      - public
-  except:
-    - main
+    image: alpine
+    stage: deploy
+    needs:
+        - generate-docs
+    script:
+        - echo "Deploying to GitLab Pages"
+    artifacts:
+        paths:
+            - public
+    except:
+        - main
 
 # Clean stage
 cleanup:
-  image: python:3.13-alpine
-  stage: clean
-  needs:
-    - generate-docs
-  script:
-    - echo "Cleaning up temporary files and resources"
-    - rm -rf .venv/ dist/ app/__pycache__/
-  when: always
+    image: python:3.13-alpine
+    stage: clean
+    needs:
+        - generate-docs
+    script:
+        - echo "Cleaning up temporary files and resources"
+        - rm -rf .venv/ dist/ app/__pycache__/
+    when: always
 
-  allow_failure: false
+    allow_failure: false

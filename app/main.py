@@ -27,6 +27,7 @@ from app.models.voting.requests import (
     VoteUserMovieRequestModel,
     VotingUserMovieRequestModel,
     DetermineWinningMovieRequestModel,
+    HaveAllUsersNominatedRequestModel,
 )
 from app.services.movie import tmdb_interface
 from app.utils import setup_logging
@@ -194,13 +195,12 @@ if __name__ == "__main__":
     ]
 
     if all(example_movie_suggestions):
+        # MovieSuggestionResponseModel exposes the movie via `movie_response_model`
+        movie_titles = [
+            ms.movie_response_model.title for ms in example_movie_suggestions
+        ]
         logger.info(
-            f"User {login.username} has added the movies {
-                [
-                    title
-                    for title in [movie.title for movie in example_movie_suggestions]
-                ]
-            } to the group {group_create_response.title}"
+            f"User {login.username} has added the movies {movie_titles} to the group {group_create_response.title}"
         )
 
     # groups = group_repository.groups_by_user(
@@ -264,7 +264,9 @@ if __name__ == "__main__":
     )
 
     if voting_repository.have_all_users_nominated_movie(
-        voting_id=voting_create_response.voting_id
+        request_model=HaveAllUsersNominatedRequestModel(
+            voting_id=voting_create_response.voting_id
+        )
     ):
         logger.info(
             "All users have nominated for all movies in the group! Continuing with voting..."

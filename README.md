@@ -1,5 +1,52 @@
 # SWE II MovieMatcher
 
+## Quick Start for lecturers
+
+Copy the .env.example file to .env and fill in the values. (Wont really work without an TMDB API key)
+
+```bash
+cp .env.example .env
+```
+
+Or use just the minimal .env file. (As a few)
+
+```bash
+TMDB_API_KEY=082...
+TMDB_LANGUAGE=de
+DB_ROOT_PASSWORD=db_root_password
+DB_DATABASE=moviematcher
+DB_USER=user
+DB_PASSWORD=db_password
+DB_HOST=mariadb:3306
+JWT_SECRET_KEY=jwt_secret_key
+DEV_MODE=False
+APP_SECRET_KEY=app_secret_key
+```
+
+Start the app.
+
+```bash
+docker compose up --build
+```
+
+Go on [http://127.0.0.1:8080/](http://127.0.0.1:8080/)
+
+To start in dev mode (no Docker/ MariaDB required) just set `DEV_MODE=True` in the .env file and run:
+
+1. Install requirements via `uv sync` or `pip install -r requirements.txt`
+
+```bash
+flask run
+```
+
+or if you have uv installed:
+
+```bash
+ python -m app.main
+```
+
+Go on [http://127.0.0.1:5000/](http://127.0.0.1:5000/)
+
 ## .env variables
 
 ### TMDB
@@ -252,9 +299,17 @@ npm install
 
 ## DEV MODE
 
-Dev Mode is an environment variable set in .env file and is set to False by default. This simple setting disables the PWA functionality of the app by blocking the PWA requests and removes the PWA settings in the base header. This feature also changes the db connection from an MariaDB to a SQLite database. This allows the devs to just run the python app with eg. `flask run`or `python -m app.main` withouth having to run a mariadb container or just to run `docker compose up --build`, the app should now start instantly and implementing changes should be much faster.
+Dev Mode is an environment variable set in .env file and is set to False by
+default. This simple setting disables the PWA functionality of the app by
+blocking the PWA requests and removes the PWA settings in the base header. This
+feature also changes the db connection from an MariaDB to a SQLite database.
+This allows the devs to just run the python app with eg. `flask run`or
+`python -m app.main` withouth having to run a mariadb container or just to run
+`docker compose up --build`, the app should now start instantly and implementing
+changes should be much faster.
 
-To enable Dev Mode, set the `DEV_MODE` environment variable to `True` in the .env file.
+To enable Dev Mode, set the `DEV_MODE` environment variable to `True` in the
+.env file.
 
 ```bash
 DEV_MODE=True

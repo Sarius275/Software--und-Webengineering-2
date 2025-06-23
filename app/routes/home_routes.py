@@ -113,7 +113,7 @@ def explore():
             search_results = _movie_repository.search_movies(search_request)
 
             if not search_results:
-                logger.info("Search returned 0 results for '%s'", search_query)
+                logger.info(f"Search returned 0 results for '{search_query}'")
                 return render_template(
                     "explore.html",
                     active_page="explore",
@@ -216,3 +216,79 @@ def explore():
             search_query=search_query,
             page=page,
         )
+
+
+@bp.route("/how-it-works")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render how it works FAQ page",
+        "responses": {200: {"description": "How it works FAQ page content"}},
+    }
+)
+def how_it_works():
+    """
+    Handles GET requests to the how it works page.
+    Shows FAQ about how to use the MovieMatcher application.
+
+    Returns:
+        Response: Render HTML template for how it works page
+    """
+    return render_template("how_it_works.html", active_page="how_it_works")
+
+
+@bp.route("/impressum")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render legal notice page (Impressum)",
+        "responses": {200: {"description": "Legal notice page content"}},
+    }
+)
+def impressum():
+    """
+    Handles GET requests to the impressum page.
+    Shows the legal notice/imprint for German legal compliance.
+
+    Returns:
+        Response: Render HTML template for impressum page
+    """
+    return render_template("impressum.html", active_page="impressum")
+
+
+@bp.route("/datenschutz")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render privacy policy page (Datenschutzerklärung)",
+        "responses": {200: {"description": "Privacy policy page content"}},
+    }
+)
+def datenschutz():
+    """
+    Handles GET requests to the privacy policy page.
+    Shows the privacy policy for GDPR compliance.
+
+    Returns:
+        Response: Render HTML template for privacy policy page
+    """
+    return render_template("datenschutz.html", active_page="datenschutz")
+
+
+@bp.route("/pricing")
+@swag_from(
+    {
+        "tags": ["Home"],
+        "summary": "Render subscription pricing page",
+        "responses": {200: {"description": "Subscription pricing page content"}},
+    }
+)
+def pricing():
+    """
+    Handles GET requests to the pricing page.
+    Shows humorous subscription tiers for the non-commercial project.
+
+    Returns:
+        Response: Render HTML template for pricing page
+    """
+    return render_template("pricing.html", active_page="pricing")
