@@ -48,10 +48,10 @@ class UserRepository(Repository):
         Create a new user
 
         Args:
-             request_model (UserCreateRequestModel): Request model containing user data
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (UserCreateRequestModel): Request model containing user data
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             UserResponseModel: The created user as a response model, or None if an error occurs.
+            UserResponseModel: The created user as a response model, or None if an error occurs.
         """
 
         logger.info(f"Create user request with email {request_model.email}")
@@ -108,8 +108,8 @@ class UserRepository(Repository):
         Delete a user
 
         Args:
-             request_model (UserDeleteRequestModel): Request model containing user data
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (UserDeleteRequestModel): Request model containing user data
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
             bool: True when the user is successfully deleted
         """
@@ -239,7 +239,7 @@ class UserRepository(Repository):
             session (Session): Database session injected by the decorator (not relevant)
 
         Returns:
-            UserResponseModel:
+            UserResponseModel: The user response model if the login was successful, None otherwise
         """
         logger.info(f"Login try with email {request_model.email}")
         user = session.query(User).filter_by(email=request_model.email).first()

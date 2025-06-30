@@ -86,9 +86,9 @@ class GroupRepository(Repository):
         Get a specific group
 
         Args:
-             request_model (GroupRequestModel): Request model to get the group
+            request_model (GroupRequestModel): Request model to get the group
         Returns:
-             GroupResponseModel: The requested group as model
+            GroupResponseModel: The requested group as model
         """
         return GroupResponseModel.convert(self._group(group_id=request_model.group_id))
 
@@ -99,9 +99,9 @@ class GroupRepository(Repository):
         Return a list of groups
 
         Args:
-             request_model (GroupCreateRequestModel): Request model containing group data
+            request_model (GroupCreateRequestModel): Request model containing group data
         Returns:
-             list[GroupResponseModel]: The groups of the users as a list
+            list[GroupResponseModel]: The groups of the users as a list
         """
         logger.info(f"Try to get all groups of the user {request_model.user_id}")
         user = self.user_repository.user(user_id=request_model.user_id)
@@ -130,10 +130,10 @@ class GroupRepository(Repository):
         Create a new group
 
         Args:
-             request_model (GroupCreateRequestModel): Request model containing group data
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupCreateRequestModel): Request model containing group data
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             GroupResponseModel: The created group as GroupResponseModel
+            GroupResponseModel: The created group as GroupResponseModel
         """
 
         logger.info(f"Create new group with the title {request_model.title}")
@@ -166,10 +166,10 @@ class GroupRepository(Repository):
         Change title of the group
 
         Args:
-             request_model (GroupChangeTitleRequestModel): Request model to change the title of the group
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupChangeTitleRequestModel): Request model to change the title of the group
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             bool:
+            bool:
         """
         logger.info(f"Try to update the title of the group {request_model.group_id}")
         group = self._group(group_id=request_model.group_id)
@@ -204,10 +204,10 @@ class GroupRepository(Repository):
         Delete group
 
         Args:
-             request_model (GroupDeleteRequestModel): Request model to delete the group
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupDeleteRequestModel): Request model to delete the group
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             bool:
+            bool: True if the group was deleted, False otherwise
         """
         logger.info(
             f"The user {request_model.user_id} try to delete the group {request_model.group_id}"
@@ -245,23 +245,19 @@ class GroupRepository(Repository):
         Add member to a group
 
         Args:
-             request_model (GroupAddMemberRequestModel): Request model to add a member
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupAddMemberRequestModel): Request model to add a member
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             bool:
+            bool: True if the user was added to the group, False otherwise
         """
 
         logger.info(
             f"The user {request_model.user_id} tries to enter the group {request_model.group_id}"
         )
-        # Retrieve objects (may originate from separate sessions)
+
         group = self._group(group_id=request_model.group_id)
         user = self.user_repository.user(user_id=request_model.user_id)
 
-        # Ensure both instances are associated with *this* transactional session to
-        # avoid "another instance with key already present" errors when we later
-        # append the user to the relationship (SQLAlchemy requires same-session
-        # instances).
         if group is not None:
             group = session.merge(group, load=False)
         if user is not None:
@@ -305,10 +301,10 @@ class GroupRepository(Repository):
         Remove member from a group
 
         Args:
-             request_model (GroupRemoveMemberRequestModel): Request model to remove a member from a group
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupRemoveMemberRequestModel): Request model to remove a member from a group
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             bool:
+            bool: True if the user was removed from the group, False otherwise
         """
 
         logger.info(
@@ -319,8 +315,6 @@ class GroupRepository(Repository):
         user = self.user_repository.user(user_id=request_model.user_id)
         remover = self.user_repository.user(user_id=request_model.remover_id)
 
-        # Align instances with current session to avoid identity conflicts when
-        # calling `group.members.remove`.
         if group is not None:
             group = session.merge(group, load=False)
         if user is not None:
@@ -360,9 +354,6 @@ class GroupRepository(Repository):
             )
             return False
 
-        # Locate the actual member instance in the relationship list by
-        # primary-key to ensure we remove the correct object even if Python
-        # identity differs (can still happen in complex session scenarios).
         target_member = next(
             (m for m in group.members if m.user_id == user.user_id), None
         )
@@ -393,10 +384,10 @@ class GroupRepository(Repository):
         User leave from a group
 
         Args:
-             request_model (GroupMemberLeaveRequestModel): Request model for the user to leave a group
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupMemberLeaveRequestModel): Request model for the user to leave a group
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             bool:
+            bool: True if the user left the group, False otherwise
         """
 
         logger.info(
@@ -437,9 +428,6 @@ class GroupRepository(Repository):
             )
             return True
 
-        # Locate the actual member instance in the relationship list by
-        # primary-key to ensure we remove the correct object even if Python
-        # identity differs (can still happen in complex session scenarios).
         target_member = next(
             (m for m in group.members if m.user_id == user.user_id), None
         )
@@ -469,10 +457,10 @@ class GroupRepository(Repository):
         Add movie suggestion to group
 
         Args:
-             request_model (GroupAddMovieSuggestionRequestModel): Request model to add a movie suggestion to a group
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupAddMovieSuggestionRequestModel): Request model to add a movie suggestion to a group
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             MovieSuggestionResponseModel:
+            MovieSuggestionResponseModel: The movie suggestion if it was added, None otherwise
         """
         logger.info(
             f"The user {request_model.user_id} tries to add the movie {request_model.movie_id} to the suggestions in the group {request_model.group_id}"
@@ -541,10 +529,10 @@ class GroupRepository(Repository):
         Remove movie suggestion from a group
 
         Args:
-             request_model (GroupRemoveMovieSuggestionRequestModel): Request model to remove a movie suggestion from a group
-             session (Session): Database session injected by the decorator (not relevant)
+            request_model (GroupRemoveMovieSuggestionRequestModel): Request model to remove a movie suggestion from a group
+            session (Session): Database session injected by the decorator (not relevant)
         Returns:
-             bool:
+            bool: True if the movie suggestion was removed, False otherwise
         """
         logger.info(
             f"The user {request_model.user_id} tries to remove the movie {request_model.movie_id} from the group suggestions of the group {request_model.group_id}"
@@ -613,9 +601,9 @@ class GroupRepository(Repository):
         Get all movie suggestions from a group
 
         Args:
-             request_model (GroupMovieSuggestionsRequestModel): Request model to get all movie suggestions from a group
+            request_model (GroupMovieSuggestionsRequestModel): Request model to get all movie suggestions from a group
         Returns:
-             list[MovieSuggestionResponseModel]:
+            list[MovieSuggestionResponseModel]: The movie suggestions if they were retrieved, None otherwise
         """
         logger.info(
             f"An attempt is made to retrieve all movie suggestions from the group {request_model.group_id}"
@@ -638,9 +626,9 @@ class GroupRepository(Repository):
         Get all movie suggestions from a group
 
         Args:
-             request_model (GroupMovieSuggestionsRequestModel): Request model to get all movie suggestions from a group
+            request_model (GroupMovieSuggestionsRequestModel): Request model to get all movie suggestions from a group
         Returns:
-             list[MovieSuggestionResponseModel]:
+            list[MovieSuggestionResponseModel]:
         """
         logger.info(
             f"An attempt is made to retrieve all movie suggestions from the group {request_model.group_id} that originate from the user {request_model.user_id}"
@@ -665,9 +653,9 @@ class GroupRepository(Repository):
         Create a jwt invite link token
 
         Args:
-             request_model (GroupCreateInviteLinkRequestModel): Request model to request a invite token
+            request_model (GroupCreateInviteLinkRequestModel): Request model to request a invite token
         Returns:
-             str: Returns the jwt token
+            str: The jwt token if it was created, None otherwise
         """
         logger.info(
             f"Try to create a JWT token for joining the group {request_model.group_id}."
@@ -697,9 +685,9 @@ class GroupRepository(Repository):
         Allows a logged-in user to enter a group via a token link
 
         Args:
-             request_model (GroupEnterWithInviteRequestModel): Request model to enter the group via the link
+            request_model (GroupEnterWithInviteRequestModel): Request model to enter the group via the link
         Returns:
-             bool: Returns if the user entered the group successfully
+            bool: True if the user entered the group successfully, False otherwise
         """
         logger.info(
             f"The user {request_model.user_id} tries to join a group via an invite link"

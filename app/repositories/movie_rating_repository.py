@@ -44,7 +44,6 @@ class MovieRatingRepository(Repository):
             f"{'Like' if request_model.rating else 'Dislike'}"
         )
 
-        # Check if rating already exists
         existing_rating = (
             session.query(MovieRating)
             .filter_by(user_id=request_model.user_id, movie_id=request_model.movie_id)
@@ -52,7 +51,6 @@ class MovieRatingRepository(Repository):
         )
 
         if existing_rating:
-            # Update existing rating
             existing_rating.rating = request_model.rating
             session.add(existing_rating)
             session.commit()
@@ -61,7 +59,6 @@ class MovieRatingRepository(Repository):
             )
             return MovieRatingResponseModel.convert(existing_rating)
 
-        # Create new rating
         movie_rating = MovieRating(
             user_id=request_model.user_id,
             movie_id=request_model.movie_id,

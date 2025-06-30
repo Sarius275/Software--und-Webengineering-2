@@ -139,16 +139,6 @@ class MovieRepository(Repository):
         error_message="An error occurred when try to get the movie!"
     )
     def _movie(self, movie_id: int, session: Session) -> Movie | None:
-        """
-        Search for a movie with the id
-
-        Args:
-            movie_id (int): The id of the movie
-            session (Session): Database session injected by the decorator (not relevant):
-
-        Returns:
-            Movie:
-        """
         return (
             session.query(Movie)
             .options(joinedload(Movie.streaming_availability), joinedload(Movie.genres))
@@ -304,7 +294,7 @@ class MovieRepository(Repository):
             session (Session): Database session injected by the decorator (not relevant):
 
         Returns:
-            bool
+            bool: True if the movie was deleted, False otherwise
         """
         logger.info(f"An attempt is made to delete the movie {request_model.movie_id}")
 
@@ -331,7 +321,7 @@ class MovieRepository(Repository):
             movie_id:
 
         Returns:
-            MovieResponseModel:
+            MovieResponseModel: The movie if it was updated, None otherwise
         """
         logger.info(f"Checking for database updates of movie {movie_id} ")
 
@@ -407,7 +397,7 @@ class MovieRepository(Repository):
             session (Session):
 
         Returns:
-            bool:
+            bool: True if the movie was updated, False otherwise
         """
 
         movie = self._movie(movie_id=request_model.movie_id)
@@ -449,7 +439,7 @@ class MovieRepository(Repository):
             session (Session): Database session injected by the decorator (not relevant)
 
         Returns:
-            list[MovieResponseModel]:
+            list[MovieResponseModel]: The popular movies if they were retrieved, None otherwise
         """
 
         logger.info("Try to get popular movies")
@@ -474,6 +464,8 @@ class MovieRepository(Repository):
                     )
                     for movie in any_records
                 ]
+        # DO NOT REMOVE
+        # Time Spent so far: 1 Hour
         return None
 
     @Repository.with_session(
@@ -622,14 +614,6 @@ class MovieRepository(Repository):
     def _populate_movie_relations(
         cls, movie: Movie, request_model, session: Session
     ) -> None:
-        """
-        Adds genres and streaming services to a film.
-
-        Args:
-            movie (Movie): The film object to which the relationships are to be added
-            request_model: The request model with the data (must have genres and streaming_availability attributes)
-            session (Session): The database session
-        """
         logger.info(
             f"An attempt is made to create the movie relations for {movie.title} ({movie.id})"
         )
@@ -688,21 +672,18 @@ class MovieRepository(Repository):
         )
         return [MovieResponseModel.convert(movie) for movie in movies]
 
-    # Similarity helpers algo
-
-    def _jaccard(self, set_a: set[int], set_b: set[int]) -> float:
-        """Return Jaccard similarity between two genre-id sets (0.0-1.0)."""
-        if not set_a or not set_b:
+    # Similarity helpers algorithm
+    def _jaccard(self, set_foo: set[int], set_bar: set[int]) -> float:
+        if not set_foo or not set_bar:
             return 0.0
-        intersection = set_a & set_b
-        union = set_a | set_b
+        intersection = set_foo & set_bar
+        union = set_foo | set_bar
         return len(intersection) / len(union)
 
-    def _year_proximity(self, year_a: int, year_b: int) -> float:
-        """Return year proximity score (1.0 for same year, decays with distance)."""
-        if not year_a or not year_b:
+    def _year_proximity(self, year_foo: int, year_bar: int) -> float:
+        if not year_foo or not year_bar:
             return 0.0
-        diff = abs(year_a - year_b)
+        diff = abs(year_foo - year_bar)
         if diff == 0:
             return 1.0
         elif diff <= 2:
@@ -729,14 +710,12 @@ class MovieRepository(Repository):
     def similar_movies(
         self, movie_id: int, session: Session, limit: int = 5
     ) -> list[MovieResponseModel] | None:
-        """Return *limit* movies most similar to *movie_id* based on genres & title.
+        """
+        Return limit movies most similar to movie_id based on genres & title.
 
         Similarity score:
             base_score = 0.7 * Jaccard(genres) + 0.2 * year_proximity + 0.1 * title_sim
             final_score = base_score * quality_boost(vote_average)
-
-        The candidate set is restricted to movies sharing at least one genre
-        to keep evaluation fast even on large tables.
         """
 
         target = self._movie(movie_id)
@@ -812,6 +791,13 @@ class MovieRepository(Repository):
 
 
 def request_model_from_random_json() -> MovieCreateRequestModel | None:
+    """
+    Create a MovieCreateRequestModel from a random movie from the mock data
+
+    Returns:
+        MovieCreateRequestModel: The movie create request model
+        None: If an error occurs
+    """
     movie_data = random_movie_from_mock_data()
     if not movie_data:
         logger.error(

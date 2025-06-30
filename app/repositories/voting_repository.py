@@ -98,16 +98,6 @@ class VotingRepository(Repository):
 
     @Repository.with_session(error_message="An error occurred when getting the voting!")
     def _voting(self, voting_id: uuid, session: Session) -> Voting | None:
-        """
-        Retrieve a voting record by its ID.
-
-        Args:
-            voting_id (uuid): The ID of the voting record.
-            session (Session): The database session.
-
-        Returns:
-            Voting | None: The voting record or None if not found.
-        """
         return (
             session.query(Voting)
             .options(
@@ -123,7 +113,15 @@ class VotingRepository(Repository):
     def voting_with_request_model(
         self, request_model: VotingRequestModel
     ) -> VotingResponseModel | None:
-        """Get voting with request model"""
+        """
+        Get voting with request model
+
+        Args:
+            request_model (VotingRequestModel): The request model containing the voting ID.
+
+        Returns:
+            VotingResponseModel: The voting response model if the voting was found, None otherwise
+        """
         return VotingResponseModel.convert(
             self._voting(voting_id=request_model.voting_id)
         )
@@ -320,7 +318,6 @@ class VotingRepository(Repository):
             for movie in voting.nominated_movies
         }
 
-        # Find the movie with the highest votes
         winning_movie_id = max(movie_votes, key=movie_votes.get)
         winning_movie = self.movie_repository.search_movie_by_id(
             request_model=MovieRequestModel(movie_id=winning_movie_id)
@@ -549,17 +546,6 @@ class VotingRepository(Repository):
     def _count_user_nominations_by_voting(
         self, voting_id: uuid, user_id: uuid, session: Session
     ) -> int:
-        """
-        Count the number of nominations made by a user in a specific voting session.
-
-        Args:
-            voting_id (uuid): The ID of the voting session.
-            user_id (uuid): The ID of the user to check.
-            session (Session): The database session.
-
-        Returns:
-            int: The number of nominations made by the user in the voting session.
-        """
         return (
             session.query(voting_movie_nomination)
             .filter_by(voting_id=voting_id, user_id=user_id)
@@ -674,7 +660,6 @@ class VotingRepository(Repository):
         number_movies = len(voting.nominated_movies)
         member_ids = {member.user_id for member in voting.group.members}
 
-        # handels duplicates (dont know)
         if hasattr(voting.group, "creator_id") and voting.group.creator_id:
             member_ids.add(voting.group.creator_id)
 
