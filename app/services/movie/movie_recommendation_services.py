@@ -71,7 +71,6 @@ class MovieRecommendationService:
             list[MovieRecommendationResponseModel]: A list of recommended movies.
         """
         try:
-            # If we have a user with ratings, use those to personalize recommendations
             if user and self.movie_rating_repository:
                 logger.info(
                     f"Fetching personalized recommendations for user: {user.user_id}"
@@ -84,7 +83,6 @@ class MovieRecommendationService:
                     )
                     return self._personalized_recommendations(user, user_ratings)
 
-            # Default to popular movies
             logger.info("Fetching popular movie recommendations.")
             return self._popular_movies()
         except Exception as exception:
@@ -109,7 +107,6 @@ class MovieRecommendationService:
                 f"Generating personalized recommendations for user {user.user_id}"
             )
 
-            # Extract movies the user liked and disliked
             liked_movies = [
                 rating.movie_id for rating in user_ratings if rating.rating is True
             ]
@@ -121,7 +118,6 @@ class MovieRecommendationService:
                 logger.info(
                     f"User {user.user_id} has no liked movies, defaulting to popular movies"
                 )
-                # Get popular movies but exclude disliked ones
                 popular = self._popular_movies()
                 if popular and disliked_movies:
                     return [
@@ -150,7 +146,6 @@ class MovieRecommendationService:
                     unique_recommended.append(movie)
                     seen_ids.add(movie.movie_id)
 
-            # Remove disliked movies from recommendations
             if disliked_movies:
                 filtered_recommendations = [
                     movie
@@ -273,7 +268,6 @@ class MovieRecommendationService:
 
                 return score
 
-            # For each movie to score, calculate its similarity to each liked movie
             movie_scores = {}
             for movie in movies:
                 if (

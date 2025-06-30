@@ -15,12 +15,10 @@ from app.models.streaming_services.requests.streaming_provider_request_model imp
 from app.utils.enums import SearchType
 from app.config import settings
 
-# Load configuration from Settings
 LANGUAGE = settings.TMDB_LANGUAGE
 REGION = settings.TMDB_REGION
 TMDB_URL = settings.TMDB_URL
 
-# Internal tuneables
 _MAX_PARALLEL_REQUESTS = 4  # respect TMDB ~4 req/s guideline
 _tls = threading.local()
 
@@ -73,11 +71,9 @@ def default_request(
         try:
             http_response = session.get(endpoint_url, params=query_params, timeout=5)
         except requests.RequestException:
-            # Session rebuild on failure
             logger.debug("Re-creating HTTP session after connection error")
             session.close()
 
-            # Defensive: discard and rebuild a broken session for this thread
             _tls.session = _build_session()
             session = _tls.session
 
@@ -108,7 +104,6 @@ class TMDBInterface:
             logger.error("TMDB_API_KEY must be configured in Settings.")
             raise ValueError("Missing TMDB API key for TMDBInterface initialization.")
 
-        # Preload genre ID to name mapping
         self.genre_id_to_name: Dict[int, str] = self._load_genre_mapping()
         logger.info("Initialized TMDBInterface with genre mapping loaded.")
 
@@ -154,7 +149,6 @@ class TMDBInterface:
         Returns:
             List[MovieCreateRequestModel]: Combined list of movie creation requests.
         """
-        # Fetch pages concurrently up to TMDB's 4-requests-per-second guideline.
         if total_pages == 1:
             return self._fetch_movies_from_single_page(api_endpoint, base_parameters, 1)
 

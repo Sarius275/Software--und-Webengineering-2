@@ -15,9 +15,6 @@ import jwt
 import uuid
 from typing import Optional, Any, Tuple
 
-# TODO: move to utils, as these are here just for code duplication
-
-
 def generate_tokens(identity: Any) -> Tuple[str, str]:
     """
     Generate access and refresh tokens for a user.
@@ -159,7 +156,6 @@ def refresh_expiring_jwts(response: Response) -> Response:
                 logger.debug(
                     f"Used refresh token to generate new access token for {current_user}"
                 )
-                # TODO: implement reload site? because html stuff wont update instantly
                 return response
         except jwt.exceptions.InvalidSignatureError as exception:
             logger.warning(
@@ -194,7 +190,6 @@ def handle_token_refresh() -> Response:
     try:
         current_user = get_jwt_identity()
 
-        # Create new tokens
         new_access_token, new_refresh_token = generate_tokens(current_user)
 
         if request.method == "GET":
