@@ -29,7 +29,7 @@ bp = Blueprint("profile_routes", __name__, url_prefix="/profile")
 
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-# Initialize user repository only if not generating docs
+
 user_repository = None if is_generating_docs else user_repo()
 
 
@@ -159,7 +159,7 @@ def update_password() -> tuple[Response, int]:
         if success:
             logger.info(f"Password updated successfully for user: {user_id}")
             response = jsonify({"message": "Password updated successfully"})
-            # unset_jwt_cookies(response) <- will log out the user, as this is not a "high security" app :C
+
             return response, 200
         else:
             logger.warning(f"Password update failed for user: {user_id}")

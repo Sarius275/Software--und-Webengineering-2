@@ -15,6 +15,7 @@ import jwt
 import uuid
 from typing import Optional, Any, Tuple
 
+
 def generate_tokens(identity: Any) -> Tuple[str, str]:
     """
     Generate access and refresh tokens for a user.

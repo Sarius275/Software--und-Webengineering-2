@@ -39,7 +39,6 @@ def setup_logging(console_level="DEBUG", file_level="DEBUG", app_name="app"):
         enqueue=True,  # for async/ threaded safe logging
         # Display the entire stack trace
         backtrace=True,
-        # TODO: Set diagnose to False in production
         # includes variables values in exception tracebacks
         # -> can leak sensitive data
         diagnose=True,

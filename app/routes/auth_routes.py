@@ -85,7 +85,7 @@ def login() -> Union[str, Response]:
     Returns:
         Union[str, Response]: Rendered template or redirect response
     """
-    # If already logged in, redirect to home
+
     redirect_response = check_auth_redirect()
     if redirect_response:
         return redirect_response
@@ -118,7 +118,6 @@ def login() -> Union[str, Response]:
                 "login.html", active_page="login", error="Invalid email or password"
             )
 
-    # GET request - show login form
     return render_template("login.html", active_page="login")
 
 
@@ -154,7 +153,6 @@ def signup() -> Union[str, Response]:
     Returns:
         Union[str, Response]: Rendered template or redirect response
     """
-    # If already logged in, redirect to home
     redirect_response = check_auth_redirect()
     if redirect_response:
         return redirect_response
@@ -200,12 +198,6 @@ def signup() -> Union[str, Response]:
                 "signup.html", active_page="signup", error="Username already in use"
             )
 
-        # For best security practice, we should check if the password is already used!!!!💯
-        # if not user_repository.is_password_already_used(password):
-        #     return render_template(
-        #         "signup.html", active_page="signup", error="Password already in use"
-        #     )
-
         create_request = UserCreateRequestModel(
             username=username, email=email, password=password
         )
@@ -226,7 +218,6 @@ def signup() -> Union[str, Response]:
 
         return response
 
-    # GET
     return render_template("signup.html", active_page="signup")
 
 

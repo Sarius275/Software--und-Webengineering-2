@@ -43,6 +43,16 @@ bp = Blueprint("voting_routes", __name__, url_prefix="/votings")
     }
 )
 def voting_detail(voting_id: str):
+    """
+    Displays the details of a specific voting session, including nominated movies and voting progress.
+
+    Args:
+        voting_id (str): The ID of the voting session.
+
+    Returns:
+        Response: A rendered HTML page with voting details, nominated movies, and user information.
+                  Returns a 404 error if the voting session is not found.
+    """
     repository = voting_repo()
     voting_obj = repository._voting(voting_id=voting_id)
     if not voting_obj:
@@ -90,7 +100,17 @@ def voting_detail(voting_id: str):
     }
 )
 def submit_votes(voting_id: str):
-    """Submit votes for a voting session."""
+    """
+    Submit votes for a voting session.
+
+    Args:
+        voting_id (str): The ID of the voting session.
+
+    Returns:
+        Response: A JSON response indicating success or failure of the vote submission.
+                  Returns a 404 error if the voting session is not found.
+                  Returns a 400 error for validation issues.
+    """
     repository = voting_repo()
     voting_obj = repository._voting(voting_id=voting_id)
 
@@ -225,7 +245,14 @@ def submit_votes(voting_id: str):
     }
 )
 def nominate_movie():
-    """Nominate a movie for a voting session."""
+    """
+    Nominate a movie for a voting session.
+
+    Returns:
+        Response: A JSON response indicating success or failure of the nomination.
+                  Returns a 404 error if the voting session is not found.
+                  Returns a 400 error for validation issues or if the user has already nominated.
+    """
     if not request.is_json:
         logger.error("Nomination request body is not JSON")
         return jsonify({"error": "JSON request body required"}), 400
@@ -330,7 +357,17 @@ def nominate_movie():
     }
 )
 def check_movie_in_voting(voting_id: str, movie_id: int):
-    """Check if a movie is already nominated in a voting session."""
+    """
+    Check if a movie is already nominated in a voting session.
+
+    Args:
+        voting_id (str): The ID of the voting session.
+        movie_id (int): The ID of the movie to check.
+
+    Returns:
+        Response: A JSON response with the nomination status and user eligibility to nominate.
+                  Returns a 404 error if the voting session is not found.
+    """
     repository = voting_repo()
     current_user_id = get_jwt_identity()
 
@@ -394,7 +431,18 @@ def check_movie_in_voting(voting_id: str, movie_id: int):
     }
 )
 def end_voting_early(voting_id: str):
-    """End a voting session early (only group creator can do this)."""
+    """
+    End a voting session early (only group creator can do this).
+
+    Args:
+        voting_id (str): The ID of the voting session to end.
+
+    Returns:
+        Response: A JSON response indicating success or failure of ending the voting session.
+                  Returns a 404 error if the voting session is not found.
+                  Returns a 403 error if the user is not the group creator.
+                  Returns a 400 error if no votes have been cast yet.
+    """
     repository = voting_repo()
     current_user_id = get_jwt_identity()
 

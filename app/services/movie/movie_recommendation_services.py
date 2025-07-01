@@ -27,7 +27,6 @@ class MovieRecommendationService:
             instance = super(MovieRecommendationService, cls).__new__(cls)
             instance._initialize(movie_repository, rating_repository)
 
-            # Only set as singleton if not for testing
             if movie_repository is None and rating_repository is None:
                 cls._instance = instance
             return instance

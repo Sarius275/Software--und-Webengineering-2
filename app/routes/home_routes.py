@@ -46,14 +46,6 @@ def index():
                 logger.warning(
                     "Popular movies data was None, defaulting to empty list."
                 )
-            # else:
-            #     logger.info(f"Fetched {len(popular_movies_data)} popular movies. Logging details:")
-            #     # (method) def popular_movies(session: Session) -> (list[MovieResponseModel] | None)
-            #     for movie_idx, movie_item in enumerate(popular_movies_data):
-            #         if movie_item:
-            #             print(movie_item)
-            #         else:
-            #             logger.warning(f"Movie item at index {movie_idx} is None.")
 
         except Exception as e:
             logger.error(f"Error fetching popular movies: {e}")
@@ -102,12 +94,12 @@ def explore():
 
         if search_query:
             offset = (page - 1) * per_page
-            # +1 to detect if next page exists
+
             search_request = MovieSearchRequestModel(
                 value=search_query,
                 search_type=SearchType.TITLE,
                 offset=offset,
-                limit=per_page + 1,
+                limit=per_page + 1,  # +1 to detect if next page exists
             )
 
             search_results = _movie_repository.search_movies(search_request)
@@ -228,7 +220,7 @@ def explore():
 )
 def how_it_works():
     """
-    Handles GET requests to the how it works page.
+    Handles GET requests to the 'how-it-works-page'.
     Shows FAQ about how to use the MovieMatcher application.
 
     Returns:
