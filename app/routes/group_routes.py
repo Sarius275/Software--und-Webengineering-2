@@ -194,14 +194,12 @@ def view_group(group_id):
                     )
                 )
 
-                # Check if current user has already nominated a movie for this voting
                 user_has_nominated = voting_repository.user_has_nominated_for_voting(
                     UserHasNominatedRequestModel(
                         voting_id=votings.voting_id, user_id=current_user_id
                     )
                 )
 
-                # Calculate days left until voting ends
                 days_left = (votings.end_date - date.today()).days
 
                 active_votings.append(
@@ -217,7 +215,6 @@ def view_group(group_id):
                     }
                 )
 
-    # Get completed votings with winning movies
     completed_votings = voting_repository.completed_votings_by_group(
         VotingsByGroupRequestModel(group_id=group_id)
     )
@@ -303,7 +300,7 @@ def create_invite_token(group_id):
     }
 )
 def join_group(token: str):
-    """Allow the authenticated user to join a group using an invite token.
+    """Allow the authenticated user to join a group using an invite-token.
 
     GET: Joins the group and redirects to groups list.
     POST: Joins the group and returns JSON response.
@@ -427,7 +424,7 @@ def manage_group(group_id: str):
                     title=new_title, user_id=current_user_id, group_id=group_id
                 )
             )
-            # Refresh group data
+
             group = repository.group_with_request_model(
                 GroupRequestModel(group_id=group_id)
             )
@@ -478,7 +475,6 @@ def remove_member(group_id: str, member_id: str):
     if not success:
         return jsonify({"error": "Unable to remove member"}), 400
 
-    # For json stuff
     if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return jsonify({"message": "Member removed successfully"}), 200
 
@@ -506,7 +502,6 @@ def user_groups():
         {
             "group_id": g.group_id,
             "title": g.title,
-            # For now, we do not have a dedicated group avatar, fallback to the creator profile picture.
             "creator": {
                 "user_id": g.creator.user_id,
                 "username": g.creator.username,
@@ -696,7 +691,6 @@ def create_voting(group_id: str):
     repository = group_repo()
     current_user_id = get_jwt_identity()
 
-    # Check if group exists and user is the creator
     group = repository.group_with_request_model(GroupRequestModel(group_id=group_id))
     if not group:
         return jsonify({"error": "Group not found"}), 404
@@ -704,7 +698,6 @@ def create_voting(group_id: str):
     if str(group.creator.user_id) != str(current_user_id):
         return jsonify({"error": "Only the group creator can create votings"}), 403
 
-    # Parse request data
     if not request.is_json:
         return jsonify({"error": "JSON request body required"}), 400
 
@@ -716,14 +709,12 @@ def create_voting(group_id: str):
         end_date_str = data["end_date"]
         end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
 
-        # Validate that end date is in the future
         if end_date <= date.today():
             return jsonify({"error": "End date must be in the future"}), 400
 
     except ValueError:
         return jsonify({"error": "Invalid date format. Use YYYY-MM-DD"}), 400
 
-    # Create the voting
     from app.repositories import voting_repo as _voting_repo
 
     voting_repository = _voting_repo()

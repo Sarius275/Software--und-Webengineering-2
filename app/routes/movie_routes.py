@@ -19,10 +19,10 @@ from loguru import logger
 
 bp = Blueprint("movie_routes", __name__, url_prefix="/movies")
 
-# Check if we are in documentation generation mode
+
 is_generating_docs = os.environ.get("GENERATING_DOCS") == "true"
 
-# Initialize repositories and services only if not generating docs
+
 _movie_repository = None if is_generating_docs else movie_repo()
 _movie_rating_repository = None if is_generating_docs else movie_rating_repo()
 _movie_recommendation_service = (
@@ -72,19 +72,16 @@ def rate_movie(movie_id):
     Required JWT auth token in cookie.
     """
     try:
-        # Get current user from JWT token
         current_user_id = get_jwt_identity()
         if not current_user_id:
             logger.warning("Unauthorized attempt to rate movie")
             return jsonify({"error": "Unauthorized"}), 401
 
-        # Check if movie exists
         movie = _movie_repository._movie(movie_id)
         if not movie:
             logger.warning(f"Attempt to rate non-existent movie ID: {movie_id}")
             return jsonify({"error": "Movie not found"}), 404
 
-        # Get rating value from request
         request_data = request.get_json()
         if not isinstance(request_data, dict) or "rating" not in request_data:
             logger.warning(f"Invalid rating request format: {request_data}")
@@ -97,7 +94,6 @@ def rate_movie(movie_id):
                 {"error": "Rating must be a boolean value (true/false)"}
             ), 400
 
-        # Create request model and save rating
         request_model = MovieRatingRequestModel(
             user_id=current_user_id, movie_id=movie_id, rating=rating_value
         )
@@ -154,7 +150,6 @@ def movie_rating(movie_id):
     If not provided, returns null for user_rating.
     """
     try:
-        # Check if movie exists
         movie = _movie_repository._movie(movie_id)
         if not movie:
             logger.warning(
@@ -162,12 +157,9 @@ def movie_rating(movie_id):
             )
             return jsonify({"error": "Movie not found"}), 404
 
-        # Get current user from JWT token (if any)
         current_user_id = get_jwt_identity()
 
-        # Using conditional logic for user rating response and logging
         if current_user_id:
-            # User exists, retrieve rating
             rating_response: MovieRatingResponseModel = (
                 _movie_rating_repository.user_rating_for_movie(
                     current_user_id, movie_id
@@ -230,13 +222,11 @@ def user_ratings():
     Required JWT auth token in cookie.
     """
     try:
-        # Get current user from JWT token
         current_user_id = get_jwt_identity()
         if not current_user_id:
             logger.warning("Unauthorized attempt to get user ratings")
             return jsonify({"error": "Unauthorized"}), 401
 
-        # Retrieve all ratings for the current user
         ratings_response: List[MovieRatingResponseModel] = (
             _movie_rating_repository.user_ratings(current_user_id)
         )

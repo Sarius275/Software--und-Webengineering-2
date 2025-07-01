@@ -25,7 +25,6 @@ def service_worker() -> Response:
         Response: Service worker JavaScript file with appropriate mimetype.
     """
     if settings.DEV_MODE:
-        # Return a no-op service worker in development mode
         logger.debug("Serving no-op service worker for development mode")
         no_op_worker = """
 // No-op service worker for development mode
