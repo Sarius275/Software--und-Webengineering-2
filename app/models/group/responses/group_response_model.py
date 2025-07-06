@@ -28,9 +28,7 @@ class GroupResponseModel:
     def convert(group: Group) -> "GroupResponseModel":
         if not group:
             return None
-        members = [UserResponseModel.convert(u) for u in group.members]
-        # include creator as well if not already in list
-        # TODO: Review if relevant
+        members = [UserResponseModel.convert(user) for user in group.members]
         if group.creator not in group.members:
             members.insert(0, UserResponseModel.convert(group.creator))
 
