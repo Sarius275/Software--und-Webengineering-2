@@ -41,7 +41,11 @@ def create_app():
     CORS(
         app,
         supports_credentials=True,
-        origins=["http://localhost:5000", "https://moviematcher.evicka.win"],
+        origins=[
+            "http://localhost:5000",
+            "https://moviematcher.evicka.win",
+            "http://swe.pages.mylab.th-luebeck.de/sose25/team18",
+        ],
         allow_headers=["Content-Type", "Authorization"],
         methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     )
