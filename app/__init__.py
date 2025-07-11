@@ -38,7 +38,14 @@ def create_app():
     )
 
     app = Flask(__name__, template_folder="templates")
-    CORS(app, supports_credentials=True)
+    CORS(
+        app,
+        supports_credentials=True,
+        origins=["http://localhost:5000", "https://moviematcher.evicka.win"],
+        allow_headers=["Content-Type", "Authorization"],
+        methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    )
+
     env = os.getenv("FLASK_ENV")
     app.config.from_object(
         "app.config.DevelopmentConfig" if env == "development" else "app.config.Config"
@@ -50,6 +57,27 @@ def create_app():
     if not app.config["SWAGGER_UI_DISABLED"]:
         with open("app/routes/swagger_template.yaml", "r") as template_file:
             template = yaml.safe_load(template_file)
+
+        # Umgebungsspezifische Server-Konfiguration
+        if env == "development":
+            # In Development: localhost als primären Server setzen
+            template["servers"] = [
+                {"url": "http://localhost:5000", "description": "Local Development"},
+                {
+                    "url": "https://moviematcher.evicka.win",
+                    "description": "Production server",
+                },
+            ]
+        else:
+            # In Production: Production-URL als primären Server beibehalten
+            template["servers"] = [
+                {
+                    "url": "https://moviematcher.evicka.win",
+                    "description": "Production server",
+                },
+                {"url": "http://localhost:5000", "description": "Local Development"},
+            ]
+
         Swagger(app, template=template)
 
     # Secret keys
