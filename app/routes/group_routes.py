@@ -482,6 +482,20 @@ def remove_member(group_id: str, member_id: str):
 
 
 @bp.route("/my", methods=["GET"])
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Get current user's groups",
+        "description": "Return a JSON list of groups the current user is a member of",
+        "security": [{"bearer": []}],
+        "responses": {
+            200: {
+                "description": "List of user's groups",
+                "schema": {"$ref": "#/components/schemas/GroupListResponse"},
+            }
+        },
+    }
+)
 @jwt_required()
 def user_groups():
     """Return a JSON list of groups the current user is a member of."""
@@ -516,6 +530,58 @@ def user_groups():
 
 
 @bp.route("/<string:group_id>/movie-suggestions", methods=["GET"])
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Get movie suggestions for a group",
+        "description": "Paginated list of movie suggestions for a group ordered by most recent first",
+        "security": [{"bearer": []}],
+        "parameters": [
+            {
+                "name": "group_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+                "description": "ID of the group",
+            },
+            {
+                "name": "offset",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "integer", "default": 0},
+                "description": "Number of items to skip",
+            },
+            {
+                "name": "limit",
+                "in": "query",
+                "required": False,
+                "schema": {"type": "integer", "default": 20},
+                "description": "Maximum number of items to return",
+            },
+        ],
+        "responses": {
+            200: {
+                "description": "List of movie suggestions",
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "suggestions": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "group_id": {"type": "string"},
+                                    "movie": {"$ref": "#/components/schemas/Movie"},
+                                    "user": {"$ref": "#/components/schemas/User"},
+                                },
+                            },
+                        },
+                    },
+                },
+            }
+        },
+    }
+)
 @jwt_required()
 def movie_suggestions(group_id: str):
     """Paginated list of movie suggestions for a group ordered by most recent first."""
@@ -563,6 +629,50 @@ def movie_suggestions(group_id: str):
 
 
 @bp.route("/add-movie", methods=["POST"])
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Add a movie to a group",
+        "description": "Add a movie to a group. Accepts either form data or JSON payload",
+        "security": [{"bearer": []}],
+        "parameters": [
+            {
+                "name": "body",
+                "in": "body",
+                "required": True,
+                "schema": {
+                    "type": "object",
+                    "required": ["group_id", "movie_id"],
+                    "properties": {
+                        "group_id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "ID of the group",
+                        },
+                        "movie_id": {
+                            "type": "integer",
+                            "description": "ID of the movie to add",
+                        },
+                    },
+                },
+                "description": "Movie addition data",
+            }
+        ],
+        "responses": {
+            200: {
+                "description": "Movie added to group successfully",
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "message": {"type": "string"},
+                    },
+                },
+            },
+            400: {"description": "Missing or invalid parameters"},
+            409: {"description": "Movie already suggested in this group"},
+        },
+    }
+)
 @jwt_required()
 def add_movie_to_group():
     """Add a movie to a group. Accepts either form data or JSON payload."""
@@ -607,6 +717,51 @@ def add_movie_to_group():
 
 
 @bp.route("/remove-movie", methods=["POST"])
+@swag_from(
+    {
+        "tags": ["Groups"],
+        "summary": "Remove a movie from a group",
+        "description": "Remove a movie suggestion from a group. Only the user who suggested the movie or the group creator may delete it",
+        "security": [{"bearer": []}],
+        "parameters": [
+            {
+                "name": "body",
+                "in": "body",
+                "required": True,
+                "schema": {
+                    "type": "object",
+                    "required": ["group_id", "movie_id"],
+                    "properties": {
+                        "group_id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "ID of the group",
+                        },
+                        "movie_id": {
+                            "type": "integer",
+                            "description": "ID of the movie to remove",
+                        },
+                    },
+                },
+                "description": "Movie removal data",
+            }
+        ],
+        "responses": {
+            200: {
+                "description": "Movie removed from group successfully",
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "message": {"type": "string"},
+                    },
+                },
+            },
+            400: {
+                "description": "Missing or invalid parameters, or JSON body required"
+            },
+        },
+    }
+)
 @jwt_required()
 def remove_movie_from_group():
     """Remove a movie suggestion from a group.
