@@ -44,10 +44,6 @@ def create_app():
     )
     CORS(
         app,
-        origins=[
-            "http://swe.pages.mylab.th-luebeck.de",
-            "https://moviematcher.evicka.win",
-        ],
     )
 
     if not app.debug:
