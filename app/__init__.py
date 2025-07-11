@@ -58,23 +58,6 @@ def create_app():
         with open("app/routes/swagger_template.yaml", "r") as template_file:
             template = yaml.safe_load(template_file)
 
-        if env == "development":
-            template["servers"] = [
-                {"url": "http://localhost:5000", "description": "Local Development"},
-                {
-                    "url": "https://moviematcher.evicka.win",
-                    "description": "Production server",
-                },
-            ]
-        else:
-            template["servers"] = [
-                {
-                    "url": "https://moviematcher.evicka.win",
-                    "description": "Production server",
-                },
-                {"url": "http://localhost:5000", "description": "Local Development"},
-            ]
-
         Swagger(app, template=template)
 
     # Secret keys
