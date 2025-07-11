@@ -58,9 +58,7 @@ def create_app():
         with open("app/routes/swagger_template.yaml", "r") as template_file:
             template = yaml.safe_load(template_file)
 
-        # Umgebungsspezifische Server-Konfiguration
         if env == "development":
-            # In Development: localhost als primären Server setzen
             template["servers"] = [
                 {"url": "http://localhost:5000", "description": "Local Development"},
                 {
@@ -69,7 +67,6 @@ def create_app():
                 },
             ]
         else:
-            # In Production: Production-URL als primären Server beibehalten
             template["servers"] = [
                 {
                     "url": "https://moviematcher.evicka.win",
