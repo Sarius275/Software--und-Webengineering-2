@@ -6,7 +6,8 @@ info:
 servers:
   - url: https://moviematcher.evicka.win
     description: Production server
-
+  - url: http://localhost:5000
+    description: Local Development
 tags:
   - name: Home
     description: Home page and general endpoints
@@ -265,7 +266,7 @@ components:
           example: "Batman"
         search_type:
           type: string
-          enum: [TITLE, GENRE, ACTOR]
+          enum: [ TITLE, GENRE, ACTOR ]
           example: "TITLE"
         offset:
           type: integer

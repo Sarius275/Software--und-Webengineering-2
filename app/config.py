@@ -5,7 +5,8 @@ class Config:
     SWAGGER = {
         "title": "Movie Matcher API",
         "uiversion": 3,
-        "template_file": "app/routes/swagger_template.yaml",  # Korrigierter Pfad
+        "openapi": "3.0.3",
+        "template_file": "app/routes/swagger_template.yaml",
         "specs": [
             {
                 "endpoint": "swagger",
@@ -14,6 +15,7 @@ class Config:
                 "model_filter": lambda tag: True,
             }
         ],
+        "specs_route": "/docs",
     }
     SWAGGER_UI_DISABLED = True
 
