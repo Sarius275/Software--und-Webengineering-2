@@ -5,7 +5,7 @@ class Config:
     SWAGGER = {
         "title": "Movie Matcher API",
         "uiversion": 3,
-        "template_file": "routes/swagger_template.yaml",
+        "template_file": "app/routes/swagger_template.yaml",  # Korrigierter Pfad
         "specs": [
             {
                 "endpoint": "swagger",

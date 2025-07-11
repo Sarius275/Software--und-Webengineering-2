@@ -6,8 +6,6 @@ info:
 servers:
   - url: https://moviematcher.evicka.win
     description: Production server
-  - url: /
-    description: Current server (relative paths)
 
 tags:
   - name: Home
