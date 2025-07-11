@@ -38,12 +38,10 @@ def create_app():
     )
 
     app = Flask(__name__, template_folder="templates")
+    CORS(app)
     env = os.getenv("FLASK_ENV")
     app.config.from_object(
         "app.config.DevelopmentConfig" if env == "development" else "app.config.Config"
-    )
-    CORS(
-        app,
     )
 
     if not app.debug:
