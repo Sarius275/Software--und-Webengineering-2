@@ -16,6 +16,7 @@ from app.models.user.requests import UserRequestModel
 import uuid
 from flask_jwt_extended import get_jwt_identity
 from flask_minify import Minify
+from flask_cors import CORS
 
 
 def create_app():
@@ -40,6 +41,13 @@ def create_app():
     env = os.getenv("FLASK_ENV")
     app.config.from_object(
         "app.config.DevelopmentConfig" if env == "development" else "app.config.Config"
+    )
+    CORS(
+        app,
+        origins=[
+            "http://swe.pages.mylab.th-luebeck.de",
+            "https://moviematcher.evicka.win",
+        ],
     )
 
     if not app.debug:

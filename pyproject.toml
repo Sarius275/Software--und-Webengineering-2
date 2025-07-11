@@ -27,6 +27,7 @@ dependencies = [
     "flask-jwt-extended>=4.7.1",
     "flask-bcrypt>=1.0.1",
     "flask-minify>=0.50",
+    "flask-cors>=6.0.1",
 ]
 
 [tool.ruff]
