@@ -256,8 +256,6 @@ generate-docs:
     artifacts:
         paths:
             - public
-    except:
-        - main
 
 # Deploy stage
 pages:
@@ -270,8 +268,6 @@ pages:
     artifacts:
         paths:
             - public
-    except:
-        - main
 
 # Clean stage
 cleanup:
