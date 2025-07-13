@@ -1,0 +1,84 @@
+{% extends "base.html" %} {% from "components/back_button.html" import back_button with context %}
+{% from "components/action_button.html" import action_button with context %} {% set active_page =
+'groups' %} {% block title %}Create Group - MovieMatcher{% endblock %} {% block description %}Start
+a new movie group and invite friends.{% endblock %} {% block content %} {{ back_button() }}
+<section class="hero">
+    <div class="container hero__container" style="max-width: 640px; text-align: center">
+        <h1 class="hero__title">Create a New Group</h1>
+        <p
+            class="hero__description"
+            style="max-width: 400px; margin-left: auto; margin-right: auto"
+        >
+            Name your group, then share the invite link with friends so they can join.
+        </p>
+        {% if invite_link %}
+        <div
+            style="
+                margin-top: var(--spacing-xl);
+                background-color: var(--color-surface);
+                border: 1px solid var(--color-border);
+                padding: var(--spacing-lg);
+                border-radius: var(--border-radius-xl);
+            "
+        >
+            <p style="font-size: var(--font-size-lg); color: var(--color-text-secondary)">
+                Group created successfully!
+            </p>
+            <input
+                type="text"
+                readonly
+                value="{{ invite_link }}"
+                style="
+                    width: 100%;
+                    padding: var(--spacing-sm);
+                    background: var(--color-background);
+                    border: 1px solid var(--color-border);
+                    border-radius: var(--border-radius-md);
+                    color: var(--color-text-primary);
+                    font-size: var(--font-size-md);
+                "
+                onclick="this.select(); document.execCommand('copy');"
+            />
+            <p
+                style="
+                    margin-top: var(--spacing-xs);
+                    font-size: var(--font-size-sm);
+                    color: var(--color-text-muted);
+                "
+            >
+                Click the link to copy & share.
+            </p>
+            {{ action_button('Back to Groups', href=url_for('group_routes.list_groups')) }}
+        </div>
+        {% else %}
+        <form
+            action="{{ url_for('group_routes.create_group') }}"
+            method="post"
+            style="
+                margin-top: var(--spacing-xl);
+                display: flex;
+                flex-direction: column;
+                gap: var(--spacing-md);
+            "
+        >
+            {% if error %}
+            <div class="auth-error">{{ error }}</div>
+            {% endif %}
+            <label for="title" style="font-size: var(--font-size-md); text-align: left"
+                >Group Title</label
+            >
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="e.g., Sci-Fi Saturdays"
+                maxlength="32"
+                required
+                class="auth-form__input"
+            />
+            {{ action_button('Create Group', variant='primary', type='submit') }}
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

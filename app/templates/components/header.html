@@ -1,0 +1,120 @@
+<header class="header">
+    <div class="container header__container">
+        <a href="{{ url_for('home_routes.index') }}" class="header__logo">
+            <img
+                src="{{ url_for('static', filename='icons/logo-moviematcher.svg') }}"
+                alt="MovieMatcher Logo"
+                class="header__logo-img"
+                width="22"
+                height="22"
+            />
+            <span class="header__logo-text">MovieMatcher</span>
+        </a>
+
+        <nav class="nav header__nav">
+            <ul class="nav__list">
+                <li class="nav__item">
+                    <a
+                        href="{{ url_for('home_routes.index') }}"
+                        class="nav__link {% if active_page == 'home' %}nav__link--active{% endif %}"
+                        >Home</a
+                    >
+                </li>
+                <li class="nav__item">
+                    <a
+                        href="{{ url_for('group_routes.list_groups') }}"
+                        class="nav__link {% if active_page == 'groups' %}nav__link--active{% endif %}"
+                        >Groups</a
+                    >
+                </li>
+                <li class="nav__item">
+                    <a
+                        href="{{ url_for('home_routes.explore') }}"
+                        class="nav__link {% if active_page == 'explore' %}nav__link--active{% endif %}"
+                        >Explore</a
+                    >
+                </li>
+                <li class="nav__item">
+                    <a
+                        href="{{ url_for('home_routes.how_it_works') }}"
+                        class="nav__link {% if active_page == 'how_it_works' %}nav__link--active{% endif %}"
+                        >How it works</a
+                    >
+                </li>
+                <li class="nav__item">
+                    <a
+                        href="{{ url_for('home_routes.pricing') }}"
+                        class="nav__link {% if active_page == 'pricing' %}nav__link--active{% endif %}"
+                        >Pricing</a
+                    >
+                </li>
+            </ul>
+
+            <div class="nav__auth">
+                {% if user_is_authenticated %}
+                <a
+                    href="{{ url_for('profile_routes.account') }}"
+                    class="button button--secondary account-link"
+                >
+                    {% if current_user %}
+                    <img
+                        src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}"
+                        alt="Profile"
+                        class="header-profile-img"
+                    />
+                    {% endif %} Account
+                </a>
+                <a href="{{ url_for('auth_routes.logout') }}" class="button button--primary"
+                    >Log Out</a
+                >
+                {% else %}
+                <a href="{{ url_for('auth_routes.login') }}" class="button button--secondary"
+                    >Login</a
+                >
+                <a href="{{ url_for('auth_routes.signup') }}" class="button button--primary"
+                    >Sign Up</a
+                >
+                {% endif %}
+            </div>
+        </nav>
+
+        <div class="header__auth">
+            {% if user_is_authenticated %}
+            <a
+                href="{{ url_for('profile_routes.account') }}"
+                class="button button--secondary button--header account-link"
+            >
+                {% if current_user %}
+                <img
+                    src="{{ url_for('static', filename='images/' ~ current_user.profile_picture) }}"
+                    alt="Profile"
+                    class="header-profile-img"
+                />
+                {% endif %} Account
+            </a>
+            <a
+                href="{{ url_for('auth_routes.logout') }}"
+                class="button button--primary button--header"
+                >Log Out</a
+            >
+            {% else %}
+            <a
+                href="{{ url_for('auth_routes.login') }}"
+                class="button button--secondary button--header"
+                >Login</a
+            >
+            <a
+                href="{{ url_for('auth_routes.signup') }}"
+                class="button button--primary button--header"
+                >Sign Up</a
+            >
+            {% endif %}
+        </div>
+
+        <button class="header__menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</header>

@@ -1,0 +1,16 @@
+{% macro back_button() %}
+<a
+    href="#"
+    onclick="history.back(); return false;"
+    class="button button--secondary back-btn-floating"
+    aria-label="Go back"
+>
+    <img
+        src="{{ url_for('static', filename='icons/icon-arrow.svg') }}"
+        alt="Back"
+        class="icon icon--sm"
+        style="transform: rotate(180deg)"
+    />
+    Back
+</a>
+{% endmacro %}

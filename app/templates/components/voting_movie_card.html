@@ -1,0 +1,99 @@
+{% macro voting_movie_card(movie, max_points, selected_points=None, user_is_authenticated=False) %}
+{% set tmdb_image_base_url = 'https://image.tmdb.org/t/p/w500' %}
+<article
+    class="movie-card voting-movie-card"
+    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}"
+>
+    <a
+        href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}"
+        class="movie-card__link"
+    >
+        <div class="movie-card__poster-wrapper">
+            <img
+                src="{{ tmdb_image_base_url ~ movie.poster_path if movie.poster_path and movie.poster_path != 'N/A' else url_for('static', filename='images/poster_placeholder.svg') }}"
+                alt="{{ movie.title | default('Movie Poster') }} Poster"
+                class="movie-card__poster"
+                loading="lazy"
+                decoding="async"
+            />
+        </div>
+    </a>
+    <div class="movie-card__content">
+        <h3 class="movie-card__title">
+            <a
+                href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}"
+            >
+                {{ movie.title | default('Movie Title N/A') }}
+            </a>
+        </h3>
+        <div class="movie-card__meta">
+            <span class="movie-card__meta-item">
+                <img
+                    src="{{ url_for('static', filename='icons/icon-calendar.svg') }}"
+                    alt=""
+                    class="icon"
+                />
+                {{ movie.release_date.year if movie.release_date and movie.release_date.year is
+                defined else (movie.release_date if movie.release_date and movie.release_date is
+                string else 'N/A') }}
+            </span>
+            <span class="movie-card__meta-item">
+                <img
+                    src="{{ url_for('static', filename='icons/icon-clock.svg') }}"
+                    alt=""
+                    class="icon"
+                />
+                {% if movie.runtime and movie.runtime|int > 0 %} {{ (movie.runtime|int // 60) }}h {{
+                (movie.runtime|int % 60) }}min {% else %} N/A {% endif %}
+            </span>
+            <span class="movie-card__meta-item">
+                <img
+                    src="{{ url_for('static', filename='icons/icon-star.svg') }}"
+                    alt=""
+                    class="icon"
+                />
+                {{ "%.1f"|format(movie.vote_average|float) if movie.vote_average is defined and
+                movie.vote_average is not none else 'N/A' }}
+            </span>
+        </div>
+        <p class="movie-card__description">
+            {{ movie.description | truncate(150, True) if movie.description else 'No description
+            available.' }} {% if movie.description and movie.description|length > 150 %}
+            <a href="#" class="movie-card__show-more">Show More</a>
+            {% endif %}
+        </p>
+        <div class="movie-card__genres">
+            {% if movie.genres is defined and movie.genres and movie.genres|length > 0 %} {% set
+            max_tags = 5 %} {% for genre in movie.genres[:max_tags] %}
+            <span class="genre-tag">{{ genre.name }}</span>
+            {% endfor %} {% if movie.genres|length > max_tags %}
+            <span class="genre-tag">…</span>
+            {% endif %} {% else %}
+            <span class="genre-tag">Genre N/A</span>
+            {% endif %}
+        </div>
+
+        <div class="movie-card__actions">
+            <div class="voting-points-selector">
+                {% set movie_id = movie.movie_id if movie.movie_id is defined and movie.movie_id is
+                not none else movie.id %}
+                <label for="movie_{{ movie_id }}" class="voting-points-selector__label"
+                    >Your Points:</label
+                >
+                <select
+                    name="movie_{{ movie_id }}"
+                    id="movie_{{ movie_id }}"
+                    class="voting-points-selector__select"
+                    required
+                >
+                    {% for pt in range(1, max_points + 1) %}
+                    <option value="{{ pt }}" {% if selected_points == pt %}selected{% endif %}>
+                        {{ pt }} point{{ 's' if pt != 1 else '' }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+</article>
+{% endmacro %}

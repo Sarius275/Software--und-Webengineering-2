@@ -1,0 +1,130 @@
+{% macro group_movie_card(movie, user_is_authenticated=False, active_votings=None) %}
+{% set tmdb_image_base_url = 'https://image.tmdb.org/t/p/w500' %}
+<article class="movie-card"
+    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}"
+    style="cursor: pointer;" 
+    onclick="window.location.href='{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}';">
+    <a href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}"
+        class="movie-card__link">
+        <div class="movie-card__poster-wrapper">
+            <img src="{{ tmdb_image_base_url ~ movie.poster_path if movie.poster_path and movie.poster_path != 'N/A' else url_for('static', filename='images/poster_placeholder.svg') }}"
+                alt="{{ movie.title | default('Movie Poster') }} Poster" class="movie-card__poster" loading="lazy" decoding="async" />
+        </div>
+    </a>
+    <div class="movie-card__content">
+        <h3 class="movie-card__title">
+            <a
+                href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}">{{
+                movie.title | default('Movie Title N/A') }}</a>
+        </h3>
+        <div class="movie-card__meta">
+            <span class="movie-card__meta-item">
+                <img src="{{ url_for('static', filename='icons/icon-calendar.svg') }}" alt="" class="icon" />
+                {{ movie.release_date.year if movie.release_date and movie.release_date.year is defined else
+                (movie.release_date if movie.release_date and movie.release_date is string else 'N/A') }}
+            </span>
+            <span class="movie-card__meta-item">
+                <img src="{{ url_for('static', filename='icons/icon-clock.svg') }}" alt="" class="icon" />
+                {% if movie.runtime and movie.runtime|int > 0 %}
+                {{ (movie.runtime|int // 60) }}h {{ (movie.runtime|int % 60) }}min
+                {% else %}
+                N/A
+                {% endif %}
+            </span>
+            <span class="movie-card__meta-item">
+                <img src="{{ url_for('static', filename='icons/icon-star.svg') }}" alt="" class="icon" />
+                {{ "%.1f"|format(movie.vote_average|float) if movie.vote_average is defined and movie.vote_average is
+                not none else 'N/A' }}
+            </span>
+        </div>
+        <p class="movie-card__description">
+            {{ movie.description | truncate(150, True) if movie.description else 'No description available.' }}
+        </p>
+        <div class="movie-card__genres">
+            {% if movie.genres is defined and movie.genres and movie.genres|length > 0 %}
+            {% set max_tags = 5 %}
+            {% for genre in movie.genres[:max_tags] %}
+            <span class="genre-tag">{{ genre.name }}</span>
+            {% endfor %}
+            {% if movie.genres|length > max_tags %}
+            <span class="genre-tag">…</span>
+            {% endif %}
+            {% else %}
+            <span class="genre-tag">Genre N/A</span>
+            {% endif %}
+        </div>
+        <div class="movie-card__actions" onclick="event.stopPropagation();">
+            {% if active_votings and user_is_authenticated %}
+                {% set available_votings = [] %}
+                {% for voting_item in active_votings %}
+                    {% if not voting_item.user_has_nominated %}
+                        {% set _ = available_votings.append(voting_item) %}
+                    {% endif %}
+                {% endfor %}
+                
+                {% if available_votings %}
+                    <div class="button-group">
+                        <button class="button button--icon nominate-movie-btn"
+                            data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}"
+                            title="Nominate for voting">
+                            <img src="{{ url_for('static', filename='icons/icon-plus.svg') }}" alt="Nominate" class="icon icon--md" />
+                        </button>
+                    </div>
+                    
+                    <!-- Voting selection modal -->
+                    <div class="voting-selection-modal" id="voting-modal-{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}" style="display: none;">
+                        <div class="voting-selection-content">
+                            <h3>Select Voting</h3>
+                            <p>Choose which voting to nominate this movie for:</p>
+                            <div style="background-color: var(--color-text-placeholder); color: var(--color-text-primary); padding: var(--spacing-sm); border-radius: var(--border-radius-md); margin-bottom: var(--spacing-md); font-size: var(--font-size-sm);">
+                                ⚠️ <strong>Note:</strong> Nominating a movie for voting cannot be undone!
+                            </div>
+                            <div class="voting-options">
+                                {% for voting_item in available_votings %}
+                                <button class="voting-option-btn" 
+                                    data-voting-id="{{ voting_item.voting.voting_id }}"
+                                    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}">
+                                    <div class="voting-option-info">
+                                        <span class="voting-option-title">Voting {{ loop.index }}</span>
+                                        <span class="voting-option-date">Ends: {{ voting_item.voting.end_date.strftime('%b %d, %Y') }}</span>
+                                    </div>
+                                </button>
+                                {% endfor %}
+                            </div>
+                            <button class="voting-modal-close">Cancel</button>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="button-group">
+                        <button class="button button--icon button--disabled" disabled title="Already nominated for all active votings">
+                            <img src="{{ url_for('static', filename='icons/icon-check.svg') }}" alt="Nominated" class="icon icon--md" />
+                        </button>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="button-group">
+                    <button
+                        class="button button--icon button--vote button--like {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                        data-action="like" aria-label="Like this movie" {{ 'disabled' if not user_is_authenticated else '' }}
+                        title="{{ 'Login to like movies' if not user_is_authenticated else 'Like this movie' }}">
+                        <img src="{{ url_for('static', filename='icons/icon-thumb-up.svg') }}" alt="Like" class="icon icon--md" />
+                    </button>
+                    <button
+                        class="button button--icon button--vote button--dislike {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                        data-action="dislike" aria-label="Dislike this movie" {{ 'disabled' if not user_is_authenticated else '' }}
+                        title="{{ 'Login to dislike movies' if not user_is_authenticated else 'Dislike this movie' }}">
+                        <img src="{{ url_for('static', filename='icons/icon-thumb-down.svg') }}" alt="Dislike" class="icon icon--md" />
+                    </button>
+                </div>
+            {% endif %}
+            
+            <button class="button button--icon leave-group-btn remove-suggestion-btn {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}"
+                aria-label="Remove from group" {{ 'disabled' if not user_is_authenticated else '' }}
+                title="{{ 'Login to remove suggestion' if not user_is_authenticated else 'Remove suggestion' }}">
+                <img src="{{ url_for('static', filename='icons/icon-trash.svg') }}" alt="Remove from group" class="icon icon--md" />
+            </button>
+        </div>
+    </div>
+</article>
+{% endmacro %} 

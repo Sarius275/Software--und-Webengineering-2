@@ -1,0 +1,152 @@
+{% macro movie_card_display(movie, user_is_authenticated=False) %}
+{% set tmdb_image_base_url = 'https://image.tmdb.org/t/p/w500' %}
+<article class="movie-card"
+    data-movie-id="{{ movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id }}"
+    style="cursor: pointer;" 
+    onclick="window.location.href='{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}';">
+    <a href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}"
+        class="movie-card__link">
+        <div class="movie-card__poster-wrapper">
+            <img src="{{ tmdb_image_base_url ~ movie.poster_path if movie.poster_path and movie.poster_path != 'N/A' else url_for('static', filename='images/poster_placeholder.svg') }}"
+                alt="{{ movie.title | default('Movie Poster') }} Poster" class="movie-card__poster" loading="lazy" decoding="async" />
+            {#
+            {% if movie.is_watched %}
+            <div class="movie-card__watched-tag">
+                <img src="{{ url_for('static', filename='icons/icon-eye.svg') }}" alt="" class="icon icon--sm" />
+                <span>Watched</span>
+            </div>
+            {% endif %}
+            #}
+        </div>
+    </a>
+    <div class="movie-card__content">
+        <h3 class="movie-card__title">
+            <a
+                href="{{ url_for('movie_routes.movie_detail', movie_id=(movie.movie_id if movie.movie_id is defined and movie.movie_id is not none else movie.id)) }}">{{
+                movie.title | default('Movie Title N/A') }}</a>
+        </h3>
+        <div class="movie-card__meta">
+            <span class="movie-card__meta-item">
+                <img src="{{ url_for('static', filename='icons/icon-calendar.svg') }}" alt="" class="icon" />
+                {{ movie.release_date.year if movie.release_date and movie.release_date.year is defined else
+                (movie.release_date if movie.release_date and movie.release_date is string else 'N/A') }}
+            </span>
+            <span class="movie-card__meta-item">
+                <img src="{{ url_for('static', filename='icons/icon-clock.svg') }}" alt="" class="icon" />
+                {% if movie.runtime and movie.runtime|int > 0 %}
+                {{ (movie.runtime|int // 60) }}h {{ (movie.runtime|int % 60) }}min
+                {% else %}
+                N/A
+                {% endif %}
+            </span>
+            <span class="movie-card__meta-item">
+                <img src="{{ url_for('static', filename='icons/icon-star.svg') }}" alt="" class="icon" />
+                {{ "%.1f"|format(movie.vote_average|float) if movie.vote_average is defined and movie.vote_average is
+                not none else 'N/A' }}
+            </span>
+        </div>
+        <p class="movie-card__description">
+            {{ movie.description | truncate(150, True) if movie.description else 'No description available.' }}
+            {% if movie.description and movie.description|length > 150 %}
+            <a href="#" class="movie-card__show-more">Show More</a>
+            {% endif %}
+        </p>
+        <div class="movie-card__genres">
+            {% if movie.genres is defined and movie.genres and movie.genres|length > 0 %}
+            {% set max_tags = 5 %}
+            {% for genre in movie.genres[:max_tags] %}
+            <span class="genre-tag">{{ genre.name }}</span>
+            {% endfor %}
+            {% if movie.genres|length > max_tags %}
+            <span class="genre-tag">…</span>
+            {% endif %}
+            {% else %}
+            <span class="genre-tag">Genre N/A</span>
+            {% endif %}
+        </div>
+
+        {% if movie.group_match_percentage is defined and movie.group_match_percentage is not none and
+        movie.group_match_percentage != 'N/A' %}
+        <div class="movie-card__group-match">
+            <div class="group-match__info">
+                <span class="group-match__label">Group Match</span>
+                <span class="group-match__percentage">{{ movie.group_match_percentage }}%</span>
+            </div>
+            <div class="group-match__progress-bar">
+                <div class="group-match__progress-fill" style="width: {{ movie.group_match_percentage }}%;"></div>
+            </div>
+            {% if movie.group_match_info is defined and movie.group_match_info is not none and movie.group_match_info !=
+            'Group match information not available.' %}
+            <p class="movie-card__group-info">
+                {{ movie.group_match_info }}
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="movie-card__actions" onclick="event.stopPropagation();">
+            <div class="button-group">
+                <button
+                    class="button button--icon button--vote button--like {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                    data-action="like" aria-label="Like this movie" {{ 'disabled' if not user_is_authenticated else ''
+                    }} title="{{ 'Login to like movies' if not user_is_authenticated else 'Like this movie' }}">
+                    <img src="{{ url_for('static', filename='icons/icon-thumb-up.svg') }}" alt="Like"
+                        class="icon icon--md" />
+                </button>
+                <button
+                    class="button button--icon button--vote button--dislike {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                    data-action="dislike" aria-label="Dislike this movie" {{ 'disabled' if not user_is_authenticated
+                    else '' }}
+                    title="{{ 'Login to dislike movies' if not user_is_authenticated else 'Dislike this movie' }}">
+                    <img src="{{ url_for('static', filename='icons/icon-thumb-down.svg') }}" alt="Dislike"
+                        class="icon icon--md" />
+                </button>
+            </div>
+            {# <button class="button button--icon {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                aria-label="Mark as watched" {{ 'disabled' if not user_is_authenticated else '' }}
+                title="{{ 'Login to mark as watched' if not user_is_authenticated else 'Mark as watched' }}">
+                <img src="{{ url_for('static', filename='icons/icon-eye.svg') }}" alt="Mark as watched"
+                    class="icon icon--md" />
+            </button>
+            #}
+            <button class="button button--icon add-to-group-btn {{ 'button--disabled' if not user_is_authenticated else '' }}"
+                aria-label="Add to group" {{ 'disabled' if not user_is_authenticated else '' }}
+                title="{{ 'Login to add to group' if not user_is_authenticated else 'Add to group' }}">
+                <img src="{{ url_for('static', filename='icons/icon-group-add.svg') }}" alt="Add to group"
+                    class="icon icon--md" />
+            </button>
+            <div class="movie-card__streaming">
+                {% if movie.streaming_availability and movie.streaming_availability|length > 0 %}
+                {% set service = movie.streaming_availability[0] %}
+                {% if service and service.provider_name and service.logo_path %}
+                    {% set service_name_lower = service.provider_name|lower %}
+                    {% set search_term = movie.title | urlencode %}
+                    {% set search_url = '#' %}
+                    {% if 'netflix' in service_name_lower %}
+                        {% set search_url = 'https://www.netflix.com/search?q=' ~ search_term %}
+                    {% elif 'amazon prime video' in service_name_lower or 'prime video' in service_name_lower %}
+                        {% set search_url = 'https://www.amazon.de/s?k=' ~ search_term ~ '&i=instant-video' %}
+                    {% elif 'disney+' in service_name_lower or 'disney plus' in service_name_lower %}
+                        {% set search_url = 'https://www.disneyplus.com/search?q=' ~ search_term %}
+                    {% elif 'hulu' in service_name_lower %}
+                        {% set search_url = 'https://www.hulu.com/search?q=' ~ search_term %}
+                    {% elif 'peacock' in service_name_lower %}
+                        {% set search_url = 'https://www.peacocktv.com/watch/search?q=' ~ search_term %}
+                    {% elif 'paramount+' in service_name_lower or 'paramount plus' in service_name_lower %}
+                        {% set search_url = 'https://www.paramountplus.com/search/?q=' ~ search_term %}
+                    {% endif %}
+
+                    <a href="{{ search_url }}" target="_blank" rel="noopener" aria-label="Watch on {{ service.provider_name }}" class="streaming-logo">
+                        <img src="https://image.tmdb.org/t/p/w92{{ service.logo_path }}" alt="Available on {{ service.provider_name }}" title="Available on {{ service.provider_name }}" loading="lazy" decoding="async" />
+                    </a>
+                {% else %}
+                    <span class="streaming-logo streaming-logo--placeholder" title="Streaming availability unknown"></span>
+                {% endif %}
+                {% else %}
+                    <span class="streaming-logo streaming-logo--placeholder" title="Streaming availability unknown"></span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</article>
+{% endmacro %}

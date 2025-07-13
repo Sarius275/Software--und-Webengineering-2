@@ -1,0 +1,44 @@
+# Python specific
+__pycache__/
+*.py[cod]
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environments
+.env
+.venv/
+env/
+venv/
+ENV/
+
+# Build and distribution artifacts
+build/
+dist/
+wheels/
+
+# Test and coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+
+# Logs
+logs/
+*.log
+
+# IDE / Editor specific
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Other common ignores
+.DS_Store
+*.tmp
+
+# Exclude specific template file
+app/templates/components/voting_movie_card.html

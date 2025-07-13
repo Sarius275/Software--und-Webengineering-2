@@ -1,0 +1,30 @@
+{% extends "base.html" %} {% from "components/back_button.html" import back_button with context %}
+{% set active_page = 'groups' %} {% block title %}Group Invite{% endblock %} {% block content %} {{
+back_button() }}
+<section class="hero">
+    <div class="container hero__container" style="max-width: 640px; text-align: center">
+        {% if success %}
+        <h1 class="hero__title">Joined Group Successfully!</h1>
+        <p class="hero__description">
+            You are now a member of the group. Head over to your groups page to start suggesting
+            movies.
+        </p>
+        <a
+            href="{{ url_for('group_routes.list_groups') }}"
+            class="button button--primary"
+            style="margin-top: var(--spacing-lg)"
+            >Go to My Groups</a
+        >
+        {% else %}
+        <h1 class="hero__title">Invite Link Error</h1>
+        <p class="hero__description">{{ error }}</p>
+        <a
+            href="{{ url_for('group_routes.list_groups') }}"
+            class="button button--secondary"
+            style="margin-top: var(--spacing-lg)"
+            >Back to Groups</a
+        >
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

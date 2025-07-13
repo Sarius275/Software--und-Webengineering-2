@@ -1,0 +1,32 @@
+from sqlalchemy import (
+    Column,
+    String,
+    DateTime,
+    Integer,
+    Boolean,
+    ForeignKey,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import relationship
+from app.repositories import Base
+
+
+class MovieRating(Base):
+    """ORM Movie Rating Class"""
+
+    __tablename__ = "movie_ratings"
+    user_id = Column(String(64), ForeignKey("users.user_id"), primary_key=True)
+    movie_id = Column(Integer, ForeignKey("movies.id"), primary_key=True)
+    rating = Column(Boolean, nullable=False)
+    timestamp = Column(
+        DateTime, nullable=False, default=func.now(), onupdate=func.now()
+    )
+
+    user = relationship("User", back_populates="movie_ratings", foreign_keys=[user_id])
+    movie = relationship(
+        "Movie", back_populates="user_ratings", foreign_keys=[movie_id]
+    )
+    __table_args__ = (
+        UniqueConstraint("user_id", "movie_id", name="unique_user_movie_rating"),
+    )

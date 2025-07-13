@@ -1,0 +1,103 @@
+{% extends "base.html" %} {% from "components/movie_card.html" import movie_card_display with
+context %} {% from "components/back_button.html" import back_button with context %} {% set
+active_page = 'explore' %} {% block title %}Explore Movies - MovieMatcher{% endblock %} {% block
+description %}Discover new movies, explore genres, and find your next favorite film with
+MovieMatcher.{% endblock %} {% block additional_scripts %}
+<script>
+    window.USER_IS_AUTHENTICATED = {{ user_is_authenticated | tojson }};
+</script>
+<script src="{{ url_for('static', filename='scripts/notifications.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/add_to_group.js') }}" defer></script>
+<script src="{{ url_for('static', filename='scripts/vote_button.js') }}" defer></script>
+{% endblock %} {% block content %}
+<section class="hero">
+    {{ back_button() }}
+    <div class="container hero__container">
+        <h1 class="hero__title">Explore Movies</h1>
+        <p class="hero__description" style="max-width: 500px">Find your next favorite film.</p>
+        <form
+            class="search-bar"
+            method="get"
+            action="{{ url_for('home_routes.explore') }}"
+            style="margin-top: var(--spacing-lg)"
+        >
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query|default('') }}"
+                placeholder="Search for movies by title..."
+                class="search-bar__input"
+            />
+            <img
+                src="{{ url_for('static', filename='icons/icon-search.svg') }}"
+                alt="Search Icon"
+                class="search-bar__icon"
+            />
+            <button type="submit" class="search-bar__button" aria-label="Search"></button>
+        </form>
+    </div>
+</section>
+
+<section class="movie-section">
+    <div class="container">
+        {% if error %}
+        <div class="error-container">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %} {% if movies and movies|length > 0 %}
+        <div class="movie-grid">
+            {% for movie in movies %} {{ movie_card_display(movie, user_is_authenticated) }} {%
+            endfor %}
+        </div>
+        {% if search_query %}
+        <nav
+            class="pagination"
+            style="
+                margin-top: var(--spacing-xl);
+                display: flex;
+                justify-content: center;
+                gap: var(--spacing-md);
+            "
+        >
+            {% if has_prev %}
+            <a
+                href="{{ url_for('home_routes.explore', q=search_query, page=page-1) }}"
+                class="button button--secondary"
+                >Previous</a
+            >
+            {% endif %} {% if has_next %}
+            <a
+                href="{{ url_for('home_routes.explore', q=search_query, page=page+1) }}"
+                class="button button--secondary"
+                >Next</a
+            >
+            {% endif %}
+        </nav>
+        {% endif %} {% else %}
+        <div
+            class="no-movies-message"
+            style="
+                text-align: center;
+                padding: 50px 20px;
+                border: 1px dashed #ddd;
+                border-radius: 8px;
+                background-color: #f9f9f9;
+            "
+        >
+            <img
+                src="{{ url_for('static', filename='icons/icon-film.svg') }}"
+                alt="No movies available"
+                style="width: 60px; height: 60px; margin-bottom: 15px; opacity: 0.7"
+            />
+            <h3 style="font-size: 1.5em; color: #555; margin-bottom: 10px">
+                No Recommendations Available
+            </h3>
+            <p style="color: #777; font-size: 1em">
+                Try rating some movies to get personalized suggestions!<br />
+                Or explore other sections of our site.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
